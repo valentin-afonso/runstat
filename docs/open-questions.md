@@ -4,7 +4,7 @@
 > Mettre à jour ce fichier dès qu'un point est tranché (déplacer la conclusion dans
 > [decisions/decision-log.md](decisions/decision-log.md) et marquer l'entrée ici comme résolue, sans la supprimer).
 > Les entrées tranchées sont marquées **RÉSOLUE** avec la décision qui les tranche, et conservées pour la traçabilité.
-> Dernière mise à jour : 2026-11-30 (D-044).
+> Dernière mise à jour : 2026-11-30 (D-046, implémentation du jalon M0).
 
 ## 1. Questions ouvertes (OPEN) — décisions qui reviennent au propriétaire
 
@@ -32,37 +32,44 @@
 | O-20 | Autour de quel **parc public réel** générer les traces synthétiques de la démo ? | Principe validé dans le plan (D-044) ; le lieu reste à choisir. Choisir un lieu sans lien avec le domicile du propriétaire. | M3 |
 | O-21 | Que disent exactement les **conditions Garmin** (Terms of Use, Supplemental Terms du palier Personal) sur la conservation, l'affichage et l'attribution ? | Terms of Use : HTTP 403 au moment de la recherche ; Supplemental Terms connus uniquement par des citations de sources tierces. | Avant M6 (mise en ligne) |
 | O-22 | Une **semaine à cheval sur deux mois** est-elle rattachée au mois de son lundi ? | Non précisé dans le plan. Proposition de Claude lors de la consolidation (PROPOSED) : le mois du lundi. | M3 / M5 |
-| O-23 | **Renovate ou Dependabot** pour les mises à jour de dépendances ? | Le plan validé (D-044) cite les deux sans trancher. | M0 |
+| O-23 | **RÉSOLUE (D-046)** — **Renovate ou Dependabot** pour les mises à jour de dépendances ? → **Dependabot.** | Le plan validé (D-044) citait les deux sans trancher. | — |
+| O-24 | Les **choix d'implémentation de M0** faits par Claude au-delà du plan sont-ils acceptés ? | Liste PROPOSED dans [architecture/overview.md](architecture/overview.md#choix-dimplémentation-de-m0--proposed) : service worker maison généré après le prérendu, shell SPA via `defaultSsr: false`, CSRF explicite, endpoints de spike protégés par `SPIKE_TOKEN`, FIT extrait du ZIP avant archivage, politique d'anonymisation des fixtures, icônes et CSS provisoires, Node 24 en CI, etc. | M1 / M2 |
 
 ## 2. Hypothèses à vérifier (HYPOTHESIS)
 
 La validation du plan (D-044) ne vérifie aucune hypothèse. La plupart seront vérifiées par les **spikes du jalon M0** (voir [planning/roadmap.md](planning/roadmap.md)).
+
+**État au 2026-11-30 (implémentation de M0, D-045)** : les spikes sont écrits et vérifiés **en local** ; aucune
+hypothèse n'est encore vérifiée sur les vrais comptes (clé Garmin, Cloudflare) ni sur l'iPhone. Mode d'emploi :
+[spikes/README.md](../spikes/README.md). Les avancées sont notées dans la colonne « Vérification » ; une hypothèse
+ne passe en fait qu'après la vérification réelle.
 « Source » indique d'où vient l'hypothèse ; « officielle » = documentation de l'éditeur, « tierce » = blog ou test d'un tiers.
 
 ### API Garmin Personal
 | ID | Hypothèse | Source / fiabilité | Décisions concernées | Vérification |
 |---|---|---|---|---|
-| H-01 | Le résumé d'activité expose les champs nécessaires : distance, durées, FC moy/max, cadence, D+, **type d'événement (course)**, **effet d'entraînement** (aérobie, anaérobie, libellé). | Tierce et partielle (note.com cite « RPE, training load, training effect ») ; aucune liste officielle. | D-013, D-015, D-022 | Spike Garmin M0 |
-| H-02 | L'**historique complet** est accessible. | Non documenté ; un auteur tiers l'affirme, un commentateur écrit « to be confirmed ». | D-041 | Spike Garmin M0 |
-| H-03 | Les **quotas** (non publiés) tolèrent 1 requête/s max, le cron 15 min (~96 appels/jour) et le backfill. | Tierce : ~100 appels d'affilée sans blocage (note.com). | D-019, D-041 | Spike Garmin M0, puis surveillance |
-| H-04 | Le **FIT** renvoyé contient la **VO2max** (message 140, `max_met × 3,5`, non documenté). Risque : FIT « allégé » (VO2max, temps de récupération, condition de performance retirés dans les fichiers livrés aux paliers business ; non confirmé pour Personal). | Non documenté ; sources tierces contradictoires. | D-011 | Spike FIT M0 |
-| H-06 | Les **zones FC** configurées sur la montre sont récupérables via l'API. | Tierce (Apps for Strava, d'après la page Swagger). | D-029 | Spike Garmin M0 |
-| H-07 | La **FC de repos quotidienne** est disponible (`/wellness-service/wellness/dailyHeartRate`). | Tierce (test note.com). | D-039 | Spike Garmin M0 |
-| H-08 | Un endpoint de **splits** existe ; sinon les tours viennent du FIT. | Tierces contradictoires. | D-022 | Spike Garmin M0 |
+| H-01 | Le résumé d'activité expose les champs nécessaires : distance, durées, FC moy/max, cadence, D+, **type d'événement (course)**, **effet d'entraînement** (aérobie, anaérobie, libellé). | Tierce et partielle (note.com cite « RPE, training load, training effect ») ; aucune liste officielle. Le client officiel ne montre aucun exemple de réponse. | D-013, D-015, D-022 | Spike Garmin M0 — script prêt (`pnpm spike:garmin`), **non exécuté** (clé requise) |
+| H-02 | L'**historique complet** est accessible. | Non documenté ; un auteur tiers l'affirme, un commentateur écrit « to be confirmed ». | D-041 | Spike Garmin M0 — pagination prévue dans le script, non exécuté |
+| H-03 | Les **quotas** (non publiés) tolèrent 1 requête/s max, le cron 15 min (~96 appels/jour) et le backfill. | Tierce : ~100 appels d'affilée sans blocage (note.com). Le client officiel ne gère ni 429 ni retry. | D-019, D-041 | Spike Garmin M0 (statuts et en-têtes de quota relevés), puis surveillance |
+| H-04 | Le **FIT** renvoyé contient la **VO2max** (message 140, `max_met × 3,5`, non documenté). Risque : FIT « allégé » (VO2max, temps de récupération, condition de performance retirés dans les fichiers livrés aux paliers business ; non confirmé pour Personal). | Non documenté ; sources tierces contradictoires. Hypothèse de codage retenue : champ 7 = max MET × 65536. | D-011 | Spike FIT M0 — le décodeur extrait le message 140 (testé sur fichier fabriqué) ; présence dans un vrai FIT Personal **non vérifiée**. Voir aussi H-25 |
+| H-06 | Les **zones FC** configurées sur la montre sont récupérables via l'API. | Tierce (Apps for Strava, d'après la page Swagger). Endpoint présent dans le client officiel : `/biometric-service/heartRateZones/v2`. | D-029 | Spike Garmin M0 — non exécuté |
+| H-07 | La **FC de repos quotidienne** est disponible (`/wellness-service/wellness/dailyHeartRate`). | Tierce (test note.com) ; endpoint présent dans le client officiel. | D-039 | Spike Garmin M0 — non exécuté |
+| H-08 | Un endpoint de **splits** existe ; sinon les tours viennent du FIT. | Tierces contradictoires. **Aucun endpoint de splits** dans le client officiel (2026-11-30). | D-022 | Spike Garmin M0 (trois chemins non documentés sondés) ; les tours du FIT sont décodés et testés |
 | H-15 | L'API Personal (lancée en octobre 2026) reste **stable** (endpoints, conditions, quotas). | Risque identifié. Parade : `DataSource`, FIT archivés dans R2. | D-004, D-009 | Veille continue |
 | H-20 | Une nouvelle séance apparaît dans l'app **moins de 15 min** après la synchro montre → Garmin Connect. | Latence Garmin non documentée. | D-019 | Test sur l'appareil |
-| H-21 | Un compte n'a **qu'une clé Personal à la fois** (il faut supprimer l'ancienne pour en créer une). | Tierce (Apps for Strava), non vérifiée. | D-028 | Spike Garmin M0 |
-| H-22 | Les **étapes de séance structurée** (messages FIT 26/27, `wkt_step_index` des tours) sont présentes pour les séances structurées. | Hypothèse du plan. | D-013 | Spike FIT M0 |
-| H-17 | La **cadence** des records FIT est par jambe (à multiplier par 2 pour des pas/min), avec une partie fractionnaire. | Fait vérifié pour Strava ; supposé pour Garmin FIT. | D-001 (spm), D-031 | Spike FIT M0 |
+| H-21 | Un compte n'a **qu'une clé Personal à la fois** (il faut supprimer l'ancienne pour en créer une). | Tierce (Apps for Strava), non vérifiée. | D-028 | Constat manuel lors de la création de la clé |
+| H-22 | Les **étapes de séance structurée** (messages FIT 26/27, `wkt_step_index` des tours) sont présentes pour les séances structurées. | Hypothèse du plan. | D-013 | Spike FIT M0 — décodage vérifié sur une séance synthétique (oracle SDK) ; vrais fichiers à inspecter (`pnpm spike:fit:inspect`) |
+| H-17 | La **cadence** des records FIT est par jambe (à multiplier par 2 pour des pas/min), avec une partie fractionnaire. | Fait vérifié pour Strava ; supposé pour Garmin FIT. | D-001 (spm), D-031 | Spike FIT M0 — le décodeur garde la valeur brute (×2 appliqué après vérification) ; à comparer sur un vrai fichier |
+| H-25 | La **VO2max** est disponible via l'API : `/metrics-service/metrics/maxmet/daily/{début}/{fin}`. | **Officielle mais indirecte** : méthode `get_daily_vo2_max` du client de référence Garmin (lu le 2026-11-30) ; contredit un test tiers (C-11). Format de réponse inconnu. | D-011 | Spike Garmin M0 — non exécuté. Si confirmée, D-011 pourrait s'appuyer sur l'API plutôt que sur le message FIT 140 (décision au propriétaire) |
 
 ### Plateforme et performance
 | ID | Hypothèse | Source / fiabilité | Décisions concernées | Vérification |
 |---|---|---|---|---|
-| H-05 | Le **décodage d'un FIT** tient dans les **10 ms CPU** de Workers Free (objectif : < 3 ms pour 1 h de course). | Estimation ; sinon repli sur l'iPhone (D-027). | D-027 | Spike FIT M0 (Workers Observability) |
-| H-09 | Les **passkeys Better Auth** fonctionnent en PWA **standalone iOS**. | Non vérifié. Parade : mot de passe de secours. | D-023 | Spike plateforme M0 |
-| H-10 | **Service worker + IndexedDB** sont fiables en standalone iOS (éviction du stockage, `navigator.storage.persist()`, mises à jour du SW). | Risque connu des PWA iOS. Parade : la réplique se reconstruit depuis le serveur. | D-018, D-026 | Spike plateforme M0, tests sur l'appareil |
-| H-11 | Un plugin PWA (vite-plugin-pwa ou équivalent) fonctionne avec TanStack Start. | Aucune compatibilité officielle documentée (TanStack Start absent de la liste des frameworks de vite-plugin-pwa). | D-024 | Spike plateforme M0 |
-| H-12 | Le **SPA mode** + un point d'entrée Worker personnalisé (`fetch`, `scheduled`, `queue`) fonctionnent sur Cloudflare. | Doc TanStack : SPA mode documenté, mais pas spécifiquement pour Workers. | D-024 | Spike plateforme M0 |
+| H-05 | Le **décodage d'un FIT** tient dans les **10 ms CPU** de Workers Free (objectif : < 3 ms pour 1 h de course). | Estimation ; sinon repli sur l'iPhone (D-027). | D-027 | Spike FIT M0. **Mesure locale (Node 25, fichier synthétique d'1 h, 3 600 records, 100 Ko)** : ~0,6 ms une fois le JIT chaud, **~4–5 ms au premier décodage d'un processus neuf** (compilation comprise), 1,9 ms pour 3 h à chaud. Indicatif seulement : mesure de référence sur un Worker déployé avec de vrais fichiers (endpoint `/api/spike/fit-decode`) |
+| H-09 | Les **passkeys Better Auth** fonctionnent en PWA **standalone iOS**. | Non vérifié. Parade : mot de passe de secours. | D-023 | Spike plateforme M0 — **non implémenté** (il faut une base Neon pour les tables Better Auth) ; la page de diagnostic affiche déjà la disponibilité de l'authentificateur de plateforme (Face ID) en standalone |
+| H-10 | **Service worker + IndexedDB** sont fiables en standalone iOS (éviction du stockage, `navigator.storage.persist()`, mises à jour du SW). | Risque connu des PWA iOS. Parade : la réplique se reconstruit depuis le serveur. | D-018, D-026 | Spike plateforme M0 — rechargement hors-ligne vérifié avec Playwright (WebKit et Chromium) ; page de diagnostic prête (persistance, compteur d'ouvertures IndexedDB). Reste l'iPhone |
+| H-11 | Un plugin PWA (vite-plugin-pwa ou équivalent) fonctionne avec TanStack Start. | Aucune compatibilité officielle documentée (TanStack Start absent de la liste des frameworks de vite-plugin-pwa). | D-024 | Spike plateforme M0 — vite-plugin-pwa écarté par analyse : il génère le SW **avant** que Start ne prérende le shell, qui ne serait pas précaché. « Équivalent » retenu (PROPOSED) : SW maison généré après le build (`scripts/build-sw.ts`), vérifié hors-ligne en local. Reste l'iPhone |
+| H-12 | Le **SPA mode** + un point d'entrée Worker personnalisé (`fetch`, `scheduled`, `queue`) fonctionnent sur Cloudflare. | Doc TanStack : SPA mode documenté, mais pas spécifiquement pour Workers. | D-024 | Spike plateforme M0 — **vérifié en local** (`vite preview` sur workerd) : shell prérendu, liens profonds, server functions, routes `/api/*`, deux crons, consumer de queue, KV et R2. Trois écueils trouvés et corrigés (voir [architecture/overview.md](architecture/overview.md#4-rendu-et-service-worker--validated-d-024)). Reste le déploiement réel |
 | H-13 | La **garde KV** maintient Neon sous **30 CU-h/mois** (contre ~60 CU-h estimées sans garde). | Estimation. | D-025 | Mesure en prod |
 | H-14 | Une page de sync d'environ **100 séances** (JSON) tient sous **10 ms CPU**. | Estimation. | D-026 | M2 / prod |
 | H-18 | Volumes : ~2 Ko par séance en IndexedDB (~3 Mo pour 1 500 séances) ; FIT de 100 à 300 Ko → R2 (10 Go) largement suffisant. | Estimations. | D-009, D-026 | M2 |
@@ -88,12 +95,14 @@ La validation du plan (D-044) ne vérifie aucune hypothèse. La plupart seront v
 | C-07 | Better Auth : « a priori non nécessaire » (contexte Strava, OAuth) ↔ **nécessaire** (Garmin, pas d'OAuth). | **Résolue**. | D-023 |
 | C-08 | Garde du cron : Q20 parle de comparer au **dernier ID vu** ; le plan compare une **empreinte des 20 dernières activités** (id, nom, type, event_type, distance), ce qui détecte aussi modifications et suppressions récentes. | **Résolue par D-044** (raffinement du plan validé). | D-025, D-044 |
 | C-09 | Décodeur FIT : Q22 parle de lire uniquement **record, lap, session** ; le plan lit aussi file_id (0), workout steps (26/27) et le message 140 (VO2max). | **Résolue par D-044** (raffinement du plan validé, nécessaire pour D-011 et D-013). | D-027, D-044 |
-| C-10 | **État du code ↔ décisions** : le scaffold utilise npm (≠ pnpm), le driver `pg` (≠ `neon-http`, inadapté aux Workers), une base Neon provisoire (expire après 72 h), shadcn et un thème de template (à retirer), un Worker nommé `tanstack-start-app`, une démo « todos ». | **Écarts connus**, à corriger en M0 (hygiène du scaffold). Pas un conflit de décision. | D-003, D-025, D-042 |
+| C-10 | **État du code ↔ décisions** : le scaffold utilise npm (≠ pnpm), le driver `pg` (≠ `neon-http`, inadapté aux Workers), une base Neon provisoire (expire après 72 h), shadcn et un thème de template (à retirer), un Worker nommé `tanstack-start-app`, une démo « todos ». | **Résolue (M0, D-045)** : écarts corrigés le 2026-11-30 (détail dans [architecture/overview.md](architecture/overview.md#écarts-avec-les-décisions--c-10-corrigés-en-m0)). Le thème du template est retiré ; les tokens définitifs viendront en M1. | D-003, D-025, D-042 |
+| C-11 | **VO2max via l'API** : un test tiers (note.com) indique qu'elle n'est pas récupérable, d'où D-011 (message FIT 140, sinon VDOT) ; le client de référence officiel expose pourtant `get_daily_vo2_max` sur `/metrics-service/metrics/maxmet/daily/…`. | **À vérifier** par le spike Garmin (H-25). Le test tiers est peut-être antérieur à cet endpoint. | D-011 |
 
 ## 4. Informations manquantes
 
 - Documentation officielle des **endpoints et champs** de l'API Garmin Personal (la page Swagger n'a renvoyé que la
-  navigation lors de la recherche) → H-01, H-08.
+  navigation lors de la recherche) → H-01, H-08. Les **chemins** sont désormais connus par le client de référence
+  officiel (voir [research/external-facts.md](research/external-facts.md)) ; les **champs** restent inconnus.
 - **API Brand Guidelines Garmin** (PDF non lisible) et **Terms of Use** Garmin (HTTP 403) → O-03, O-21.
 - **Comptes et ressources** nécessaires au jalon M0, non encore fournis : clé Garmin Personal, compte Cloudflare avec le
   domaine, projet Neon de production, dépôt GitHub public vide (voir [planning/roadmap.md](planning/roadmap.md#prérequis)).

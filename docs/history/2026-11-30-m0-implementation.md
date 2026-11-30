@@ -1,0 +1,64 @@
+# Session d'implémentation du jalon M0 — 2026-11-30
+
+> Résumé de la session qui a démarré l'implémentation. Les décisions sont dans
+> [decisions/decision-log.md](../decisions/decision-log.md) (D-045, D-046) ; les constats techniques dans
+> [architecture/overview.md](../architecture/overview.md) et [research/external-facts.md](../research/external-facts.md) ;
+> l'avancement des hypothèses dans [open-questions.md](../open-questions.md).
+
+## 1. Demande du propriétaire (verbatim)
+
+> Implémente la premiere phase de l'application
+
+Interprétation retenue : jalon **M0 — socle et spikes**, premier jalon de la feuille de route (D-045).
+
+## 2. Question posée et réponse
+
+| Question | Réponse exacte | Décision |
+|---|---|---|
+| O-23 (OPEN, bloquante pour M0) : quel outil pour les mises à jour de dépendances ? | « Dependabot (Recommended) » | D-046 |
+
+## 3. Réalisations
+
+- **Hygiène du scaffold (C-10)** : passage à pnpm 12, retrait de `pg`, du plugin Neon « launchpad », de shadcn et
+  de ses dépendances, du thème et de la démo du template ; Worker renommé `runstat` ; entrée `src/server.ts`
+  (`fetch`, `scheduled`, `queue`) ; `.cursorrules` remplacé par `AGENTS.md`.
+- **Outillage** : Biome, Vitest, Playwright (WebKit iPhone et Chromium), types Worker générés, CI GitHub Actions
+  (déploiement prêt mais désactivé), Dependabot.
+- **Spike plateforme** : SPA mode sur Cloudflare (shell prérendu dans `/index.html`), deux crons, consumer de queue
+  validé par zod, bindings KV/R2/Queue, service worker maison, manifest et icônes provisoires, page de diagnostic
+  `/spike/platform`, endpoints de spike protégés par `SPIKE_TOKEN`.
+- **Spike FIT** : décodeur minimal `src/domain/fit/` (testé contre l'oracle `@garmin/fitsdk`), extraction du ZIP
+  Garmin, benchmark, script d'inspection des vrais fichiers, endpoint de mesure du temps CPU sur le Worker.
+- **Spike Garmin** : script de découverte (`pnpm spike:garmin`) avec rythme prudent, rapport limité à la structure,
+  fixtures anonymisées à relire.
+
+## 4. Constats principaux
+
+1. Le mode shell de TanStack Start dépend d'une variable absente de workerd : le shell contenait la page `/`
+   complète. Contournement par `defaultSsr: false` (H-12).
+2. Lien profond servi par le shell : course entre le chunk de la route et l'hydratation, erreur React #418 en
+   WebKit. Contournement : outlet client-only (H-12).
+3. Hors-ligne : `Vary: Origin` empêchait de retrouver les scripts module dans le cache du SW. Contournement :
+   `ignoreVary` (H-10, H-11).
+4. Le middleware CSRF des server functions **n'est pas automatique** dès qu'un `src/start.ts` existe : ajouté
+   explicitement (la doc le disait automatique).
+5. vite-plugin-pwa génère le SW avant le prérendu du shell : SW maison généré après le build (H-11).
+6. Le client Garmin officiel expose un endpoint VO2max (`maxmet`) : contradiction C-11 avec le test tiers, nouvelle
+   hypothèse H-25. Le fichier original se télécharge en ZIP ; aucun endpoint de splits n'est exposé (H-08).
+7. Décodage FIT d'une heure synthétique sous Node : ~0,6 ms à chaud, ~4–5 ms à froid (H-05, à mesurer sur Worker).
+8. Le SDK FIT JavaScript officiel ne lit pas les timestamps compressés ; le décodeur maison les gère.
+
+## 5. Vérifications effectuées (local)
+
+`pnpm typecheck`, `pnpm lint`, `pnpm test` (20 tests), `pnpm build`, `pnpm test:e2e` (10 tests : shell, lien
+profond, server function, route API, endpoints de spike désactivés sans secret, rechargement hors-ligne en WebKit
+et Chromium) ; à la main sur `vite preview` : endpoint FIT (FIT brut et ZIP, jeton valide ou invalide, corps
+invalide), deux crons, sonde KV/R2/Queue et consumer, CSRF (cross-site → 403).
+
+## 6. Reste à faire pour clore M0
+
+- Prérequis du propriétaire : clé Garmin (O-02), compte Cloudflare, dépôt GitHub public, projet Neon (pour le spike
+  passkey).
+- Exécuter les spikes et rapporter les résultats ([spikes/README.md](../../spikes/README.md)).
+- Spike passkey Better Auth (H-09), à faire avec la tranche « auth » de M2 dès qu'une base Neon existe.
+- Trancher O-24 (choix d'implémentation PROPOSED) ; nettoyer les pages et endpoints de spike à la clôture.

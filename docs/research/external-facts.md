@@ -1,4 +1,4 @@
-# Faits externes vérifiés — état au 2026-11-30
+# Faits externes vérifiés — état au 2026-11-30 (complété pendant le jalon M0)
 
 > Recherche documentaire menée pendant la session de grilling du 2026-11-30. Ces faits ont **justifié** plusieurs
 > décisions ; ils peuvent **changer** (API récentes, grilles tarifaires). Re-vérifier avant toute décision qui en dépend.
@@ -57,6 +57,30 @@ Lancé en octobre 2026.
 - Aucune clause sur l'IA dans les Supplemental Terms Personal, selon un tiers ; Terms of Use Garmin non lus (HTTP 403)
   → O-21.
 
+### Détails techniques du client de référence officiel (lu le 2026-11-30, jalon M0)
+
+Source : `github.com/garmin/connect-personal-api-python` (README, `client.py`, `auth.py`, `constants.py`,
+`errors.py`) [officiel]. La page Swagger n'a renvoyé que la navigation ; aucun exemple de réponse n'est publié.
+
+- **Jeton** : `POST …/personal-api-key/token` sans corps, en-têtes `Accept: */*` et `Authorization: ApiKey <clé>`.
+  La réponse est le **JWT en texte brut** (pas de JSON) ; l'expiration se lit dans la claim `exp`. Le client
+  réutilise un jeton en cache s'il lui reste plus d'une heure.
+- **Appels** : base `https://personal.connectapi.garmin.com`, `Authorization: Bearer <jeton>`,
+  `Accept: application/json`, tous en GET.
+- **Endpoints** utiles à runstat :
+  - liste : `/activitylist-service/activities/search/activities` (`start`, `limit` = 20 par défaut, `startDate`,
+    `endDate`, `activityType`, `activitySubType`) ;
+  - détail : `/activity-service/activity/{id}` ; séance structurée : `/activity-service/activity/{id}/workouts` ;
+  - **fichier original** : `/download-service/files/activity/{id}` → **archive ZIP** (en-tête `Accept` :
+    `application/zip, application/x-zip-compressed, application/octet-stream`) ;
+  - FC de repos : `/wellness-service/wellness/dailyHeartRate?date=AAAA-MM-JJ` ;
+  - zones FC : `/biometric-service/heartRateZones/v2` ; profil : `/userprofile-service/userprofile/settings` ;
+  - **VO2max** : `/metrics-service/metrics/maxmet/daily/{début}/{fin}` (méthode `get_daily_vo2_max`) — contredit
+    le test tiers « VO2max non disponible » (C-11, H-25).
+- **Aucun endpoint de splits** dans le client officiel (H-08).
+- Le client officiel ne gère **ni 429 ni retry** : tout statut non OK lève une erreur ; un 401 impose de reprendre
+  un jeton.
+
 ### Autres paliers (pour mémoire, O-04)
 - **Business / Starter** : candidature via formulaire ; Activity, Courses, Health, Training, Women's Health API ;
   **push uniquement** ; **historique non inclus** ; capacité « limitée » ; prix non publié [officiel].
@@ -68,6 +92,8 @@ Lancé en octobre 2026.
 - https://developer.garmin.com/gc-developer-program/personal/personal-faq/ [officiel]
 - https://developer.garmin.com/gc-developer-program/personal/personal-api [officiel]
 - https://developer.garmin.com/brand-guidelines/api-brand-guidelines/ [officiel]
+- https://github.com/garmin/connect-personal-api-python (`src/garmin_personal_api/client.py`, `auth.py`,
+  `constants.py`, `errors.py`) [officiel, lu le 2026-11-30]
 - https://the5krunner.com/2026/10/22/garmin-personal-api/ [tiers]
 - https://note.com/run_programmer/n/n94e1b5a7a950?hl=en [tiers, test pratique]
 - https://sahha.ai/blog/garmin-connect-api-reopened-fees/ [tiers]
@@ -146,6 +172,34 @@ server-functions, environment-variables), https://vite-pwa-org.netlify.app/ [off
 - Variables d'environnement : lire `process.env` par requête ; sur Cloudflare, le binding `cloudflare:workers` est la
   voie canonique.
 - **Aucun guide PWA officiel** ; vite-plugin-pwa ne liste pas TanStack Start parmi ses frameworks → H-11.
+
+### Constats sur le code installé (jalon M0, 2026-11-30)
+
+Sources : code de `@tanstack/react-start` 1.170.0, `start-server-core` 1.169.45, `start-plugin-core`,
+`router-core` 1.171 ; `wrangler` 4.169 et `@cloudflare/vite-plugin` 1.70 ; vérifications dans `vite preview`
+[code lu et testé].
+
+- **Shell SPA** : le rendu « shell » (racine seule) dépend de `process.env.TSS_PRERENDERING` dans le runtime
+  serveur. Avec le plugin Cloudflare, le prérendu tourne dans workerd, où cette variable n'arrive pas : le shell
+  contient alors la page `/` complète. `spa.prerender.outputPath` fixe le fichier du shell (`/_shell` par défaut).
+- **CSRF** : le middleware CSRF des server functions n'est installé automatiquement que s'il n'existe **pas** de
+  `src/start.ts` ; dès qu'une instance `createStart` existe, il faut l'ajouter (`createCsrfMiddleware`).
+- **Point d'entrée** : `src/server.ts` est détecté comme entrée serveur ; avec Cloudflare, `main` (wrangler.jsonc)
+  doit pointer dessus.
+- **Wrangler** : `kv_namespaces[].id` est facultatif dans le schéma de configuration (provisionnement au premier
+  déploiement, à confirmer au déploiement réel) ; `secrets.required` remplace l'inférence des noms de secrets
+  depuis `.dev.vars` / `.env*` pour `wrangler types`, et seuls les secrets déclarés sont chargés en local.
+- **Local** : un cron se déclenche avec `/cdn-cgi/handler/scheduled?cron=…` sous `vite preview` ; le consumer de
+  queue, KV et R2 sont simulés. La preview sert les assets avec `Vary: Origin` (non vérifié en production).
+
+## SDK FIT et pnpm (jalon M0, 2026-11-30)
+
+- **`@garmin/fitsdk` 21.222** (oracle de test) : ne décode **pas** les en-têtes à timestamp compressé (« unexpected
+  compressed timestamp header found ») ; le message 140 est absent du profil (non documenté) et n'est exposé qu'avec
+  `includeUnknownData` [code lu].
+- **pnpm 12** : les autorisations de scripts de build vivent dans `pnpm-workspace.yaml` (`allowBuilds`) ; une
+  installation échoue (`ERR_PNPM_IGNORED_BUILDS`) tant qu'un script de build n'est pas tranché. Des paquets peuvent
+  aussi fournir des « agent skills » soumis à approbation (`pnpm approve`) [constaté].
 
 ## Réponses de la session aux 6 questions initiales du propriétaire
 

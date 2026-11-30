@@ -2,8 +2,9 @@
 
 > Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Dernière mise à jour : 2026-11-30.
 >
-> **État : aucune implémentation n'a commencé.** Consigne du propriétaire : « n'implémente rien pour le moment » (D-043).
-> Ne démarrer un jalon que sur demande explicite.
+> **État (2026-11-30) : jalon M0 en cours** (D-045). Le socle et les spikes sont implémentés et vérifiés en local ;
+> restent les vérifications qui demandent les comptes et l'iPhone du propriétaire. Ne démarrer un jalon suivant que
+> sur demande explicite (D-043).
 >
 > Statut des jalons : l'**ordre et le contenu** viennent du plan de fin de session → **VALIDATED** (D-044), en plus des
 > principes déjà validés : **spikes** pour lever les inconnues (D-011, D-027) et **maquettes avant le code des écrans**
@@ -27,7 +28,7 @@
 
 ### M0 — Socle et spikes (lever les inconnues avant de construire)
 - **Hygiène du scaffold** : voir les écarts listés dans
-  [architecture/overview.md](../architecture/overview.md#écarts-avec-les-décisions-à-corriger-en-m0--c-10) ; CI squelette.
+  [architecture/overview.md](../architecture/overview.md#écarts-avec-les-décisions--c-10-corrigés-en-m0) ; CI squelette.
 - **Spike Garmin** (script `tsx` avec la clé) : champs du résumé (`eventType`, effet d'entraînement), splits,
   téléchargement du FIT, zones FC, FC de repos, profondeur d'historique, comportement des quotas ; enregistrement de
   **fixtures anonymisées**. → Vérifie H-01, H-02, H-03, H-06, H-07, H-08, H-21.
@@ -38,6 +39,19 @@
 - **Sortie attendue** : chaque hypothèse vérifiée passe en fait (ou en contradiction à traiter) dans
   [open-questions.md](../open-questions.md) ; décisions à reprendre si un spike échoue (ex. VO2max absente → estimation
   seule ; CPU insuffisant → décodage client).
+
+#### Avancement de M0 (2026-11-30)
+
+| Élément | État |
+|---|---|
+| Hygiène du scaffold (C-10) | **Fait** — voir [architecture/overview.md](../architecture/overview.md#écarts-avec-les-décisions--c-10-corrigés-en-m0) |
+| CI squelette | **Fait** (typecheck, Biome, Vitest, build, Playwright) ; jamais exécutée sur GitHub (dépôt public à créer) ; déploiement continu prêt mais désactivé |
+| Dependabot (O-23 → D-046) | **Fait** |
+| Spike Garmin | **Script prêt** (`pnpm spike:garmin`) ; à lancer avec la clé |
+| Spike FIT | **Décodeur, tests et outils faits** ; 1 h synthétique : ~0,6 ms à chaud, ~4–5 ms à froid sous Node ; restent les vrais fichiers et la mesure sur le Worker |
+| Spike plateforme | **Vérifié en local** (SPA + `src/server.ts`, crons, queue, KV, R2, SW hors-ligne en WebKit et Chromium) ; restent le déploiement et l'iPhone ; **passkey Better Auth non implémenté** (base Neon nécessaire) |
+
+Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/README.md).
 
 ### M1 — Design
 - Page de **design system** : polices (O-08), chiffres tabulaires, accent, **7 couleurs de types vérifiées**,

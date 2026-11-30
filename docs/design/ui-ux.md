@@ -110,6 +110,14 @@ Aucune app de référence n'a été fournie (Q31 en laissait la possibilité) : 
   stale-while-revalidate plafonné pour les tuiles de carte ; **aucun cache** pour `/_serverFn/*` et `/api/*` ; bandeau
   « Nouvelle version » puis `skipWaiting` et rechargement.
 
+**Implémenté en M0 (2026-11-30)**, vérifié en local, l'iPhone restant à tester : manifest standalone (fond `#000`),
+meta `viewport-fit=cover` et barre d'état `black-translucent`, safe areas, `100dvh`, `overscroll-behavior: none`,
+pas de surbrillance au tap, champs ≥ 16 px. Service worker : précache, repli de navigation, aucun cache pour
+`/_serverFn/*` et `/api/*`, bandeau « Nouvelle version disponible ». **Provisoire** (PROPOSED, à remplacer en M1) :
+icônes à trois barres blanches sur fond noir, police système, bandeau non stylé. Non encore fait : polices
+(O-08), tuiles de carte (M5), fiche « Ajouter à l'écran d'accueil ». `navigator.storage.persist()` n'est appelé que
+depuis la page de diagnostic.
+
 ## 9. Budgets de performance et d'accessibilité — VALIDATED (D-044)
 
 | Budget | Cible |

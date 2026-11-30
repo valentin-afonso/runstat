@@ -61,8 +61,10 @@
 | D-040 | Notifications : bandeaux in-app uniquement en v1 | VALIDATED | Q35 |
 | D-041 | Import de l'historique complet en tâche de fond | VALIDATED | Q36 |
 | D-042 | Composants : primitives headless + composants maison | VALIDATED (précisée par D-044 : Base UI, sheet maison) | Q37 |
-| D-043 | Plan d'implémentation : « oui », mais aucune implémentation pour le moment | VALIDATED (aucune implémentation) ; clause « plan PROPOSED » SUPERSEDED par D-044 | Fin de session |
+| D-043 | Plan d'implémentation : « oui », mais aucune implémentation pour le moment | VALIDATED (aucune implémentation) ; clause « plan PROPOSED » SUPERSEDED par D-044 ; levée pour M0 par D-045 | Fin de session |
 | D-044 | Plan détaillé et choix par défaut validés | VALIDATED | Session de consolidation |
+| D-045 | Démarrage de l'implémentation : jalon M0 | VALIDATED | Session d'implémentation M0 |
+| D-046 | Mises à jour de dépendances : Dependabot | VALIDATED | Session d'implémentation M0 |
 
 ---
 
@@ -480,6 +482,8 @@
     PROPOSED (O-06). **SUPERSEDED par D-044** : choix par défaut conservés, donc VALIDATED.
 - **Conséquences** : le dépôt n'a pas été modifié pendant la session de grilling. La présente documentation (2026-11-30)
   remplace le fichier de plan hors dépôt comme source de vérité.
+- **Suite** : le propriétaire a demandé explicitement l'implémentation du jalon M0 (D-045) ; la règle reste en
+  vigueur pour les jalons suivants.
 
 ---
 
@@ -523,6 +527,37 @@
 
 ---
 
+## Implémentation — jalon M0 (2026-11-30)
+
+### D-045 — Démarrage de l'implémentation : jalon M0
+- **Statut** : VALIDATED (2026-11-30). Demande exacte du propriétaire : « Implémente la premiere phase de
+  l'application ».
+- **Contexte** : D-043 interdisait toute implémentation sans demande explicite. La feuille de route place M0
+  (socle et spikes) en premier jalon ; M1 (maquettes) pouvait aussi démarrer avant M0.
+- **Interprétation retenue** : « la première phase » = **jalon M0** (premier jalon de la feuille de route). À
+  corriger si l'intention était M1.
+- **Décision** : implémenter M0 : hygiène du scaffold (écarts C-10), CI squelette, spikes Garmin, FIT et
+  plateforme.
+- **Ce que cette décision ne change pas** : D-043 reste en vigueur pour la suite ; **chaque jalon suivant ne
+  démarre que sur demande explicite**.
+- **Conséquences** : écarts C-10 corrigés ; spikes écrits et vérifiés en local ; les vérifications qui demandent
+  la clé Garmin, un compte Cloudflare et l'iPhone restent à faire par le propriétaire
+  ([spikes/README.md](../../spikes/README.md)). Les choix d'implémentation faits par Claude au-delà du plan sont
+  **PROPOSED** et listés dans [architecture/overview.md](../architecture/overview.md#choix-dimplémentation-de-m0--proposed)
+  (question O-24).
+
+### D-046 — Mises à jour de dépendances : Dependabot
+- **Statut** : VALIDATED (2026-11-30, option recommandée par Claude et choisie : « Dependabot (Recommended) »).
+- **Contexte** : le plan validé (D-044) citait « Renovate ou Dependabot » sans trancher (O-23, bloquante pour M0).
+- **Alternative étudiée** : Renovate (regroupements et planification plus fins, tableau de bord ; nécessite
+  d'installer l'app GitHub Mend Renovate) → REJECTED.
+- **Décision** : **Dependabot**, hebdomadaire, pour npm/pnpm et GitHub Actions, avec des groupes (TanStack,
+  Cloudflare, React, Drizzle, outillage de dev).
+- **Raisons** : intégré à GitHub, aucune app tierce, gère pnpm (lockfile v9) et les GitHub Actions.
+- **Conséquences** : `.github/dependabot.yml` ; O-23 résolue.
+
+---
+
 ## Options écartées (récapitulatif)
 
 | Option | Écartée par | Raison principale | Décision liée |
@@ -539,3 +574,4 @@
 | Push en v1, widget santé en v1 | Propriétaire (Q35, Q34) | Périmètre | D-040, D-039 |
 | Thème clair en v1, i18n en v1 | Propriétaire (Q30, Q13) | Coût de design et de maintenance | D-035, D-021 |
 | `*.workers.dev`, nouveau domaine | Propriétaire (Q29) | Moins pro / dépense | D-034 |
+| Renovate | Propriétaire (O-23) | App tierce à installer ; Dependabot suffit | D-046 |

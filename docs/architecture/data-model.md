@@ -62,7 +62,8 @@ Remarques :
 
 - Bucket **privé**, jamais exposé publiquement.
 - Clé d'objet : `fit/{activityId}.fit`.
-- Contenu : le fichier FIT **original** de chaque séance (100–300 Ko).
+- Contenu : le fichier FIT **original** de chaque séance (100–300 Ko). Garmin le livre dans une archive ZIP (client
+  officiel, 2026-11-30) ; proposition (PROPOSED, O-24) : archiver le `.fit` extrait plutôt que le ZIP.
 
 ## 5. Queue — `runstat-ingest` — VALIDATED (D-044)
 

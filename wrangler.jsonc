@@ -1,7 +1,31 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tanstack-start-app",
-  "compatibility_date": "2025-09-02",
+  "name": "runstat",
+  "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry"
+  // Custom entry: fetch (TanStack Start) + scheduled (crons) + queue (ingestion).
+  "main": "./src/server.ts",
+  "assets": {
+    // SPA mode (D-024): unknown navigations get the prerendered shell (/index.html).
+    "not_found_handling": "single-page-application",
+    // Only server functions and API routes reach the Worker; everything else is a static asset.
+    "run_worker_first": ["/_serverFn/*", "/api/*"]
+  },
+  "observability": { "enabled": true },
+  // Secret names (values: `wrangler secret put` in prod, .dev.vars locally). Declaring them here makes
+  // `wrangler types` deterministic instead of inferring names from local .env files.
+  // SPIKE_TOKEN gates the temporary M0 spike endpoints; remove it when M0 is closed.
+  "secrets": { "required": ["SPIKE_TOKEN"] },
+  "triggers": {
+    // */15: KV-guarded check of recent Garmin activities (D-019, D-025).
+    // 03:30 UTC: full reconciliation, resting HR, HR zones, purges (D-044).
+    "crons": ["*/15 * * * *", "30 3 * * *"]
+  },
+  // KV namespace and R2 bucket are provisioned automatically on first `wrangler deploy`.
+  "kv_namespaces": [{ "binding": "RUNSTAT_KV" }],
+  "r2_buckets": [{ "binding": "FIT_BUCKET", "bucket_name": "runstat-fit" }],
+  "queues": {
+    "producers": [{ "binding": "INGEST_QUEUE", "queue": "runstat-ingest" }],
+    "consumers": [{ "queue": "runstat-ingest", "max_batch_size": 1, "max_retries": 5 }]
+  }
 }

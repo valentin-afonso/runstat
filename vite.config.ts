@@ -1,23 +1,19 @@
-import { defineConfig } from 'vite'
-import { devtools } from '@tanstack/devtools-vite'
-
-import { tanstackStart } from '@tanstack/react-start/plugin/vite'
-
-import viteReact from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 import { cloudflare } from '@cloudflare/vite-plugin'
-import neon from './neon-vite-plugin.ts'
+import tailwindcss from '@tailwindcss/vite'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import viteReact from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
 
-const config = defineConfig({
+export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
-    devtools(),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
-    neon,
     tailwindcss(),
-    tanstackStart(),
+    tanstackStart({
+      // SPA mode (D-024): the shell is prerendered at build time and served as a static asset.
+      // Cloudflare's `single-page-application` fallback serves `/index.html`, hence this output path.
+      spa: { enabled: true, prerender: { outputPath: '/index' } },
+    }),
     viteReact(),
   ],
 })
-
-export default config

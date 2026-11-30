@@ -1,17 +1,20 @@
 # Index de la documentation — runstat
 
 > `docs/` est la **source de vérité** du projet. Toute nouvelle session commence ici.
-> Dernière consolidation : **2026-11-30**, à partir de la session de grilling du même jour.
+> Dernière consolidation : **2026-11-30**, à partir de la session de grilling du même jour ; mise à jour le même jour
+> après l'implémentation du jalon M0 ([history/2026-11-30-m0-implementation.md](history/2026-11-30-m0-implementation.md)).
 
 ## État du projet
 
-- **Phase** : conception terminée, **implémentation non démarrée**. Consigne du propriétaire : « n'implémente rien pour le
-  moment » (D-043). Le dépôt ne contient que le scaffold TanStack Start d'origine.
+- **Phase** : **jalon M0 (socle et spikes) en cours**, sur demande explicite du propriétaire (D-045). Socle et
+  spikes implémentés et vérifiés en local ; restent les vérifications qui demandent la clé Garmin, un compte
+  Cloudflare et l'iPhone ([spikes/README.md](../spikes/README.md)). Les jalons suivants ne démarrent que sur demande
+  explicite (D-043).
 - **Le projet en bref** : PWA mobile-first (iPhone) d'analyse de course à pied, alimentée par l'**API Garmin Connect
   « Personal »**, pour **le propriétaire seul** + une **démo publique à données synthétiques** ; hébergement **0 €**
   (Cloudflare + Neon) ; vitrine portfolio.
-- **Prochaine étape prévue** (sur demande uniquement) : jalon M0 (spikes) ou M1 (maquettes) — voir
-  [planning/roadmap.md](planning/roadmap.md).
+- **Prochaine étape** : terminer M0 (exécuter les spikes, rapporter les résultats) ; puis, sur demande uniquement,
+  M1 (maquettes) — voir [planning/roadmap.md](planning/roadmap.md).
 
 ## Ordre de lecture recommandé pour une nouvelle session
 
@@ -58,13 +61,15 @@ Règles d'interprétation :
 | [product/features.md](product/features.md) | Écrans (contenu et statut de chaque bloc), navigation, bandeaux, 9 parcours utilisateurs | Concevoir ou implémenter un écran |
 | [specs/business-rules.md](specs/business-rules.md) | Règles métier et calculs : conventions, 7 types, classification, semaines, objectifs, records, limite EF, allure max EF, VO2max/VDOT, stats, courses, santé, sync, confidentialité | Implémenter `src/domain/` ou vérifier un chiffre |
 | [design/ui-ux.md](design/ui-ux.md) | Identité « instrument de mesure », plateformes, interactions iOS, composants, processus maquettes, détails PWA, budgets | Jalon M1, tout travail d'UI |
-| [architecture/overview.md](architecture/overview.md) | Stack, principes, schéma, rendu SPA, Worker (crons, queue, ingestion, décodeur FIT, sync, auth), client, sécurité, CI/CD, budgets free tier, **état actuel du code et écarts** | Toute décision ou tâche technique |
+| [architecture/overview.md](architecture/overview.md) | Stack, principes, schéma, rendu SPA, Worker (crons, queue, ingestion, décodeur FIT, sync, auth), client, sécurité, CI/CD, budgets free tier, **état actuel du code, écarts corrigés et choix d'implémentation PROPOSED de M0** | Toute décision ou tâche technique |
 | [architecture/data-model.md](architecture/data-model.md) | Tables Postgres, stores IndexedDB, clés KV, bucket R2, queue | Schéma, migrations, sync |
-| [research/external-facts.md](research/external-facts.md) | Faits vérifiés au 2026-11-30 avec sources : Garmin Personal, Strava, Intervals.icu, Neon, Cloudflare, TanStack Start ; réponses aux 6 questions initiales | Vérifier une contrainte externe |
-| [decisions/decision-log.md](decisions/decision-log.md) | 44 décisions (contexte, problème, alternatives, raisons, conséquences, statut) + options écartées | Savoir ce qui est décidé et pourquoi |
-| [open-questions.md](open-questions.md) | 23 questions (16 encore ouvertes), 24 hypothèses, 10 contradictions (seule C-06 reste à clarifier ; C-10 = écarts de code à corriger en M0), informations manquantes | Savoir ce qui reste à trancher ou à vérifier |
-| [planning/roadmap.md](planning/roadmap.md) | Prérequis, jalons M0–M6, stratégie de vérification | Planifier ou démarrer un jalon |
+| [research/external-facts.md](research/external-facts.md) | Faits vérifiés au 2026-11-30 avec sources : Garmin Personal (dont les endpoints du client officiel), Strava, Intervals.icu, Neon, Cloudflare, TanStack Start (constats sur le code installé), SDK FIT, pnpm ; réponses aux 6 questions initiales | Vérifier une contrainte externe |
+| [decisions/decision-log.md](decisions/decision-log.md) | 46 décisions (contexte, problème, alternatives, raisons, conséquences, statut) + options écartées | Savoir ce qui est décidé et pourquoi |
+| [open-questions.md](open-questions.md) | 24 questions (16 encore ouvertes), 25 hypothèses (avancement des spikes M0), 11 contradictions (C-06 et C-11 restent à clarifier), informations manquantes | Savoir ce qui reste à trancher ou à vérifier |
+| [planning/roadmap.md](planning/roadmap.md) | Prérequis, jalons M0–M6 (avancement de M0), stratégie de vérification | Planifier ou démarrer un jalon |
 | [history/2026-11-30-grilling-session.md](history/2026-11-30-grilling-session.md) | Demande d'ouverture verbatim, déroulé, réponses exactes aux 37 questions, clôture | Retrouver la formulation exacte d'une demande ou d'une réponse |
+| [history/2026-11-30-m0-implementation.md](history/2026-11-30-m0-implementation.md) | Session d'implémentation du jalon M0 : demande verbatim, réponse à O-23, réalisations, constats, reste à faire | Savoir ce qui a été fait en M0 et pourquoi |
+| [../spikes/README.md](../spikes/README.md) (hors `docs/`) | Mode d'emploi des spikes M0 : clé Garmin, déploiement, iPhone, résultats à rapporter | Terminer le jalon M0 |
 
 ## Règles de maintenance
 

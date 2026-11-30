@@ -71,6 +71,28 @@ iPhone (PWA standalone, SPA)                         Cloudflare
   `/_serverFn/*` et `/api/*`.
 - Faisabilité : H-11 (plugin PWA), H-12 (SPA mode + Worker personnalisé sur Cloudflare).
 
+### Implémentation M0 (2026-11-30) — choix PROPOSED, vérifiés en local
+
+Trois écueils trouvés pendant le spike plateforme (H-12) et la façon de les contourner :
+
+1. **Shell complet au lieu du shell racine.** Le mode shell de TanStack Start dépend d'une variable
+   (`TSS_PRERENDERING`) absente de workerd. Parade : `defaultSsr: false` dans `src/start.ts` et `ssr: true` sur la
+   seule route racine. Le shell contient `<head>`, styles et scripts, et aucune page. Il est écrit dans
+   `/index.html` (`spa.prerender.outputPath: '/index'`), le fichier que sert le repli SPA de Cloudflare.
+2. **Hydratation sur lien profond (WebKit).** Servi pour une URL profonde (ex. `/spike/platform`), le shell entre
+   en course avec le chunk de la route : erreur d'hydratation React #418 (récupérée). Parade : `<Outlet />` enveloppé dans `<ClientOnly>` ; le
+   premier rendu client est identique au shell quelle que soit l'URL.
+3. **Hors-ligne : scripts non trouvés dans le cache.** Les scripts module sont demandés avec un en-tête `Origin`
+   et la preview répond `Vary: Origin`. Parade : `ignoreVary` dans le service worker.
+
+Service worker (H-11) : **fait maison** (`src/sw/sw.ts`) plutôt que vite-plugin-pwa. Ce dernier génère le SW à la
+fin du build client, **avant** que Start ne prérende le shell, qui ne serait donc pas précaché. Le script
+`scripts/build-sw.ts` liste `dist/client` après le build et injecte la liste de précache et une version (hachage du
+contenu). Comportement : précache du shell et des assets ; navigation → shell en cache ; assets en cache d'abord ;
+`/_serverFn/*` et `/api/*` jamais en cache ; nouvelle version en attente jusqu'au bandeau « Nouvelle version
+disponible » (`skipWaiting` puis rechargement). Vérifié avec Playwright (WebKit iPhone et Chromium) : rechargement
+hors-ligne.
+
 ## 5. Backend (Worker) — VALIDATED (D-044)
 
 ### 5.1 Point d'entrée
@@ -109,6 +131,16 @@ iPhone (PWA standalone, SPA)                         Cloudflare
   `intensity`, `wkt_step_index`), 20 (record : temps, distance, vitesse/enhanced, FC, cadence + fractional, altitude
   enhanced, lat/lng), 26/27 (workout steps), 140 (non documenté, VO2max — H-04). Objectif : **< 3 ms pour 1 h de course**
   (H-05). Oracle de test : `@garmin/fitsdk` (dépendance de test uniquement).
+- **Implémenté en M0** (`src/domain/fit/decoder.ts`, PROPOSED pour le détail) : records en colonnes typées
+  (horodatage Unix, distance, vitesse, FC, cadence, altitude, lat/lng en semicercles) lues par un plan précompilé par
+  définition ; messages inutiles sautés en O(1) ; CRC vérifiable à la demande ; fichiers tronqués tolérés. La cadence
+  est gardée **brute** (×2 appliqué après vérification de H-17) ; le numéro de série de la montre n'est **pas**
+  conservé. Tests : 3 600 records identiques à l'oracle sur une séance structurée synthétique, plus des fichiers
+  fabriqués pour les cas que le SDK n'écrit ou ne lit pas (timestamps compressés, big-endian, champs développeur,
+  message 140, valeurs invalides). Mesure locale : voir H-05.
+- **Archive ZIP** : le téléchargement Garmin renvoie le FIT dans un ZIP (client officiel). `src/domain/fit/unzip.ts`
+  l'extrait avec `DecompressionStream`, sans dépendance. Proposition (PROPOSED) : archiver dans R2 le `.fit` extrait
+  (`fit/{activityId}.fit`, data-model §4), pas le ZIP.
 - **Meilleurs efforts** : fenêtre glissante O(n) par distance (1 km, 5 km, 10 km, 20 km, semi, marathon), filtre anti-pics
   GPS > 25 km/h.
 - **Histogramme FC** : secondes par bpm → temps en zones recalculable pour n'importe quelles bornes sans re-décoder.
@@ -134,7 +166,9 @@ iPhone (PWA standalone, SPA)                         Cloudflare
 - `/setup?token=…` (secret `SETUP_TOKEN`) : crée l'unique compte, puis demande l'enregistrement d'une passkey ; se
   désactive dès qu'un utilisateur existe.
 - Middleware `requireSession` sur toutes les server functions ; `user_id` vient toujours de la session.
-- Server functions protégées par le middleware CSRF automatique de TanStack Start (fait documenté).
+- Server functions protégées par le middleware CSRF de TanStack Start. **Correction (2026-11-30)** : il n'est
+  automatique qu'en l'absence de `src/start.ts` ; le projet en a un (shell SPA), le middleware y est donc déclaré
+  explicitement (`createCsrfMiddleware`). Vérifié : requête cross-site → 403, same-origin → 200.
 
 ## 6. Client — VALIDATED (D-018, D-026, D-044)
 
@@ -168,13 +202,15 @@ Fonctions TypeScript pures, testées, partagées : `week.ts`, `classify.ts`, `we
 | Clé Garmin chiffrée AES-GCM, clé maître en secret Worker | VALIDATED (D-028) |
 | Secrets uniquement côté Cloudflare / GitHub | VALIDATED (D-033) |
 | Clé Garmin jamais synchronisée vers le client ni réaffichée | VALIDATED (D-044) |
-| CSRF des server functions (automatique TanStack Start) | Fait documenté |
+| CSRF des server functions (middleware TanStack Start, déclaré explicitement dans `src/start.ts`) | Fait documenté, corrigé le 2026-11-30 (non automatique avec un `start.ts`) ; implémenté en M0 |
 | CSP stricte (`default-src 'self'`, tuiles OpenFreeMap autorisées, `worker-src 'self' blob:` pour MapLibre, `frame-ancestors 'none'`), HSTS, Referrer-Policy, Permissions-Policy (`_headers` + Worker) | VALIDATED (D-044) |
 | Bucket R2 privé, jamais exposé | VALIDATED (D-044) |
 | `.env*` et `.dev.vars` ignorés par git | VALIDATED (D-044) ; `.env` et `*.local` déjà ignorés |
 
 Secrets prévus (VALIDATED, D-044) : `DATABASE_URL`, `BETTER_AUTH_SECRET`, `GARMIN_KEY_ENC_KEY`, `SETUP_TOKEN`,
-`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Temporaire (M0, PROPOSED) : `SPIKE_TOKEN`, qui protège les
+endpoints de spike et sera supprimé à la clôture de M0. Les secrets du Worker sont déclarés dans `wrangler.jsonc`
+(`secrets.required`) au fur et à mesure de leur arrivée.
 
 ## 10. Environnements, CI/CD
 
@@ -207,27 +243,61 @@ Voir [strategy.md](../product/strategy.md#risques-stratégiques) (risques strat�
 
 ## État actuel du code
 
-Constaté le 2026-11-30. **Aucune ligne de code applicatif n'a encore été écrite** (D-043).
+Mis à jour le 2026-11-30, après l'implémentation du jalon M0 (D-045). État initial : scaffold `create-tanstack`
+(add-ons cloudflare, drizzle, shadcn, neon), sans code applicatif ni dépôt git.
 
-- Scaffold généré par `create-tanstack` (`.cta.json`) avec les add-ons cloudflare, drizzle, shadcn, neon.
-- Versions : `@tanstack/react-start` 1.170.0, `@tanstack/react-router` 1.170.46, React 19.2, Drizzle ORM 0.45,
-  drizzle-kit 0.31, Tailwind 4.1, Vite 8, TypeScript 6, Wrangler 4.70, `@cloudflare/vite-plugin` 1.26.
-- Fichiers : `src/routes/__root.tsx`, `src/routes/index.tsx` (page d'accueil du template), `src/router.tsx`,
-  `src/styles.css` (thème du template), `src/lib/utils.ts`, `src/db.ts`, `src/db/index.ts`, `src/db/schema.ts` (table
-  `todos`), `db/init.sql` (démo todos), `neon-vite-plugin.ts`, `drizzle.config.ts`, `wrangler.jsonc`, `components.json`,
-  `.cursorrules` (consignes shadcn), `README.md` (README générique du template).
-- Pas de dépôt git ; dépendances non installées (pas de `node_modules`).
+### Contenu après M0
 
-### Écarts avec les décisions (à corriger en M0 — C-10)
+| Zone | Contenu |
+|---|---|
+| Worker | `src/server.ts` (`fetch` → TanStack Start, `scheduled`, `queue`) ; `src/server/cron.ts` (2 crons, journalisation seulement) ; `src/server/queue/` (messages validés par zod, consumer avec retry exponentiel ; traitements en M2) ; `src/server/log.ts` (logs JSON) ; `src/server/db/client.ts` (Drizzle `neon-http`, schéma vide jusqu'à M2) ; `src/start.ts` (CSRF, `defaultSsr`) |
+| Client | `src/routes/__root.tsx` (meta PWA/iOS, outlet client-only, bandeau de mise à jour) ; `src/routes/index.tsx` (accueil provisoire) ; `src/client/strings.ts` (textes centralisés) ; `src/client/pwa.ts` ; `src/sw/sw.ts` et `scripts/build-sw.ts` ; `public/manifest.webmanifest` et icônes provisoires (`scripts/generate-icons.ts`) ; `src/styles.css` (base provisoire, sans thème) |
+| Domaine | `src/domain/fit/` : décodeur FIT, CRC, profil, extraction ZIP ; utilitaires de test (writer FIT, séance synthétique) |
+| Spikes (temporaire) | `/spike/platform`, `/api/spike/status`, `/api/spike/fit-decode`, `src/server/spike/`, `src/client/spike/` ; scripts `spikes/garmin/` et `spikes/fit/` ; mode d'emploi [spikes/README.md](../../spikes/README.md) |
+| Outillage | pnpm 12 (`pnpm-workspace.yaml`), Biome, Vitest (20 tests), Playwright (WebKit iPhone 16 et Chromium, 10 tests), `wrangler types` en `postinstall`, CI GitHub Actions (`.github/workflows/ci.yml` ; déploiement désactivé tant que `DEPLOY_ENABLED` ≠ `true`), Dependabot (D-046) |
+| Configuration | `wrangler.jsonc` : Worker `runstat`, `compatibility_date` 2026-11-27, assets SPA + `run_worker_first`, observabilité, crons, KV `RUNSTAT_KV`, R2 `runstat-fit`, queue `runstat-ingest` (`max_batch_size` 1, 5 retries), secret `SPIKE_TOKEN` |
 
-| Écart | Décision | Correction prévue (VALIDATED, D-044) |
+Versions installées : `@tanstack/react-start` 1.170.0, `@tanstack/react-router` 1.170.46, React 19.3, Drizzle ORM
+0.45, drizzle-kit 0.31, Tailwind 4.3, Vite 8.4, TypeScript 6.0, Wrangler 4.169, `@cloudflare/vite-plugin` 1.70,
+zod 4.6, Vitest 5.1, Playwright 1.65, Biome 2.6, `@garmin/fitsdk` 21.222 (tests uniquement).
+
+Pas encore fait (dépend des prérequis du propriétaire) : exécution du spike Garmin, déploiement, mesures sur
+Cloudflare et sur l'iPhone, spike passkey Better Auth (base Neon nécessaire). Le README reste celui du template
+(langue à trancher, O-17).
+
+### Écarts avec les décisions — C-10, corrigés en M0
+
+| Écart | Décision | Correction (2026-11-30) |
 |---|---|---|
-| Projet configuré pour npm (`.cta.json`, script `deploy`) | pnpm (D-003) | Passage à pnpm, `git init` |
-| Driver `pg` / `drizzle-orm/node-postgres` dans `src/db/index.ts`, inadapté aux Workers | `neon-http` (D-025) | `src/server/db/client.ts` avec `drizzle-orm/neon-http` ; retrait de `pg`, `@types/pg` |
-| Base Neon « launchpad » via `vite-plugin-neon-new` (provisoire, expire après 72 h) | Projet Neon dédié (D-025) | Retrait de `neon-vite-plugin.ts` et du plugin ; projet Neon de prod en région EU Frankfurt (D-044) |
-| shadcn (`components.json`, dépendances), `@tailwindcss/typography`, `tw-animate-css` | Primitives + composants maison (D-042) | Retrait |
-| Thème du template dans `src/styles.css` | Identité « instrument » (D-020) | Remplacé par les tokens validés en M1 |
-| Démo todos (`src/db.ts`, `db/init.sql`, `src/db/schema.ts`), `public/drizzle.svg` | — | Suppression |
-| Worker nommé `tanstack-start-app`, `compatibility_date` 2025-09-02 | — | Renommage en `runstat`, date mise à jour |
-| `main` = `@tanstack/react-start/server-entry` | Point d'entrée `fetch/scheduled/queue` | `src/server.ts` |
-| `.cursorrules` (consignes shadcn) | — | Remplacé par un fichier de conventions du projet |
+| Projet configuré pour npm (`.cta.json`, script `deploy`) | pnpm (D-003) | pnpm 12 (`packageManager`, `pnpm-lock.yaml`, scripts) ; `.cta.json` supprimé ; le dépôt git existait déjà |
+| Driver `pg` / `drizzle-orm/node-postgres`, inadapté aux Workers | `neon-http` (D-025) | `src/server/db/client.ts` avec `drizzle-orm/neon-http` ; `pg` et `@types/pg` retirés |
+| Base Neon « launchpad » via `vite-plugin-neon-new` (expire après 72 h) | Projet Neon dédié (D-025) | Plugin et `neon-vite-plugin.ts` retirés ; `.env.example` remplacé par `.dev.vars.example`. Projet Neon EU Frankfurt : à créer (prérequis) |
+| shadcn (`components.json`, dépendances), `@tailwindcss/typography`, `tw-animate-css` | Primitives + composants maison (D-042) | Retirés, avec `src/lib/utils.ts`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react` et l'alias `@/*` |
+| Thème du template dans `src/styles.css` | Identité « instrument » (D-020) | Thème retiré ; base provisoire (noir OLED, police système) ; tokens définitifs en M1 |
+| Démo todos, `public/drizzle.svg` | — | Supprimés |
+| Worker `tanstack-start-app`, `compatibility_date` 2025-09-02 | — | `runstat`, 2026-11-27 (dernière date prise en charge par le workerd installé) |
+| `main` = `@tanstack/react-start/server-entry` | Point d'entrée `fetch/scheduled/queue` | `./src/server.ts` |
+| `.cursorrules` (consignes shadcn) | — | Supprimé, remplacé par [AGENTS.md](../../AGENTS.md) |
+
+### Choix d'implémentation de M0 — PROPOSED
+
+Choix faits par Claude au-delà du plan validé, **non validés par le propriétaire** (O-24).
+
+| # | Choix | Raison | Alternative écartée par Claude |
+|---|---|---|---|
+| 1 | Service worker maison, généré après le prérendu (`scripts/build-sw.ts`) | vite-plugin-pwa génère le SW avant que le shell existe (H-11) | vite-plugin-pwa avec ajout manuel du shell |
+| 2 | Shell SPA : `defaultSsr: false` (`src/start.ts`), `ssr: true` sur la racine, `<ClientOnly>` autour de l'outlet | Shell racine seul quel que soit l'hébergeur ; pas d'erreur d'hydratation sur lien profond | Injecter `TSS_PRERENDERING` dans workerd (fragile) |
+| 3 | Middleware CSRF déclaré explicitement | Non automatique dès qu'un `start.ts` existe | — |
+| 4 | `ignoreVary` dans le SW | Assets servis avec `Vary: Origin` en preview | — |
+| 5 | Endpoints de spike protégés par `SPIKE_TOKEN` (404 sans secret, 401 sans jeton), réponses et logs sans valeur de santé | Mesurer sur le vrai Worker sans exposer de données | Worker de spike séparé |
+| 6 | Archiver dans R2 le `.fit` extrait du ZIP Garmin | D-009 vise le FIT original ; le ZIP n'est qu'une enveloppe | Archiver le ZIP tel quel |
+| 7 | Décodeur : cadence brute, numéro de série non conservé, colonnes typées | H-17 ; vie privée ; performance | — |
+| 8 | Fixtures Garmin : réponses brutes hors git ; fixtures anonymisées (ids factices, textes masqués, dates décalées d'un nombre entier de semaines, GPS neutre, nombres perturbés de ±15 %) relues par le propriétaire avant commit | Repo public (D-033) ; tests M2 sur le vrai format | Fixtures entièrement synthétiques |
+| 9 | Icônes et CSS provisoires (fond noir, police système) | L'identité visuelle se décide en M1 (D-036) | — |
+| 10 | Retrait des devtools TanStack du template | Budget JS, simplicité | Les garder en développement |
+| 11 | Node 24 (LTS) en CI, `engines.node >= 24` | Version LTS | Node 22 |
+| 12 | Job de déploiement présent mais désactivé tant que la variable `DEPLOY_ENABLED` ≠ `true` | Compte Cloudflare pas encore prêt | Ajouter le job plus tard |
+| 13 | Playwright sur `vite preview` : WebKit (iPhone 16) et Chromium desktop | Cible iPhone (D-016) et démo desktop (D-017) | WebKit seul |
+| 14 | `AGENTS.md` remplace `.cursorrules` | Conventions lisibles par les autres outils | Réécrire `.cursorrules` |
+| 15 | `secrets.required` dans `wrangler.jsonc` et `wrangler types` en `postinstall` (fichier généré ignoré par git) | Types identiques en local et en CI | Committer le fichier généré (650 Ko) |
+| 16 | KV et R2 déclarés sans identifiant (provisionnement au déploiement) ; queue créée à la main | Moins de manipulations | Identifiants recopiés à la main |
