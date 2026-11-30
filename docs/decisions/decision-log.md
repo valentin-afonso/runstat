@@ -1,0 +1,541 @@
+# Journal des décisions — runstat
+
+> Source canonique des décisions du projet. Les autres documents renvoient ici par identifiant (`D-xxx`).
+> Légende des statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts).
+> Questions ouvertes, hypothèses et contradictions : voir [open-questions.md](../open-questions.md).
+
+## Règles de tenue du journal
+
+- Une décision n'est **VALIDATED** que si le propriétaire l'a choisie ou formulée explicitement. Une recommandation de Claude
+  acceptée par une sélection explicite est VALIDATED ; une recommandation non soumise au vote reste **PROPOSED**.
+- Une décision remplacée n'est jamais effacée : elle passe en **SUPERSEDED** avec un renvoi vers la décision qui la remplace.
+- Chaque entrée indique son **origine** (message d'ouverture, question `Qn` de la session de grilling, plan final, ou
+  session de consolidation).
+- Les numéros `Qn` sont ceux de la session de grilling du 2026-11-30 (voir
+  [history/2026-11-30-grilling-session.md](../history/2026-11-30-grilling-session.md)). Ils ne sont pas chronologiques
+  (Q15–Q17 ont été posées pendant le round 1).
+
+## Vue d'ensemble
+
+| ID | Sujet | Statut | Origine |
+|---|---|---|---|
+| D-001 | Exigences produit initiales | VALIDATED | Message d'ouverture |
+| D-002 | Contraintes initiales (usage, coûts, portfolio) | VALIDATED (partie « amis » SUPERSEDED par D-008) | Message d'ouverture |
+| D-003 | Stack envisagée | VALIDATED (partie « Strava API » SUPERSEDED par D-004) | Message d'ouverture |
+| D-004 | Source de données : API Garmin Connect « Personal » | VALIDATED | Q1 |
+| D-005 | Stockage : cache ≤ 7 j + dérivés (contexte Strava) | SUPERSEDED par D-009 | Q2 |
+| D-006 | Accès : propriétaire + amis + démo | SUPERSEDED par D-008 | Q3 |
+| D-007 | Matériel : montre GPS + FC (Garmin Forerunner 255) | VALIDATED | Q4 |
+| D-008 | Accès : propriétaire seul + démo, interface `DataSource` | VALIDATED | Q3 révisée |
+| D-009 | Stockage : tout persister (FIT dans R2 + Postgres) | VALIDATED | Q2 révisée |
+| D-010 | Démo : données synthétiques | VALIDATED | Q15 |
+| D-011 | VO2max : depuis le FIT, sinon estimation VDOT | VALIDATED | Q16 |
+| D-012 | Types de séance : 7 types | VALIDATED | Q5 |
+| D-013 | Classification : automatique + correction en 1 tap | VALIDATED | Q6 |
+| D-014 | Barre hebdomadaire : distance par type | VALIDATED | Q7 |
+| D-015 | Records : meilleur effort sur n'importe quelle portion | VALIDATED | Q8 |
+| D-016 | Téléphone cible : iPhone | VALIDATED | Q9 |
+| D-017 | Desktop : vraie mise en page desktop | VALIDATED | Q17 |
+| D-018 | Hors-ligne : lecture complète + file d'écritures | VALIDATED | Q10 |
+| D-019 | Fraîcheur : cron 15 min + sync à l'ouverture | VALIDATED | Q11 |
+| D-020 | Identité visuelle : « instrument de mesure » | VALIDATED | Q12 |
+| D-021 | Conventions (langue, unités, semaine, activités) | VALIDATED | Q13 |
+| D-022 | Périmètre v1 | VALIDATED | Q14 |
+| D-023 | Authentification : Better Auth + passkey | VALIDATED | Q18 |
+| D-024 | Rendu : TanStack Start en SPA mode | VALIDATED | Q19 |
+| D-025 | Base : Neon + garde KV | VALIDATED | Q20 |
+| D-026 | Données client : réplique locale (IndexedDB/Dexie) | VALIDATED | Q21 |
+| D-027 | Budget : 0 € strict | VALIDATED | Q22 |
+| D-028 | Clé Garmin : chiffrée en base + écran Réglages | VALIDATED | Q23 |
+| D-029 | Limite EF : haut de la zone 2 Garmin | VALIDATED | Q24 |
+| D-030 | Allure max EF : régression allure ↔ FC | VALIDATED | Q25 |
+| D-031 | Page Stats : période au choix + tendances | VALIDATED | Q26 |
+| D-032 | Page Semaines : semaines vides visibles | VALIDATED | Q27 |
+| D-033 | Repo public + CI + CD | VALIDATED | Q28 |
+| D-034 | Domaine : sous-domaine d'un domaine personnel | VALIDATED | Q29 |
+| D-035 | Thème : sombre uniquement | VALIDATED | Q30 |
+| D-036 | Maquettes validées avant le code des écrans | VALIDATED | Q31 |
+| D-037 | Navigation : 4 onglets, « Records & courses » | VALIDATED | Q32 |
+| D-038 | Interaction : sheet semaine → page séance | VALIDATED | Q33 |
+| D-039 | Santé Garmin : FC de repos seulement | VALIDATED | Q34 |
+| D-040 | Notifications : bandeaux in-app uniquement en v1 | VALIDATED | Q35 |
+| D-041 | Import de l'historique complet en tâche de fond | VALIDATED | Q36 |
+| D-042 | Composants : primitives headless + composants maison | VALIDATED (précisée par D-044 : Base UI, sheet maison) | Q37 |
+| D-043 | Plan d'implémentation : « oui », mais aucune implémentation pour le moment | VALIDATED (aucune implémentation) ; clause « plan PROPOSED » SUPERSEDED par D-044 | Fin de session |
+| D-044 | Plan détaillé et choix par défaut validés | VALIDATED | Session de consolidation |
+
+---
+
+## Décisions fondatrices (message d'ouverture du propriétaire)
+
+### D-001 — Exigences produit initiales
+- **Statut** : VALIDATED (formulées par le propriétaire, 2026-11-30).
+- **Contexte** : demande d'ouverture de la session, avant tout échange avec Claude.
+- **Contenu** :
+  - PWA pour suivre et analyser ses séances de course à pied, **mobile-first**, avec une sensation et un design
+    **aussi proches que possible d'une app native**. **Éviter impérativement tout design « AI slop »**.
+  - **Accueil** : distance de chaque jour de la semaine en cours et total de la semaine ; VO2max ; plus longue distance
+    (all time) ; meilleur temps sur 5 km ; meilleur temps sur 10 km ; « pourquoi pas » la vitesse max correspondant à
+    l'EF (« à voir comment la calculer ») ; dernière activité.
+  - **Semaines** (« page la plus importante ») : liste de toutes les semaines avec leur total de km ; chaque semaine est
+    une barre divisée en couleurs, une par type de séance (fractionné, sortie longue, côtes…), proportionnelle à la part
+    de la semaine (ex. 80 % en EF → 80 % de la barre) ; clic sur une semaine → détail ; objectif de km par semaine.
+  - **Détail d'une semaine** (page ou drawer) : distance, dénivelé, FC moyenne, vitesse, temps.
+  - **Stats** : reprend les stats principales ; pour chaque type de séance, cadence moyenne (spm) et vitesse moyenne.
+  - **Best time** : records sur 5 km, 10 km, 20 km, semi-marathon, marathon.
+  - **Autre** : possibilité d'ajouter un événement (une course) « s'il y a un intérêt ».
+- **Conséquences** : base des décisions D-011 à D-022 et D-029 à D-038.
+
+### D-002 — Contraintes initiales
+- **Statut** : VALIDATED, sauf l'usage « avec quelques amis », **SUPERSEDED** par D-008.
+- **Contenu** :
+  - Utilisation par le propriétaire « et quelques amis » → remplacé par D-008 (propriétaire seul + démo).
+  - Utiliser les **free tiers** de Cloudflare et de Neon → confirmé et durci par D-027 (0 € strict).
+  - Ajouter l'app au **portfolio de développeur fullstack**, « pourquoi pas » avec un **compte démo / sandbox** → D-010.
+  - Objectif affiché : une application **optimisée, rapide et sécurisée**.
+  - Méthode : challenger le projet **avant** toute implémentation (« Ne développe rien pour le moment »).
+
+### D-003 — Stack envisagée
+- **Statut** : VALIDATED pour TanStack Start + TypeScript, Drizzle ORM, Tailwind CSS, Cloudflare et pnpm (choix du
+  propriétaire, ouverts au challenge, non remis en cause). Neon : confirmé par D-025. **Strava API : SUPERSEDED par D-004.**
+- **Contenu** : TanStack Start (TypeScript), Neon, Drizzle ORM, Tailwind CSS, Cloudflare, Strava API, pnpm.
+  Le propriétaire utilise habituellement Better Auth et demandait s'il restait nécessaire avec Strava → tranché par D-023.
+- **Conséquences** : le scaffold existant est conservé comme base (voir [architecture/overview.md](../architecture/overview.md#état-actuel-du-code)).
+
+---
+
+## Round 1 — Produit et fondations
+
+### D-004 — Source de données : API Garmin Connect « Personal » (remplace Strava)
+- **Statut** : VALIDATED (Q1). Réponse libre du propriétaire, aucune des options proposées n'ayant été retenue telle quelle :
+  « Je possède une Garmin Forerunner 255 et donc Garmin Connect, utilise cette API si celle-ci est accessible avec un
+  free-tier. » La condition (« accessible avec un free-tier ») a été vérifiée ensuite : le palier Personal est gratuit et
+  sans validation.
+- **Contexte** : la recherche documentaire (2026-11-30) a montré que créer une app API Strava exige désormais un
+  **abonnement Strava payant**, et que la Policy API Strava en vigueur depuis le 2026-06-01 est restrictive (voir
+  [research/external-facts.md](../research/external-facts.md#strava-écarté-d-004)).
+- **Problème** : trouver une source de données gratuite, exploitable et conforme.
+- **Alternatives étudiées** :
+  - Strava API avec abonnement → **REJECTED** (coût, cache limité à 7 jours, affichage au seul propriétaire des données,
+    interdiction de l'IA, purges obligatoires).
+  - Import manuel de fichiers FIT/GPX ou de l'export Strava → non retenu comme source principale (manuel). Gardé comme
+    piste future via `DataSource` (D-008).
+  - Intervals.icu comme intermédiaire → **REJECTED** par analyse de Claude, entériné par la validation du plan (D-044) : son API n'expose pas les
+    données Strava, et l'accès aux données Garmin via son API était annoncé comme menacé (octobre 2026).
+- **Décision** : utiliser l'**API Garmin Connect, palier « Personal »** (lancé en octobre 2026).
+- **Raisons** : gratuite, clé en libre-service sans validation, accès aux activités (résumés + FIT original), à la santé
+  quotidienne et aux zones FC du propriétaire ; il s'agit de ses propres données (pas de règle de cache type Strava).
+- **Conséquences** :
+  - Pull uniquement (pas de webhook) → D-019.
+  - Clé strictement personnelle, « not intended for commercial applications serving multiple end users » → D-008.
+  - Pas de VO2max exposée par l'API → D-011.
+  - Plus de fournisseur OAuth pour la connexion → D-023.
+  - Quotas non publiés et API récente → rythme prudent et spikes en M0 (voir [planning/roadmap.md](../planning/roadmap.md)).
+  - Réévaluation de D-005 et D-006 (remplacées par D-009 et D-008).
+
+### D-005 — Stockage : cache ≤ 7 jours + métriques dérivées (contexte Strava)
+- **Statut** : **SUPERSEDED par D-009** (validée en Q2, puis remplacée après le passage à Garmin).
+- **Contexte** : posée quand Strava était encore la source. La Policy Strava §6.2 interdit de garder les données Strava
+  en cache plus de 7 jours.
+- **Décision d'alors** : résumés d'activités resynchronisés en continu (jamais plus vieux que 7 jours), streams bruts
+  jamais stockés, métriques propres extraites à l'import, données saisies par l'utilisateur persistées.
+- **Alternative écartée à l'époque** : tout persister (contraire à une lecture stricte du §6.2).
+- **Raison du remplacement** : avec Garmin, ce sont les données du propriétaire ; la règle Strava des 7 jours ne s'applique
+  plus. La Q2 a été reposée (Q2 révisée → D-009).
+
+### D-006 — Accès : propriétaire + amis + démo
+- **Statut** : **SUPERSEDED par D-008** (validée en Q3, puis remplacée).
+- **Décision d'alors** : schéma multi-utilisateur dès le départ, palier Strava « 10 athlètes », accès sur liste blanche,
+  chacun ne voit que ses données ; démo synthétique.
+- **Raison du remplacement** : la clé Garmin Personal est strictement personnelle (« may not be … disclosed, or shared
+  with any third party ») ; les amis ne peuvent pas brancher leur propre clé sur l'app.
+
+### D-007 — Matériel : montre GPS avec fréquence cardiaque
+- **Statut** : VALIDATED (Q4 : « Montre GPS + FC » ; modèle précisé en Q1 : Garmin Forerunner 255).
+- **Conséquences** : la FC est disponible sur la plupart des sorties, ce qui rend possibles les calculs fondés sur la FC
+  (limite EF D-029, allure max EF D-030, % du temps en zone EF D-014, classification D-013).
+
+### D-008 — Accès : propriétaire seul + démo, derrière une interface `DataSource`
+- **Statut** : VALIDATED (Q3 révisée, option recommandée par Claude et choisie explicitement).
+- **Contexte** : D-004 rend impossible le partage avec des amis via Garmin Personal.
+- **Alternatives étudiées** :
+  - Amis via import FIT (chacun dépose ses fichiers) → REJECTED pour la v1 (manuel à chaque séance).
+  - Amis via Strava (abonnement Strava du propriétaire, règles Strava pour les données des amis, deux pipelines) → REJECTED.
+- **Décision** : app **mono-propriétaire** en v1 + **démo publique** sans compte. L'import passe par une interface
+  « source de données » (`DataSource`), Garmin aujourd'hui, pour que l'ajout futur d'un import FIT ou de Strava ne touche
+  pas au reste de l'app.
+- **Conséquences** : pas de gestion d'invitations ; inscription désactivée (D-023) ; conflits de sync en last-write-wins
+  (suffisant en mono-utilisateur, plan, D-044).
+
+### D-009 — Stockage : tout persister (FIT original dans R2 + base Postgres)
+- **Statut** : VALIDATED (Q2 révisée, option recommandée et choisie). Remplace D-005.
+- **Problème** : que conserver, sachant que les quotas Garmin ne sont pas publiés et que les règles de calcul évolueront.
+- **Alternatives étudiées** : base seulement, sans archive FIT (un recalcul complet impose de tout retélécharger) ;
+  dérivés seulement (contrainte inutile hors Strava).
+- **Décision** : le **fichier FIT original** de chaque séance est archivé dans **Cloudflare R2** (10 Go gratuits,
+  ~100–300 Ko par séance) ; résumés, tours, métriques dérivées et santé quotidienne en **Postgres**.
+- **Raisons** : tout est recalculable (nouvelles règles de classification, zones FC modifiées) sans re-solliciter Garmin ;
+  les données survivent à une éventuelle fermeture de l'API.
+
+### D-010 — Démo : données synthétiques
+- **Statut** : VALIDATED (Q15, option recommandée et choisie).
+- **Alternatives étudiées** : copie figée des vraies données (expose publiquement la FC) ; miroir en lecture seule des vraies
+  données (exposition permanente de la FC, des horaires et des habitudes) → REJECTED.
+- **Décision** : générateur **déterministe** d'environ 18 mois réalistes (bloc de préparation semi, records, courses, une
+  coupure blessure…), toutes les fonctionnalités visibles, aucune donnée personnelle exposée. Le générateur est lui-même
+  une pièce de portfolio.
+- **Conséquences** : avec D-026, la démo est générée **dans le navigateur, sans requête serveur** ; le générateur sert aussi
+  de fixtures de test (plan, D-044).
+
+### D-011 — VO2max : depuis le FIT si possible, sinon estimation VDOT
+- **Statut** : VALIDATED (Q16, option recommandée et choisie). La présence de la VO2max dans le FIT est une **hypothèse**
+  (H-04).
+- **Contexte** : l'API Garmin Personal n'expose ni VO2max, ni prédicteur de course, ni seuil lactique (test tiers).
+- **Alternatives étudiées** : saisie manuelle uniquement ; estimation uniquement → REJECTED.
+- **Décision** : tenter d'extraire la VO2max Garmin du FIT (vérification en spike) ; à défaut, VO2max **estimée** par la
+  méthode VDOT de Jack Daniels à partir des meilleures performances des **90 derniers jours**, **étiquetée « estimée »**,
+  avec **surcharge manuelle** possible.
+- **Conséquences** : règles détaillées dans [specs/business-rules.md](../specs/business-rules.md#9-vo2max--validated-d-011).
+
+### D-012 — Types de séance : 7 types
+- **Statut** : VALIDATED (Q5, option recommandée et choisie).
+- **Alternatives étudiées** : 4 types simplifiés (Facile, Sortie longue, Qualité, Course) ; types personnalisables (nom +
+  couleur) → REJECTED (stats moins fines / classification et palette plus complexes).
+- **Décision** : **EF** (endurance fondamentale), **Sortie longue**, **Fractionné** (VMA / intervalles), **Seuil / tempo**,
+  **Côtes**, **Course** (compétition), **Récup**. **Une séance = un seul type.**
+- **Conséquences** : 7 couleurs dans la palette (D-020) ; moyennes par type sur la page Stats (D-031).
+
+### D-013 — Classification : automatique + correction en 1 tap
+- **Statut** : VALIDATED (Q6, option recommandée et choisie). Les **seuils** de la cascade sont « indicatifs,
+  ajustables » (H-16).
+- **Problème** : Garmin ne fournit pas de type EF / fractionné / côtes.
+- **Alternatives étudiées** : convention de titre (préfixe saisi dans Garmin Connect, demande de la discipline) ; manuel
+  uniquement (non tagué = EF) → REJECTED.
+- **Décision** : cascade de **règles déterministes** sur les signaux Garmin, et **correction manuelle persistée qui prime
+  toujours**. Ordre validé (aperçu de l'option) :
+  1. correction manuelle → ce type ;
+  2. type d'événement Garmin = course, ou course cible liée → Course ;
+  3. séance structurée (étapes FIT) : répétitions courtes et rapides → Fractionné ; blocs longs à allure seuil → Seuil ;
+  4. effet d'entraînement principal Garmin (s'il est exposé) : VO2max / anaérobie → Fractionné ; tempo / seuil → Seuil ;
+     récupération → Récup ;
+  5. mots-clés du titre (VMA, 10x400, fract… → Fractionné ; seuil, tempo → Seuil ; côtes / EF / récup → idem) ;
+  6. D+ ≥ 20 m/km → Côtes ;
+  7. distance ≥ 1,5 × la moyenne des 8 dernières semaines → Sortie longue ;
+  8. ≥ 20 % du temps en Z4+ → Seuil ;
+  9. sinon → EF.
+- **Conséquences** : la raison de la classification est affichée sur la page séance (plan, D-044) ; bandeau
+  « séance classée automatiquement à vérifier » (D-040).
+
+### D-014 — Barre hebdomadaire : distance par type
+- **Statut** : VALIDATED (Q7, option recommandée et choisie).
+- **Alternatives étudiées** : intensité réelle (chaque km coloré selon sa zone FC — perd la structure des séances) ;
+  les deux avec bascule (double le design et le calcul) → REJECTED.
+- **Décision** : chaque séance pèse **sa distance** dans la couleur **de son type** (ex. 30 km d'EF + 10 km de fractionné
+  = 75 % / 25 %, **échauffement compris dans le fractionné**). Le **détail de semaine** affiche en plus le **% du temps
+  réellement couru en zone EF**, calculé sur la FC.
+
+### D-015 — Records : meilleur effort sur n'importe quelle portion
+- **Statut** : VALIDATED (Q8, option recommandée et choisie).
+- **Alternatives étudiées** : compétitions uniquement (peu de points) ; les deux séparés (entraînement / compétition) → REJECTED.
+- **Décision** : le 5 km le plus rapide **même au milieu d'une sortie plus longue**, calculé sur les données seconde par
+  seconde du FIT ; un **marqueur** signale quand c'était en compétition ; **tapis et activités manuelles exclus**
+  (distance non fiable). Distances : 5 km, 10 km, 20 km, semi-marathon, marathon (D-001).
+
+### D-016 — Téléphone cible : iPhone
+- **Statut** : VALIDATED (Q9, réponse factuelle, sans recommandation de Claude).
+- **Conséquences** : cible n°1 = **Safari iOS en mode standalone** (écran d'accueil). Contraintes : pas de synchronisation
+  en arrière-plan, pas d'invite d'installation, notifications push seulement une fois l'app ajoutée à l'écran d'accueil.
+  Safe areas, gestes, barre d'état, guide d'ajout manuel à l'écran d'accueil.
+
+### D-017 — Desktop : vraie mise en page desktop
+- **Statut** : VALIDATED (Q17, option recommandée et choisie).
+- **Contexte** : la démo sera souvent ouverte par des recruteurs sur ordinateur.
+- **Alternatives étudiées** : cadre de téléphone centré (fait « maquette ») ; mobile uniquement + QR code → REJECTED.
+- **Décision** : mobile-first, mais sur grand écran : **navigation latérale**, **grille 2–3 colonnes**, le drawer de semaine
+  devient un **panneau latéral**.
+
+### D-018 — Hors-ligne : lecture complète + file d'écritures
+- **Statut** : VALIDATED (Q10, option recommandée et choisie).
+- **Alternatives étudiées** : dernières vues seulement (trous hors-ligne) ; installable sans offline → REJECTED.
+- **Décision** : l'app s'ouvre instantanément depuis le cache (shell + données en IndexedDB) ; **tout l'historique est
+  consultable sans réseau** ; les modifications (type de séance, objectif…) sont **mises en file** et **rejouées au retour
+  du réseau** (iOS ne sait pas les envoyer en arrière-plan).
+
+### D-019 — Fraîcheur des données : cron 15 min + sync à l'ouverture
+- **Statut** : VALIDATED (Q11, option recommandée et choisie).
+- **Contexte** : Garmin Personal est en pull uniquement.
+- **Alternatives étudiées** : à l'ouverture seulement ; bouton manuel uniquement → REJECTED.
+- **Décision** : une **tâche planifiée toutes les 15 minutes** (~100 appels/jour, sobre car quotas non publiés) ; l'app
+  synchronise aussi **à l'ouverture** et au **pull-to-refresh**. Délai typique : quelques minutes après la synchro
+  montre → Garmin Connect (H-20).
+- **Conséquences** : risque de réveiller Neon toutes les 15 min → D-025 (garde KV).
+
+### D-020 — Identité visuelle : « instrument de mesure »
+- **Statut** : VALIDATED (Q12, option recommandée et choisie).
+- **Alternatives étudiées** : iOS système sobre (peu distinctif pour un portfolio) ; éditorial sportif (typo display, clair
+  par défaut) → REJECTED.
+- **Décision** : **sombre par défaut (noir OLED)**, **chiffres en police tabulaire**, **une seule couleur d'accent + la
+  palette des 7 types**, hiérarchie par la **typographie et des filets fins** plutôt que par cartes, ombres et dégradés.
+  Inspiration : cadrans de montre GPS, instruments de bord.
+- **Note** : la question présentait comme acquis les codes d'interaction iOS (tab bar en bas, sheets avec poignée, grands
+  titres, safe areas, inertie de scroll) et l'abandon du thème du template (dégradés radiaux, verre dépoli,
+  Fraunces/Manrope). Ces deux points n'ont pas fait l'objet d'un vote séparé ; ils découlent de l'exigence « app native,
+  zéro AI slop » de D-001 et n'ont pas été contestés. Ils figurent pour l'essentiel dans le plan validé par D-044 et
+  sont donc VALIDATED.
+- **Conséquences** : D-035 (sombre uniquement), D-036 (maquettes d'abord), D-042 (composants).
+
+### D-021 — Conventions
+- **Statut** : VALIDATED (Q13, « Oui, tout ça »).
+- **Alternatives étudiées** : interface en anglais ; FR + EN dès la v1 (i18n) → REJECTED.
+- **Décision** :
+  - interface **en français**, **code en anglais** ; textes de l'interface **centralisés** pour pouvoir traduire plus tard ;
+  - **allure en min/km**, vitesse en km/h en secondaire ;
+  - **semaine du lundi au dimanche**, dans **l'heure locale de l'activité** ;
+  - **unités métriques** ;
+  - activités prises en compte : **route, trail, piste et tapis** ; le **tapis est exclu des records et des calculs
+    allure/FC**.
+
+### D-022 — Périmètre v1
+- **Statut** : VALIDATED (Q14, choix multiple). Les trois options recommandées **et** l'option non recommandée « Carte du
+  parcours » ont été sélectionnées.
+- **Décision** : en plus d'Accueil, Semaines (+ drawer), Stats et Records, la v1 inclut :
+  - **Courses cibles** : course (date, distance, objectif de temps) ; compte à rebours sur l'Accueil ; semaines numérotées
+    S-8…S-1 avant le jour J ; temps prédit via le VDOT ; rattachement automatique de l'activité du jour J ;
+  - **Fiche séance** (depuis le drawer de semaine) : tours/splits, temps en zones FC, correction du type en 1 tap ;
+  - **Objectif par semaine** : objectif par défaut + surcharge semaine par semaine ;
+  - **Carte du parcours** : tracé GPS dans la fiche séance (MapLibre + tuiles gratuites).
+- **Conséquences signalées au moment du choix** : la carte alourdit le bundle (chunk chargé à la demande) et la démo aura
+  besoin de tracés synthétiques.
+
+---
+
+## Round 2 — Choix techniques et règles de calcul
+
+### D-023 — Authentification : Better Auth + passkey
+- **Statut** : VALIDATED (Q18, option recommandée et choisie). Fonctionnement des passkeys en PWA standalone iOS :
+  hypothèse H-09.
+- **Contexte** : question initiale du propriétaire (« Better Auth n'est pas nécessaire ? »). Avec Strava, la réponse était
+  « a priori non » (Strava OAuth comme fournisseur d'identité) ; avec Garmin Personal, il n'y a plus de fournisseur OAuth.
+- **Alternatives étudiées** : authentification maison (SimpleWebAuthn + sessions, ~300 lignes, plus de surface à sécuriser) ;
+  Cloudflare Access (redirections hors de l'app en standalone iOS, peu de valeur portfolio) → REJECTED.
+- **Décision** : Better Auth (outil déjà maîtrisé), **passkey = Face ID** sur iPhone, **mot de passe de secours**,
+  **inscription désactivée** (compte créé par script), **sessions glissantes de 60 jours** en cookie httpOnly, adaptateur
+  Drizzle, compatible Workers. **Accès démo sans compte.**
+
+### D-024 — Rendu : TanStack Start en SPA mode
+- **Statut** : VALIDATED (Q19, option recommandée et choisie). Faisabilité sur Cloudflare : hypothèses H-11 et H-12.
+- **Contexte** : Workers Free = 10 ms de CPU par requête ; l'offline iOS repose sur un shell en cache.
+- **Alternative étudiée** : SSR classique (CPU limité à 10 ms, offline plus complexe, aucun gain SEO derrière un login) → REJECTED.
+- **Décision** : **shell prérendu au build**, servi en **asset statique** (gratuit, illimité, depuis le CDN) et **précaché
+  par le service worker** → lancement instantané, même hors-ligne. Le **Worker ne sert que les server functions** (sync,
+  mutations, auth). **Balises OG statiques** pour l'aperçu du lien (LinkedIn).
+
+### D-025 — Base de données : Neon (Postgres) + garde KV
+- **Statut** : VALIDATED (Q20, option recommandée et choisie). Efficacité de la garde : H-13.
+- **Contexte** : réveiller Neon toutes les 15 min pour le cron consommerait ~60 % des 100 CU-h mensuelles gratuites.
+- **Alternative étudiée** : Cloudflare D1 (SQLite natif, pas de réveil à froid, 500 Mo gratuits, mais moins de puissance SQL
+  et moins vendeur sur un CV) → REJECTED.
+- **Décision** : Postgres Neon (atout CV, stack prévue). Le cron interroge **d'abord Garmin** et compare avec l'état
+  mémorisé dans **Workers KV** : **Neon n'est réveillé que s'il y a du nouveau** ou quand le propriétaire utilise l'app.
+  Driver **`neon-http`** ; réveil (quelques centaines de ms) masqué par la réplique locale.
+- **Précision ultérieure (VALIDATED, D-044)** : la comparaison porte sur une empreinte des 20 dernières activités, et non
+  sur le seul dernier ID (C-08, résolue).
+
+### D-026 — Données côté client : réplique locale
+- **Statut** : VALIDATED (Q21, option recommandée et choisie).
+- **Alternatives étudiées** : cache de requêtes persisté (TanStack Query + IndexedDB : offline partiel, la démo sollicite
+  le serveur) ; TanStack DB (maturité offline à vérifier) → REJECTED.
+- **Décision** : l'app garde une **copie complète** des données dans **IndexedDB (Dexie)**, ~1–2 Mo pour des années de
+  course (estimation, H-18). **Toutes les lectures sont locales** (zéro spinner) ; une **sync delta** (curseur +
+  suppressions) met la réplique à jour ; une **outbox** rejoue les modifications. La **démo est générée dans le
+  navigateur**, sans requête serveur.
+
+### D-027 — Budget : 0 € strict
+- **Statut** : VALIDATED (Q22, option recommandée et choisie). Mesure du temps CPU : H-05.
+- **Contexte** : décoder un FIT (~3 600 points par heure de course) peut dépasser les 10 ms CPU de Workers Free.
+- **Alternative étudiée** : Workers Paid à 5 $/mois (30 s de CPU par invocation) → REJECTED.
+- **Décision** : d'abord un **décodeur FIT minimal et optimisé** (seulement les messages utiles) ; s'il ne suffit pas, le
+  **décodage se fait sur l'iPhone** à l'ouverture de l'app (Web Worker), le serveur se contentant d'archiver le FIT dans R2.
+  Un **spike** mesure ce point en premier.
+
+### D-028 — Clé Garmin : chiffrée en base + écran Réglages
+- **Statut** : VALIDATED (Q23, option recommandée et choisie). Précisée par D-044 : une copie chiffrée de la clé est aussi
+  conservée dans KV pour que le cron n'ait pas besoin de Neon (C-05, résolue).
+- **Contexte** : la clé Personal expire (1 an maximum) et sert à générer un jeton de 24 h.
+- **Alternative étudiée** : secret Worker (`wrangler secret put` : rotation en ligne de commande, aucune alerte) → REJECTED.
+- **Décision** : clé **chiffrée AES-GCM** (clé maître en secret Worker) ; écran **Réglages** « Clé Garmin : expire dans
+  N j » avec **bandeau d'alerte** et collage d'une nouvelle clé ; **jeton 24 h mis en cache dans KV**.
+
+### D-029 — Limite EF : haut de la zone 2 Garmin
+- **Statut** : VALIDATED (Q24, option recommandée et choisie). Disponibilité des zones via l'API : H-06.
+- **Alternatives étudiées** : 75 % de la FC max ; Karvonen (FC repos + 70 % de la réserve) → REJECTED.
+- **Décision** : on **importe les zones FC configurées sur la montre** (via l'API) ; la limite EF = **haut de la zone 2** ;
+  **modifiable dans les Réglages**. Sert à l'allure max EF, au « % réellement en EF » et à la classification.
+
+### D-030 — Allure max EF : régression allure ↔ FC
+- **Statut** : VALIDATED (Q25, option recommandée et choisie).
+- **Alternatives étudiées** : percentile (90ᵉ) des km courus sous la limite EF (sensible au terrain et à la chaleur) ;
+  % de la VMA estimée (très théorique) → REJECTED.
+- **Décision** : sur les **6 dernières semaines** (sorties EF et longues, **tapis exclu**) : segments **stables d'au moins
+  3 min**, **après 10 min d'échauffement**, **corrigés du dénivelé** ; **régression robuste vitesse = f(FC)** lue à la
+  limite EF ; affichée avec un **indice de confiance** et sa **tendance** (progression aérobie).
+
+### D-031 — Page Stats : période au choix + tendances
+- **Statut** : VALIDATED (Q26, option recommandée et choisie).
+- **Alternatives étudiées** : période au choix sans tendance ; tout l'historique seulement → REJECTED.
+- **Décision** : sélecteur **4 sem / 12 sem / année / tout** ; moyennes **pondérées par le temps de course** ;
+  **mini-courbe de tendance mensuelle par type**.
+
+### D-032 — Page Semaines : semaines vides visibles
+- **Statut** : VALIDATED (Q27, option recommandée et choisie).
+- **Alternative étudiée** : seulement les semaines actives (les trous d'entraînement disparaissent) → REJECTED.
+- **Décision** : **toutes les semaines depuis la première séance, y compris à 0 km** (une coupure doit se voir),
+  **regroupées par mois avec total mensuel**, **liste virtualisée**, numérotation **« S48 »** + **badge « J-42 »** quand une
+  course cible approche, **objectif hebdo marqué d'un trait** sur la barre.
+
+### D-033 — Code et déploiement : repo public + CI + CD
+- **Statut** : VALIDATED (Q28, option recommandée et choisie).
+- **Alternatives étudiées** : repo public avec déploiement manuel ; repo privé → REJECTED.
+- **Décision** : **GitHub public**, README soigné (architecture, décisions, captures) ; **GitHub Actions** : typecheck,
+  lint, tests **Vitest** (logique métier) et **Playwright** (sur la démo) ; **déploiement automatique sur Cloudflare** à
+  chaque merge sur `main` ; secrets uniquement côté Cloudflare / GitHub.
+- **Conséquence** : la documentation de `docs/` sera publique → n'y mettre ni secret ni donnée personnelle.
+
+### D-034 — Domaine : sous-domaine d'un domaine personnel
+- **Statut** : VALIDATED (Q29, option recommandée et choisie). Domaine exact : **OPEN** (O-01).
+- **Contexte** : l'origine doit rester stable ; changer de domaine oblige à réinstaller la PWA et à recréer la passkey.
+- **Alternatives étudiées** : `*.workers.dev` (moins pro) ; nouveau domaine dédié (~10–15 €/an) → REJECTED.
+- **Décision** : sous-domaine (ex. `runstat.<domaine>.dev`) d'un **domaine déjà possédé**, DNS chez Cloudflare.
+
+---
+
+## Round 3 — Design, navigation et périmètre fin
+
+### D-035 — Thème : sombre uniquement
+- **Statut** : VALIDATED (Q30, option recommandée et choisie).
+- **Alternative étudiée** : sombre + clair selon l'OS (meilleure lisibilité en plein soleil, double les vérifications de
+  contraste) → REJECTED pour la v1.
+- **Décision** : un seul thème travaillé à fond (**contrastes AA**, noir OLED, gros chiffres très contrastés). Les
+  **tokens restent prêts** pour un thème clair plus tard.
+
+### D-036 — Maquettes validées avant le code des écrans
+- **Statut** : VALIDATED (Q31, option recommandée et choisie). Aucune app de référence n'a été citée par le propriétaire.
+- **Alternative étudiée** : itérer directement dans le code → REJECTED.
+- **Décision** : avant le front, une **page de design system** (typo, chiffres, palette des 7 types, composants) +
+  **Accueil, Semaines et drawer en maquettes HTML interactives**, **à valider sur l'iPhone** du propriétaire (jalon M1).
+
+### D-037 — Navigation : 4 onglets, « Records & courses »
+- **Statut** : VALIDATED (Q32, option recommandée et choisie).
+- **Alternatives étudiées** : 5ᵉ onglet « Courses » ; courses gérées dans les Réglages → REJECTED.
+- **Décision** : tab bar **Accueil, Semaines, Stats, Records & courses**. L'onglet Records devient « Records & courses » :
+  records, courses passées avec résultats, prochaine course cible. **Compte à rebours sur l'Accueil.** **Réglages via une
+  icône en haut de l'Accueil** (clé Garmin, zones FC, objectif, déconnexion).
+
+### D-038 — Interaction : sheet semaine → page séance
+- **Statut** : VALIDATED (Q33, option recommandée et choisie).
+- **Alternatives étudiées** : sheets empilés (lourd sur petit écran, gestes imbriqués) ; tout en pages (moins natif que le
+  drawer demandé) → REJECTED.
+- **Décision** : la semaine s'ouvre en **bottom sheet iOS** (mi-hauteur : totaux + séances ; tiré vers le haut : tout le
+  détail ; glisser vers le bas pour fermer). Un tap sur une séance **pousse une page plein écran** (carte, tours, zones,
+  type) avec **retour par glissement depuis le bord**. **État dans l'URL** : le bouton retour ferme le sheet.
+
+### D-039 — Santé Garmin : FC de repos seulement
+- **Statut** : VALIDATED (Q34, option recommandée et choisie). Disponibilité via l'API : H-07.
+- **Alternatives étudiées** : widget « Forme » en v1 (FC repos, HRV, sommeil des 7 derniers jours) ; rien → REJECTED pour la v1.
+- **Décision** : synchroniser uniquement la **FC de repos quotidienne**, utilisée pour les calculs (VO2max estimée, réserve
+  cardiaque, confiance des calculs), **sans écran dédié**. « Le reste en v2 » (HRV, sommeil, Body Battery) : mentionné dans
+  l'option retenue, sans priorisation v2 discutée (PROPOSED).
+
+### D-040 — Notifications : bandeaux in-app uniquement en v1
+- **Statut** : VALIDATED (Q35, option recommandée et choisie).
+- **Alternative étudiée** : push dès la v1 (VAPID, gestion des abonnements, chiffrement côté Worker) → REJECTED pour la v1.
+- **Décision** : pas de push en v1 ; **bandeaux dans l'app** : clé Garmin qui expire, import en cours, séance classée
+  automatiquement à vérifier. Push « en v2 » : mentionné dans l'option retenue, sans priorisation discutée (PROPOSED).
+
+### D-041 — Import de l'historique complet en tâche de fond
+- **Statut** : VALIDATED (Q36, option recommandée et choisie). Profondeur réelle accessible : H-02.
+- **Alternative étudiée** : 12 derniers mois seulement (records et plus longue sortie limités) → REJECTED.
+- **Décision** : au premier branchement de la clé, **toutes les séances depuis le début**, importées **progressivement**
+  (rythme prudent, quotas non publiés), avec **barre de progression**, **les plus récentes d'abord** ; l'app est
+  utilisable tout de suite.
+
+### D-042 — Composants : primitives headless + composants maison
+- **Statut** : VALIDATED (Q37, option recommandée et choisie). Précisée par D-044 : Base UI, sheet fait maison (C-04, résolue).
+- **Contexte** : le scaffold inclut shadcn/ui, dont les composants par défaut sont une grande source du look « générique ».
+- **Alternatives étudiées** : shadcn restylé (son empreinte visuelle ressort) ; tout fait main (accessibilité à refaire)
+  → REJECTED.
+- **Décision** : **retirer les styles shadcn** ; **primitives accessibles headless** (Base UI **ou** Radix ; **Base UI** retenue par D-044,
+  O-07 résolue) seulement pour les pièces difficiles (le texte de l'option cite **sheet, dialog, popover, toast**) ; **nos propres
+  composants** stylés avec les tokens de l'identité « instrument ».
+
+### D-043 — Plan d'implémentation : « oui », mais aucune implémentation pour le moment
+- **Statut** : VALIDATED, avec une portée précise :
+  - **VALIDATED** : on n'implémente rien tant que le propriétaire ne le demande pas explicitement.
+  - **Plan détaillé** : le propriétaire a répondu « oui mais n'implémente rien pour le moment » à la présentation du plan
+    complet. Ce « oui » global porte sur un plan rédigé par Claude, qui contient de nombreux détails jamais discutés
+    individuellement (schéma de base, cascade de crons, algorithmes, outillage). Ces détails ont d'abord été
+    documentés comme PROPOSED (question O-18). **SUPERSEDED par D-044** : le plan détaillé est VALIDATED.
+  - **Choix par défaut** listés à part dans le plan (Biome, Base UI, OpenFreeMap, Workers Logs sans Sentry…) : Claude avait
+    demandé « Dis-moi si l'un d'eux ne te convient pas » ; aucune objection, mais aucune validation explicite →
+    PROPOSED (O-06). **SUPERSEDED par D-044** : choix par défaut conservés, donc VALIDATED.
+- **Conséquences** : le dépôt n'a pas été modifié pendant la session de grilling. La présente documentation (2026-11-30)
+  remplace le fichier de plan hors dépôt comme source de vérité.
+
+---
+
+## Après la session de grilling — consolidation documentaire (2026-11-30)
+
+### D-044 — Plan détaillé et choix par défaut validés
+- **Statut** : VALIDATED (2026-11-30, session de consolidation). Réponse exacte du propriétaire : « Le plan détaillé passe
+  en VALIDATED, garde les choix par défaut ».
+- **Contexte** : lors de la consolidation, le plan de fin de grilling avait été classé PROPOSED faute d'examen point par
+  point (D-043, O-18), de même que ses « choix par défaut » non soumis au vote (O-06). Ces deux points ont été soumis au
+  propriétaire.
+- **Problème** : savoir si l'implémentation peut s'appuyer sur le plan détaillé sans le renégocier point par point.
+- **Alternatives** : revalider le plan point par point ; ne valider que les grandes lignes.
+- **Décision** :
+  - Le **plan détaillé** devient VALIDATED : architecture, modèle de données, pipeline d'ingestion, sync, auth et
+    réglages, domaine et algorithmes, frontend, démo, PWA/iOS, budgets, CI/CD, jalons M0–M6, stratégie de vérification,
+    risques et parades.
+  - Les **choix par défaut** sont **conservés**, donc VALIDATED : Biome ; Vitest ; PGlite ; Playwright WebKit ; zod v4 ;
+    **Base UI** pour dialog, popover et toast (Radix en alternative citée) ; **sheet fait maison** (détentes iOS) ;
+    TanStack Virtual ; pas de Motion (transitions CSS, View Transitions, helper de ressort) ; graphiques SVG maison ;
+    polices auto-hébergées ; icônes de tab bar sur mesure ; MapLibre GL + tuiles OpenFreeMap ; Workers Logs + endpoint
+    d'erreurs client + Cloudflare Web Analytics, pas de Sentry ; UUIDv7 côté client ; temps en UTC + heure locale +
+    décalage ; en-têtes de sécurité (CSP stricte, HSTS, Referrer-Policy, Permissions-Policy).
+  - Interprétation retenue : « garde les choix par défaut » = « adopte-les ». À corriger si l'intention était de les
+    laisser en PROPOSED.
+- **Ce que cette décision ne change pas** :
+  - D-043 reste en vigueur : **aucune implémentation sans demande explicite**.
+  - Les **hypothèses** (H-xx) ne deviennent pas des faits : les chiffres du plan (budgets CPU, CU-h Neon, seuils de
+    classification…) sont des cibles validées dont la faisabilité reste à mesurer.
+  - Ce que le plan ne tranchait pas reste OPEN : polices (O-08), Renovate ou Dependabot (O-23), domaine (O-01), etc.
+  - Les mentions « v2 » de D-039 et D-040, absentes du plan, restent PROPOSED.
+  - Les ajouts de Claude faits pendant la consolidation, hors plan, restent PROPOSED ou OPEN (ex. O-22).
+- **Conséquences** :
+  - Questions résolues : O-06, O-07 (Base UI), O-09 (sheet maison), O-10 (copie chiffrée de la clé en KV), O-13 (page
+    de confidentialité et suppression des données), O-14 (Neon en région EU Frankfurt), O-18.
+  - Contradictions résolues : C-04 (le plan validé, plus récent et plus précis, l'emporte sur le texte de l'option Q37 :
+    sheet maison), C-05, C-08, C-09.
+  - D-043 : clause « plan détaillé et choix par défaut PROPOSED » → SUPERSEDED. D-042 : précisée (Base UI, sheet maison).
+  - Le rejet d'Intervals.icu, présent dans l'annexe du plan, est désormais entériné.
+  - Dans `docs/`, les mentions « PROPOSED (plan) » sont devenues « VALIDATED (plan, D-044) ».
+
+---
+
+## Options écartées (récapitulatif)
+
+| Option | Écartée par | Raison principale | Décision liée |
+|---|---|---|---|
+| Strava API comme source | Propriétaire (Q1, puis Q3 révisée) | Abonnement payant requis ; Policy 2026 : cache ≤ 7 j, affichage au seul propriétaire, pas d'IA, purges | D-004 |
+| Intervals.icu comme intermédiaire | Claude (analyse), entériné par la validation du plan (D-044) | API sans données Strava ; accès Garmin annoncé comme menacé (oct. 2026) | D-004 |
+| Amis via import FIT ou via Strava | Propriétaire (Q3 révisée) | Manuel / deux pipelines et règles Strava | D-008 |
+| Copie figée ou miroir des vraies données pour la démo | Propriétaire (Q15) | Exposition publique de données de santé | D-010 |
+| Cloudflare D1 | Propriétaire (Q20) | Moins de puissance SQL, moins vendeur | D-025 |
+| SSR classique | Propriétaire (Q19) | 10 ms de CPU, offline complexe, pas de SEO utile | D-024 |
+| Auth maison / Cloudflare Access | Propriétaire (Q18) | Surface de sécurité / UX standalone iOS | D-023 |
+| Workers Paid (5 $/mois) | Propriétaire (Q22) | Budget 0 € strict | D-027 |
+| shadcn restylé / tout fait main | Propriétaire (Q37) | Look générique / accessibilité | D-042 |
+| Push en v1, widget santé en v1 | Propriétaire (Q35, Q34) | Périmètre | D-040, D-039 |
+| Thème clair en v1, i18n en v1 | Propriétaire (Q30, Q13) | Coût de design et de maintenance | D-035, D-021 |
+| `*.workers.dev`, nouveau domaine | Propriétaire (Q29) | Moins pro / dépense | D-034 |

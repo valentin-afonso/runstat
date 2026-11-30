@@ -1,0 +1,86 @@
+# Index de la documentation — runstat
+
+> `docs/` est la **source de vérité** du projet. Toute nouvelle session commence ici.
+> Dernière consolidation : **2026-11-30**, à partir de la session de grilling du même jour.
+
+## État du projet
+
+- **Phase** : conception terminée, **implémentation non démarrée**. Consigne du propriétaire : « n'implémente rien pour le
+  moment » (D-043). Le dépôt ne contient que le scaffold TanStack Start d'origine.
+- **Le projet en bref** : PWA mobile-first (iPhone) d'analyse de course à pied, alimentée par l'**API Garmin Connect
+  « Personal »**, pour **le propriétaire seul** + une **démo publique à données synthétiques** ; hébergement **0 €**
+  (Cloudflare + Neon) ; vitrine portfolio.
+- **Prochaine étape prévue** (sur demande uniquement) : jalon M0 (spikes) ou M1 (maquettes) — voir
+  [planning/roadmap.md](planning/roadmap.md).
+
+## Ordre de lecture recommandé pour une nouvelle session
+
+1. Ce fichier (statuts, carte des documents).
+2. [product/vision.md](product/vision.md) — quoi et pourquoi.
+3. [decisions/decision-log.md](decisions/decision-log.md) — tableau de synthèse en tête de fichier.
+4. [open-questions.md](open-questions.md) — ce qui n'est **pas** décidé ou **pas** vérifié.
+5. Puis le document lié à la tâche (voir la carte ci-dessous).
+
+## Légende des statuts
+
+| Statut | Signification |
+|---|---|
+| **VALIDATED** | Décision **explicitement** choisie ou formulée par le propriétaire (sélection d'une option, réponse écrite). |
+| **PROPOSED** | Proposition (le plus souvent de Claude) **non validée explicitement**. Le plan de fin de session et ses choix par défaut ne sont plus concernés : ils sont VALIDATED depuis D-044. |
+| **HYPOTHESIS** | Fait supposé, à vérifier (spike, mesure, documentation). Identifiants `H-xx`. |
+| **REJECTED** | Option écartée ; la raison et l'auteur de l'écart sont indiqués. |
+| **OPEN** | Question non résolue, qui revient au propriétaire. Identifiants `O-xx`. |
+| **SUPERSEDED** | Décision validée puis **remplacée** par une décision ultérieure. Conservée pour la traçabilité, avec un renvoi. (Statut ajouté aux cinq statuts demandés pour ne pas confondre « remplacée » et « rejetée ».) |
+
+Règles d'interprétation :
+- Le silence du propriétaire **ne vaut pas** validation.
+- Une recommandation de Claude ne devient VALIDATED que si le propriétaire l'a **sélectionnée explicitement**.
+- Les faits externes (quotas, API) ne sont pas des décisions : ils sont datés et sourcés dans
+  [research/external-facts.md](research/external-facts.md).
+
+## Identifiants
+
+| Préfixe | Objet | Où |
+|---|---|---|
+| `D-xxx` | Décision | [decisions/decision-log.md](decisions/decision-log.md) |
+| `O-xx` | Question ouverte | [open-questions.md](open-questions.md#1-questions-ouvertes-open--décisions-qui-reviennent-au-propriétaire) |
+| `H-xx` | Hypothèse à vérifier | [open-questions.md](open-questions.md#2-hypothèses-à-vérifier-hypothesis) |
+| `C-xx` | Contradiction ou tension | [open-questions.md](open-questions.md#3-contradictions-et-tensions-détectées) |
+| `Qn` | Question de la session de grilling | [history/2026-11-30-grilling-session.md](history/2026-11-30-grilling-session.md) |
+| `M0`–`M6` | Jalons | [planning/roadmap.md](planning/roadmap.md) |
+
+## Carte des documents
+
+| Document | Contenu | À consulter pour… |
+|---|---|---|
+| [product/vision.md](product/vision.md) | Besoin, utilisateurs, objectifs, principes produit, périmètre v1 et hors v1, évolution de la vision | Comprendre le produit et ses limites |
+| [product/strategy.md](product/strategy.md) | Nature du projet (perso + portfolio), tension « SaaS », modèle de coûts 0 €, stratégie portfolio, contraintes, risques | Toute question de positionnement, de coût ou de contrainte contractuelle |
+| [product/features.md](product/features.md) | Écrans (contenu et statut de chaque bloc), navigation, bandeaux, 9 parcours utilisateurs | Concevoir ou implémenter un écran |
+| [specs/business-rules.md](specs/business-rules.md) | Règles métier et calculs : conventions, 7 types, classification, semaines, objectifs, records, limite EF, allure max EF, VO2max/VDOT, stats, courses, santé, sync, confidentialité | Implémenter `src/domain/` ou vérifier un chiffre |
+| [design/ui-ux.md](design/ui-ux.md) | Identité « instrument de mesure », plateformes, interactions iOS, composants, processus maquettes, détails PWA, budgets | Jalon M1, tout travail d'UI |
+| [architecture/overview.md](architecture/overview.md) | Stack, principes, schéma, rendu SPA, Worker (crons, queue, ingestion, décodeur FIT, sync, auth), client, sécurité, CI/CD, budgets free tier, **état actuel du code et écarts** | Toute décision ou tâche technique |
+| [architecture/data-model.md](architecture/data-model.md) | Tables Postgres, stores IndexedDB, clés KV, bucket R2, queue | Schéma, migrations, sync |
+| [research/external-facts.md](research/external-facts.md) | Faits vérifiés au 2026-11-30 avec sources : Garmin Personal, Strava, Intervals.icu, Neon, Cloudflare, TanStack Start ; réponses aux 6 questions initiales | Vérifier une contrainte externe |
+| [decisions/decision-log.md](decisions/decision-log.md) | 44 décisions (contexte, problème, alternatives, raisons, conséquences, statut) + options écartées | Savoir ce qui est décidé et pourquoi |
+| [open-questions.md](open-questions.md) | 23 questions (16 encore ouvertes), 24 hypothèses, 10 contradictions (seule C-06 reste à clarifier ; C-10 = écarts de code à corriger en M0), informations manquantes | Savoir ce qui reste à trancher ou à vérifier |
+| [planning/roadmap.md](planning/roadmap.md) | Prérequis, jalons M0–M6, stratégie de vérification | Planifier ou démarrer un jalon |
+| [history/2026-11-30-grilling-session.md](history/2026-11-30-grilling-session.md) | Demande d'ouverture verbatim, déroulé, réponses exactes aux 37 questions, clôture | Retrouver la formulation exacte d'une demande ou d'une réponse |
+
+## Règles de maintenance
+
+1. **Décision prise** → nouvelle entrée `D-xxx` dans le journal (contexte, problème, alternatives, raisons, conséquences,
+   statut), puis mise à jour des documents concernés (qui **renvoient** au journal plutôt que de répéter la justification).
+2. **Décision contredite** → ne jamais écraser : l'ancienne passe en SUPERSEDED avec un renvoi, et la contradiction est
+   notée dans [open-questions.md](open-questions.md#3-contradictions-et-tensions-détectées).
+3. **Hypothèse vérifiée ou question tranchée** → marquer l'entrée comme résolue dans `open-questions.md` (sans la
+   supprimer) et reporter la conclusion là où elle s'applique.
+4. **Fait externe** → le dater et le sourcer dans `research/external-facts.md`.
+5. **Nouveau document** → l'ajouter à la carte ci-dessus.
+6. Le repo sera **public** (D-033) : ne jamais écrire de secret, de clé, de donnée de santé ou d'information personnelle
+   dans `docs/`.
+7. Une session de travail importante peut être résumée dans `history/AAAA-MM-JJ-sujet.md`.
+
+## Documents prévus mais non créés
+
+- `docs/adr/` : courtes ADR destinées au portfolio (Garmin vs Strava, local-first, SPA mode, garde KV, décodeur FIT) —
+  VALIDATED (plan, D-044) pour le jalon M6. Elles seront dérivées du journal des décisions, qui reste la référence.
