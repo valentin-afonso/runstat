@@ -151,7 +151,7 @@ Plan (D-044) : la valeur FIT n'est utilisée que si elle date de moins de **60 j
 - Moyennes **pondérées par le temps de course** (une séance de 2 h pèse plus qu'une de 20 min).
 - Par type : **cadence moyenne (spm)** et **allure moyenne** (D-001) ; **tendance mensuelle** (mini-courbe).
 - Plan (D-044) : nombre de séances et km par type ; totaux de la période.
-- Cadence : vérifier l'unité dans les FIT Garmin (par jambe ×2 ?) → H-17.
+- Cadence : le FIT Garmin compte une jambe ; **pas/min = 2 × cadence FIT** (H-17, vérifiée le 2026-12-01).
 
 ## 11. Courses cibles — VALIDATED (D-022, D-037)
 - Une course a : **nom** (plan), **date**, **distance**, **objectif de temps**, notes (plan).

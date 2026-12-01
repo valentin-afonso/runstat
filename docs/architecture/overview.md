@@ -149,7 +149,7 @@ hors-ligne.
   pré-remplies (chaque ligne reçoit une valeur ou sa sentinelle) ; session, tours et étapes limités aux champs utiles.
   Sortie identique à l'ancienne version (vrai FIT et FIT synthétique). Les colonnes partagent un buffer plus grand :
   les copier avant de transférer ou stocker leur `.buffer`. Mesures : H-05 ; suite : O-27. La cadence
-  est gardée **brute** (×2 appliqué après vérification de H-17) ; le numéro de série de la montre n'est **pas**
+  est gardée **brute** (×2 appliqué par le domaine : H-17 vérifiée) ; le numéro de série de la montre n'est **pas**
   conservé. Tests : 3 600 records identiques à l'oracle sur une séance structurée synthétique, plus des fichiers
   fabriqués pour les cas que le SDK n'écrit ou ne lit pas (timestamps compressés, big-endian, champs développeur,
   message 140, valeurs invalides). Mesure locale : voir H-05.

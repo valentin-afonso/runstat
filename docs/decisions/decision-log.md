@@ -67,6 +67,7 @@
 | D-046 | Mises à jour de dépendances : Dependabot | VALIDATED | Session d'implémentation M0 |
 | D-047 | Décodage FIT : optimiser le décodeur puis remesurer | VALIDATED | O-26 (2026-12-01) |
 | D-048 | Décodage FIT sur le client (repli de D-027 appliqué) | VALIDATED | O-27 (2026-12-01) |
+| D-049 | Clé Garmin : validité de 365 jours | VALIDATED | O-02 (2026-12-01) |
 
 ---
 
@@ -595,6 +596,15 @@
   - Le décodeur `src/domain/fit/` sert tel quel côté client : module `src/client/fit/decode.ts` (Web Worker) écrit en
     M0 ; l'endpoint `/api/spike/fit-decode` n'a plus d'usage après M0.
   - Vitesse sur l'iPhone : H-26. O-27 résolue.
+
+### D-049 — Clé Garmin : validité de 365 jours
+- **Statut** : VALIDATED (2026-12-01). Réponse du propriétaire à O-02 : « Clé garmin a une durée de 365 jours ».
+- **Contexte** : la clé Personal se crée pour 30, 90, 180 ou 365 jours ; elle ne s'affiche qu'une fois et Garmin envoie
+  un email environ une semaine avant l'expiration (D-028).
+- **Décision** : durée maximale, **365 jours** : un seul renouvellement par an.
+- **Conséquences** : la clé du spike, générée autour du 2026-12-01, expire autour du 2027-12-01 ; le bandeau de D-028
+  (« Clé Garmin : expire dans N j ») et l'email de Garmin préviennent avant. Au renouvellement, la copie chiffrée dans
+  KV (D-044) est remplacée avec celle de la base. O-02 résolue.
 
 ---
 

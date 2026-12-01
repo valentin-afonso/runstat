@@ -13,7 +13,7 @@ par git).
    activités par page, 30 pages par défaut).
 4. Lire `spikes/garmin/out/report.md` : il ne contient que des noms de champs, des types, des statuts HTTP et des
    comptes. Le relire, puis me le transmettre pour la mise à jour de la doc.
-5. Relire `spikes/garmin/out/fixtures/` (réponses anonymisées : identifiants factices, textes masqués, dates
+5. **Fait le 2026-12-01** (fixtures dans `fixtures/garmin/`). Relire `spikes/garmin/out/fixtures/` (réponses anonymisées : identifiants factices, textes masqués, dates
    décalées, GPS neutralisé, nombres perturbés). Si c'est correct, les déplacer dans `fixtures/garmin/` : elles
    serviront aux tests d'intégration du jalon M2.
 

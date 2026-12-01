@@ -100,3 +100,11 @@ invalide), deux crons, sonde KV/R2/Queue et consumer, CSRF (cross-site → 403).
   `/spike/platform` (FIT synthétique de structure Garmin, ou fichier choisi) pour mesurer l'iPhone (H-26) ; vérifiés
   en local par Playwright (WebKit et Chromium). Le pipeline serveur correspondant reste à écrire en M2. Nouvelle
   tension C-12 (décoder tout l'historique sur le client).
+- **Retours du propriétaire** : clé Garmin de 365 jours (D-049) ; fixtures relues et approuvées. **H-17 vérifiée** sans
+  passer par la montre : la cadence du résumé de l'API (celle de Garmin Connect) vaut exactement 2 × celle du FIT sur la
+  même séance.
+- **Fixtures** : avant de les déplacer dans `fixtures/garmin/`, un dernier contrôle a trouvé `userProfilePk`
+  (« k » minuscule) non masqué, seulement perturbé de ±15 % : valeur remplacée par le faux identifiant du profil, et
+  l'anonymiseur rendu insensible à la casse des clés d'identifiant. Les horodatages des paires `heartRateValues`
+  étaient perturbés au lieu d'être décalés (sans fuite) : anonymiseur corrigé, limite notée dans
+  `fixtures/garmin/README.md`.

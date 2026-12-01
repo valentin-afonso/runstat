@@ -18,8 +18,8 @@ export interface FitRecords {
   /** Heart rate, bpm. */
   readonly heartRate: Uint8Array
   /**
-   * Cadence exactly as written by the device, rpm, `fractional_cadence` included. For running this
-   * is believed to count one leg (steps per minute = 2 × cadence): hypothesis H-17.
+   * Cadence exactly as written by the device, rpm, `fractional_cadence` included. For running it
+   * counts one leg: steps per minute = 2 × cadence (H-17, verified against Garmin Connect).
    */
   readonly cadence: Float32Array
   /** Altitude, metres (`enhanced_altitude` preferred over `altitude`). */

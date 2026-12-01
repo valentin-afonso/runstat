@@ -4,14 +4,14 @@
 > Mettre à jour ce fichier dès qu'un point est tranché (déplacer la conclusion dans
 > [decisions/decision-log.md](decisions/decision-log.md) et marquer l'entrée ici comme résolue, sans la supprimer).
 > Les entrées tranchées sont marquées **RÉSOLUE** avec la décision qui les tranche, et conservées pour la traçabilité.
-> Dernière mise à jour : 2026-12-01 (D-047 : décodeur FIT optimisé et remesuré ; H-04 vérifiée ; D-048 : décodage sur le client, H-26, C-12).
+> Dernière mise à jour : 2026-12-01 (D-047 : décodeur FIT optimisé et remesuré ; H-04 et H-17 vérifiées ; D-048 : décodage sur le client, H-26, C-12 ; D-049 : clé Garmin de 365 jours).
 
 ## 1. Questions ouvertes (OPEN) — décisions qui reviennent au propriétaire
 
 | ID | Question | Contexte / options connues | Bloque |
 |---|---|---|---|
 | O-01 | Quel **domaine** exact (et quel sous-domaine) ? Son DNS est-il déjà géré chez Cloudflare ? | D-034 suppose un domaine déjà possédé ; l'origine doit être stable (PWA + passkey). Exemple proposé : `runstat.<domaine>.dev`. | M0 (déploiement), M6 |
-| O-02 | Quelle **durée de validité** pour la clé Garmin Personal (30, 90, 180 ou 365 jours) ? | La clé ne s'affiche qu'une fois ; Garmin envoie un email ~1 semaine avant expiration. | M0 (spike Garmin) |
+| O-02 | **RÉSOLUE (D-049)** — Quelle **durée de validité** pour la clé Garmin Personal (30, 90, 180 ou 365 jours) ? → **365 jours**. | La clé ne s'affiche qu'une fois ; Garmin envoie un email ~1 semaine avant expiration. | — |
 | O-03 | Quelles **obligations d'attribution Garmin** s'appliquent, et sous quelle forme dans l'UI ? | Les API Brand Guidelines « exigent une attribution Garmin sur les écrans de titre, écrans secondaires, données exportées, données dérivées et réseaux sociaux » ; le PDF détaillé n'a pas pu être lu ; applicabilité au palier Personal non confirmée. Le plan validé (D-044) prévoit une mention « Garmin Connect » sur la page séance. | M1 (maquettes), M5 |
 | O-04 | Le projet a-t-il une **ambition SaaS / commerciale / multi-utilisateur** ? | La demande de consolidation parle de « projet SaaS », alors que les décisions actent une app **mono-propriétaire non commerciale** + démo (D-008). Le palier Garmin Personal « is not intended for commercial applications serving multiple end users ». Une évolution multi-utilisateur passerait par le palier Business/Starter (candidature, push uniquement, **pas d'historique**, capacité limitée) ou par une autre source. Voir C-06. | Stratégie |
 | O-05 | Les **amis** : à quel horizon et par quelle voie ? | Hors v1 (D-008). Pistes citées : import de fichiers FIT, Strava (abonnement + règles Strava), palier Garmin Business. Aucune n'est décidée. | Post-v1 |
@@ -62,7 +62,7 @@ ne passe en fait qu'après la vérification réelle.
 | H-20 | Une nouvelle séance apparaît dans l'app **moins de 15 min** après la synchro montre → Garmin Connect. | Latence Garmin non documentée. | D-019 | Test sur l'appareil |
 | H-21 | Un compte n'a **qu'une clé Personal à la fois** (il faut supprimer l'ancienne pour en créer une). | Tierce (Apps for Strava), non vérifiée. | D-028 | Constat manuel lors de la création de la clé |
 | H-22 | Les **étapes de séance structurée** (messages FIT 26/27, `wkt_step_index` des tours) sont présentes pour les séances structurées. | Hypothèse du plan. | D-013 | **VÉRIFIÉE sur une séance structurée réelle (2026-12-01)** : 5 étapes FIT et 18/18 laps reliés par `wkt_step_index`. L'endpoint `/activity-service/activity/{id}/workouts` décrit aussi les étapes (`intensity`, `durationType`, `targetType`). |
-| H-17 | La **cadence** des records FIT est par jambe (à multiplier par 2 pour des pas/min), avec une partie fractionnaire. | Fait vérifié pour Strava ; supposé pour Garmin FIT. | D-001 (spm), D-031 | Spike FIT M0 — le décodeur garde la valeur brute (×2 appliqué après vérification) ; à comparer sur un vrai fichier |
+| H-17 | La **cadence** des records FIT est par jambe (à multiplier par 2 pour des pas/min), avec une partie fractionnaire. | Fait vérifié pour Strava ; supposé pour Garmin FIT. | D-001 (spm), D-031 | **VÉRIFIÉE (2026-12-01)** — sur la même séance (départ identique à la seconde), la cadence moyenne du résumé de l'API (`averageRunCadence`, `averageRunningCadenceInStepsPerMinute`, celle qu'affiche Garmin Connect) vaut exactement 2 × la cadence moyenne de la session FIT (partie fractionnaire comprise) ; cadence max : ×2 à l'arrondi près. Pas/min = 2 × cadence FIT. Le décodeur garde la valeur brute ; le ×2 s'applique dans le domaine. |
 | H-25 | La **VO2max** est disponible via l'API : `/metrics-service/metrics/maxmet/daily/{début}/{fin}`. | **Officielle mais indirecte** : méthode `get_daily_vo2_max` du client de référence Garmin (lu le 2026-11-30) ; contredit un test tiers (C-11). Format de réponse inconnu. | D-011 | **VÉRIFIÉE (2026-12-01)** — `/metrics-service/metrics/maxmet/daily/{début}/{fin}` renvoie une entrée par jour de mesure avec `generic.vo2MaxValue`, `generic.vo2MaxPreciseValue`, `sport`, `subSport`, `calendarDate`. Conséquence pour D-011 : voir O-25 (décision au propriétaire). |
 
 ### Plateforme et performance
