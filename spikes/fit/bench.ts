@@ -1,11 +1,12 @@
 /**
- * Spike FIT (M0) — local decoding benchmark (Node, indicative only: the reference measurement is
- * the CPU time of a deployed Worker, see spikes/README.md).
+ * Spike FIT (M0) — local decoding benchmark (Node, indicative only). The M0 measurements on the
+ * deployed Worker are recorded in docs/open-questions.md (H-05); decoding now runs on the client
+ * (D-048, H-26).
  *
  * Usage: pnpm spike:fit:bench [file.fit|file.zip ...] [--iterations=200]
  * Without files, benchmarks synthetic 1 h and 3 h runs.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { decodeFit } from '#/domain/fit/decoder'
@@ -27,11 +28,6 @@ const inputs: { name: string; bytes: Uint8Array }[] = files.length
       { name: 'synthétique 1 h', bytes: syntheticRunFit({ seconds: 3600 }) },
       { name: 'synthétique 3 h', bytes: syntheticRunFit({ seconds: 10_800 }) },
     ]
-
-// Synthetic sample for testing the Worker endpoint (/api/spike/fit-decode) without real data.
-const outDir = path.join(import.meta.dirname, 'out')
-await mkdir(outDir, { recursive: true })
-await writeFile(path.join(outDir, 'synthetic-1h.fit'), syntheticRunFit({ seconds: 3600 }))
 
 function percentile(sorted: number[], p: number): number {
   return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))] ?? Number.NaN

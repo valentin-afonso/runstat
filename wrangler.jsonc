@@ -13,9 +13,9 @@
   },
   "observability": { "enabled": true },
   // Secret names (values: `wrangler secret put` in prod, .dev.vars locally). Declaring them here makes
-  // `wrangler types` deterministic instead of inferring names from local .env files.
-  // SPIKE_TOKEN gates the temporary M0 spike endpoints; remove it when M0 is closed.
-  "secrets": { "required": ["SPIKE_TOKEN"] },
+  // `wrangler types` deterministic instead of inferring names from local .env files. None yet: the
+  // M0 spike token is gone, the M2 secrets (auth, Garmin key encryption) will be listed here.
+  "secrets": { "required": [] },
   "triggers": {
     // */15: KV-guarded check of recent Garmin activities (D-019, D-025).
     // 03:30 UTC: full reconciliation, resting HR, HR zones, purges (D-044).

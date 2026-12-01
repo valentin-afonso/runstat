@@ -28,7 +28,6 @@
     "db:studio": "drizzle-kit studio",
     "spike:fit:bench": "tsx spikes/fit/bench.ts",
     "spike:fit:inspect": "tsx spikes/fit/inspect.ts",
-    "spike:fit:remote": "tsx spikes/fit/remote.ts",
     "spike:garmin": "tsx spikes/garmin/run.ts"
   },
   "dependencies": {

@@ -24,7 +24,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `pnpm preview --port ${port} --strictPort`,
-    url: `http://localhost:${port}/api/spike/status`,
+    url: `http://localhost:${port}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

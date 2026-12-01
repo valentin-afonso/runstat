@@ -1,10 +1,6 @@
 # Local secrets for `pnpm dev` / `pnpm preview` (Wrangler reads .dev.vars; never commit the real file).
 # In production: `wrangler secret put <NAME>`. Only the names declared in wrangler.jsonc
-# (`secrets.required`) reach the Worker.
-
-# Gates the temporary M0 spike endpoints (/spike/platform probes, /api/spike/fit-decode).
-# At least 16 random characters, e.g. `openssl rand -hex 24`.
-SPIKE_TOKEN=
+# (`secrets.required`) reach the Worker; there are none until M2.
 
 # Used by the scripts only, never by the Worker:
 # - drizzle-kit (Neon dev branch, from M2)

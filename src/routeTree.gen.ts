@@ -10,69 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SpikePlatformRouteImport } from './routes/spike/platform'
-import { Route as ApiSpikeFitDecodeRouteImport } from './routes/api/spike/fit-decode'
-import { Route as ApiSpikeStatusRouteImport } from './routes/api/spike/status'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SpikePlatformRoute = SpikePlatformRouteImport.update({
-  id: '/spike/platform',
-  path: '/spike/platform',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiSpikeFitDecodeRoute = ApiSpikeFitDecodeRouteImport.update({
-  id: '/api/spike/fit-decode',
-  path: '/api/spike/fit-decode',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiSpikeStatusRoute = ApiSpikeStatusRouteImport.update({
-  id: '/api/spike/status',
-  path: '/api/spike/status',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/spike/platform': typeof SpikePlatformRoute
-  '/api/spike/fit-decode': typeof ApiSpikeFitDecodeRoute
-  '/api/spike/status': typeof ApiSpikeStatusRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/spike/platform': typeof SpikePlatformRoute
-  '/api/spike/fit-decode': typeof ApiSpikeFitDecodeRoute
-  '/api/spike/status': typeof ApiSpikeStatusRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/spike/platform': typeof SpikePlatformRoute
-  '/api/spike/fit-decode': typeof ApiSpikeFitDecodeRoute
-  '/api/spike/status': typeof ApiSpikeStatusRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    '/' | '/spike/platform' | '/api/spike/fit-decode' | '/api/spike/status'
+  fullPaths: '/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/spike/platform' | '/api/spike/fit-decode' | '/api/spike/status'
-  id:
-    | '__root__'
-    | '/'
-    | '/spike/platform'
-    | '/api/spike/fit-decode'
-    | '/api/spike/status'
+  to: '/'
+  id: '__root__' | '/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  SpikePlatformRoute: typeof SpikePlatformRoute
-  ApiSpikeFitDecodeRoute: typeof ApiSpikeFitDecodeRoute
-  ApiSpikeStatusRoute: typeof ApiSpikeStatusRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -84,35 +48,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/spike/platform': {
-      id: '/spike/platform'
-      path: '/spike/platform'
-      fullPath: '/spike/platform'
-      preLoaderRoute: typeof SpikePlatformRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/spike/fit-decode': {
-      id: '/api/spike/fit-decode'
-      path: '/api/spike/fit-decode'
-      fullPath: '/api/spike/fit-decode'
-      preLoaderRoute: typeof ApiSpikeFitDecodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/spike/status': {
-      id: '/api/spike/status'
-      path: '/api/spike/status'
-      fullPath: '/api/spike/status'
-      preLoaderRoute: typeof ApiSpikeStatusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  SpikePlatformRoute: SpikePlatformRoute,
-  ApiSpikeFitDecodeRoute: ApiSpikeFitDecodeRoute,
-  ApiSpikeStatusRoute: ApiSpikeStatusRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
