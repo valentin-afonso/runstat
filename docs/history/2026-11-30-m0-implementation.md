@@ -95,3 +95,8 @@ invalide), deux crons, sonde KV/R2/Queue et consumer, CSRF (cross-site → 403).
   ~11 ms avant), mais 4 à 20 ms (médiane 12 ms) dans un isolate neuf → nouvelle question O-27.
 - **E2E en local** : le test « spike endpoints are disabled without SPIKE_TOKEN » échoue désormais (401 au lieu de 404)
   parce que `.dev.vars` contient `SPIKE_TOKEN` depuis le déploiement ; sans rapport avec le décodeur.
+- **O-27 tranchée** : « applique le repli D-027 » (D-048) : le client décode les FIT et calcule les dérivés. Écrits en
+  M0 : le module `src/client/fit/decode.ts` (Web Worker) et une section « Décodage FIT sur l'appareil » dans
+  `/spike/platform` (FIT synthétique de structure Garmin, ou fichier choisi) pour mesurer l'iPhone (H-26) ; vérifiés
+  en local par Playwright (WebKit et Chromium). Le pipeline serveur correspondant reste à écrire en M2. Nouvelle
+  tension C-12 (décoder tout l'historique sur le client).

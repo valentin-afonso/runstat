@@ -62,7 +62,9 @@ R2 doit être activé sur le compte Cloudflare (tableau de bord → R2) avant le
    - standalone = oui, page contrôlée par le SW = oui (au 2ᵉ lancement), authentificateur de plateforme = oui ;
    - « Demander la persistance » puis relancer : stockage persistant = oui ?
    - mode avion, fermer puis relancer l'app : elle doit s'ouvrir hors-ligne (H-10, H-11) ;
-   - les jours suivants : le compteur d'ouvertures IndexedDB continue de croître (pas d'éviction, H-10).
+   - les jours suivants : le compteur d'ouvertures IndexedDB continue de croître (pas d'éviction, H-10) ;
+   - « Décodage FIT sur l'appareil » : « FIT synthétique 1 h », puis si possible le vrai FIT ou ZIP choisi dans
+     Fichiers → noter le 1er décodage et la médiane des suivants (H-26, D-048).
 4. Mise à jour : redéployer, relancer l'app → le bandeau « Nouvelle version disponible » apparaît → « Recharger ».
 5. Passkey Better Auth (H-09) : **pas encore implémenté**. Il faut une base (branche Neon de dev) pour les tables
    Better Auth ; le plus simple est de le faire avec la tranche « auth » du jalon M2, dès que Neon existe.
@@ -71,11 +73,12 @@ R2 doit être activé sur le compte Cloudflare (tableau de bord → R2) avant le
 
 - `spikes/garmin/out/report.md` relu ;
 - pour le FIT, sans aucune valeur de santé : message 140 oui/non, VO2max cohérente oui/non, cadence × 2 oui/non,
-  étapes de séance oui/non, temps CPU observé (premier appel / suivants) ;
+  étapes de séance oui/non, temps CPU observé (premier appel / suivants) ; temps de décodage sur l'iPhone (1er /
+  suivants, H-26) ;
 - les constats iPhone de la liste ci-dessus.
 
 ## Nettoyage à la clôture de M0
 
 Supprimer les pages et endpoints temporaires : `src/routes/spike/`, `src/routes/api/spike/`, `src/server/spike/`,
-`src/client/spike/`, le lien de l'accueil, le secret `SPIKE_TOKEN` (wrangler.jsonc et Cloudflare) et le test e2e
-correspondant. Le client de `spikes/garmin/` servira de base au client du jalon M2.
+`src/client/spike/`, le lien de l'accueil, le secret `SPIKE_TOKEN` (wrangler.jsonc et Cloudflare) et les tests e2e
+correspondants (`e2e/fit-decode.spec.ts` compris). `src/client/fit/` reste : c'est le décodage de l'app (D-048). Le client de `spikes/garmin/` servira de base au client du jalon M2.

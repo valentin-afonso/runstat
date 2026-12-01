@@ -48,7 +48,7 @@
 | CI squelette | **Fait** (typecheck, Biome, Vitest, build, Playwright) ; jamais exécutée sur GitHub (dépôt public à créer) ; déploiement continu prêt mais désactivé |
 | Dependabot (O-23 → D-046) | **Fait** |
 | Spike Garmin | **Exécuté le 2026-12-01** : H-01, H-06, H-22, H-25 vérifiées ; H-08 tranchée (tours depuis le FIT) ; H-02, H-07 partiellement ; H-03 sans signal de quota ; fixtures anonymisées générées (à relire avant de les déplacer dans `fixtures/garmin/`) ; nouvelle question O-25 (source de la VO2max) |
-| Spike FIT | **Décodeur validé sur un vrai FIT** (identique au SDK) ; VO2max du message 140 conforme à la montre (H-04) ; **optimisé puis remesuré (D-047)** : ~3 ms à chaud mais ~12 ms dans un isolate neuf → H-05 tenue à chaud seulement ; décision O-27 (repli iPhone, serveur avec repli sur échec, ou spike WebAssembly) ; reste le contrôle de la cadence (H-17) |
+| Spike FIT | **Décodeur validé sur un vrai FIT** (identique au SDK) ; VO2max du message 140 conforme à la montre (H-04) ; **optimisé puis remesuré (D-047)** : ~3 ms à chaud mais ~12 ms dans un isolate neuf → H-05 tenue à chaud seulement ; **décodage sur le client retenu (D-048)** : module Web Worker écrit et vérifié en local (WebKit, Chromium), reste la mesure sur l'iPhone (H-26) ; reste le contrôle de la cadence (H-17) |
 | Spike plateforme | **Déployé et vérifié sur Cloudflare (2026-12-01)** : shell SPA, liens profonds, server functions, `/api/*`, KV, R2, queue et consumer, SW hors-ligne (WebKit et Chromium via Playwright) ; restent l'iPhone réel et le **passkey Better Auth** (base Neon nécessaire) |
 
 Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/README.md).
@@ -64,7 +64,8 @@ Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/REA
 - Schéma Drizzle et migrations (voir [data-model.md](../architecture/data-model.md)).
 - Better Auth (setup, passkey, mot de passe).
 - Réglages de la clé Garmin (chiffrement).
-- Pipeline d'ingestion (garde, queue, consumer, R2, dérivés), backfill avec progression, réconciliation.
+- Pipeline d'ingestion (garde, queue, consumer, R2 ; dérivés calculés par le client et enregistrés par une server
+  function, D-048), backfill avec progression (C-12), réconciliation.
 - `sync.pull` / `sync.push`.
 
 ### M3 — Domaine et démo
@@ -73,7 +74,7 @@ Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/REA
 - Générateur de démo (Web Worker).
 
 ### M4 — Client core
-- Dexie, moteur de sync, outbox.
+- Dexie, moteur de sync, outbox ; décodage FIT et dérivés des séances `needs_client_decode` (D-048).
 - Shell : tab bar / barre latérale, routes, sheet, gestes.
 - PWA complète.
 

@@ -66,6 +66,7 @@
 | D-045 | Démarrage de l'implémentation : jalon M0 | VALIDATED | Session d'implémentation M0 |
 | D-046 | Mises à jour de dépendances : Dependabot | VALIDATED | Session d'implémentation M0 |
 | D-047 | Décodage FIT : optimiser le décodeur puis remesurer | VALIDATED | O-26 (2026-12-01) |
+| D-048 | Décodage FIT sur le client (repli de D-027 appliqué) | VALIDATED | O-27 (2026-12-01) |
 
 ---
 
@@ -573,6 +574,27 @@
 - **Conséquences** : O-26 résolue. Remesure (H-05) : ~3 ms à chaud, mais ~12 ms (4 à 20) dans un isolate neuf, cas
   normal en production → nouvelle question O-27 (repli D-027, serveur avec repli sur échec, ou spike WebAssembly).
   Script de mesure ajouté : `pnpm spike:fit:remote`.
+
+### D-048 — Décodage FIT sur le client (repli de D-027 appliqué)
+- **Statut** : VALIDATED (2026-12-01). Réponse exacte du propriétaire à O-27 : « applique le repli D-027 ».
+- **Contexte** : après optimisation (D-047), le décodage tient à chaud (~3 ms) mais coûte ~12 ms de CPU (4 à 20) dans un
+  isolate neuf, cas normal en production ; la route seule coûte déjà 2 à 9 ms à son premier appel (H-05).
+- **Alternatives étudiées** (O-27) : serveur d'abord avec repli sur échec (repose sur une tolérance de Cloudflare non
+  documentée) ; décodeur WebAssembly (le reste du traitement resterait du JavaScript froid). Non retenues.
+- **Décision** : le décodage du FIT et le calcul des dérivés (tours, métriques, trace, VO2max du message 140) se font
+  **dans le navigateur du propriétaire**, dans un Web Worker. Le serveur s'en tient au résumé de l'API, à l'archivage
+  du FIT dans R2 et à l'enregistrement des dérivés envoyés par le client. D-027 s'applique telle quelle : pas de
+  Workers Paid.
+- **Conséquences** :
+  - Ingestion (M2) : `activity{id}` → résumé + FIT dans R2 → `ingest_status = needs_client_decode`, qui devient l'état
+    normal et non plus une exception ; le client décode à la sync, envoie les dérivés, la séance passe en `complete`.
+    Détail PROPOSED : [architecture/overview.md](../architecture/overview.md) §5.3.
+  - Les dérivés d'une nouvelle séance n'existent qu'après l'ouverture de l'app (iPhone ou desktop, D-017) ; le cron
+    garde son rôle pour les résumés.
+  - L'import de l'historique (D-041) demande de décoder tout l'historique côté client : tension C-12, à traiter en M2.
+  - Le décodeur `src/domain/fit/` sert tel quel côté client : module `src/client/fit/decode.ts` (Web Worker) écrit en
+    M0 ; l'endpoint `/api/spike/fit-decode` n'a plus d'usage après M0.
+  - Vitesse sur l'iPhone : H-26. O-27 résolue.
 
 ---
 

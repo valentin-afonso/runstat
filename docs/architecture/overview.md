@@ -114,18 +114,24 @@ hors-ligne.
    Sinon → message `reconcile{recent}` et mise à jour de l'empreinte. (Q20 parlait du « dernier ID vu » ; l'empreinte du plan l'emporte : C-08, D-044.)
 2. **`reconcile{recent}`** : comparaison avec la base. Nouvel id → `activity{id}` ; champs modifiés → mise à jour du
    résumé ; id disparu de la fenêtre → suppression logique (`deleted_at`).
-3. **`activity{id}`** : résumé (+ splits) → upsert (`ingest_status = summary`) ; FIT → R2 ; décodage → tours + métriques
-   (+ VO2max du message 140 si présente) ; écriture groupée (`complete`). Si le décodage dépasse le budget CPU mesuré en
-   M0 → `needs_client_decode` (décodage sur l'iPhone, D-027).
-4. **Backfill (D-041)** : `backfill-page{start}` liste 100 activités et les enfile avec des `delaySeconds` croissants
+3. **`activity{id}`** : résumé (+ splits) → upsert (`ingest_status = summary`) ; FIT → R2 → `needs_client_decode`.
+   **Le serveur ne décode pas le FIT** (D-048 : ~12 ms de CPU dans un isolate neuf, H-05).
+4. **Décodage sur le client** (D-048 ; détail PROPOSED) : à la sync, le client liste les séances `needs_client_decode`,
+   télécharge chaque FIT (route authentifiée qui lit R2), le décode dans un Web Worker (`src/client/fit/decode.ts`),
+   calcule tours, métriques, trace et VO2max du message 140, puis envoie le tout à une server function validée par zod
+   (écriture groupée, `decoder_version`, `complete`). Une nouvelle `decoder_version` relance le traitement.
+5. **Backfill (D-041)** : `backfill-page{start}` liste 100 activités et les enfile avec des `delaySeconds` croissants
    (~20 s d'écart), puis enfile la page suivante ; `ingest_state` expose la progression. Ordre de grandeur : 1 500
-   séances ≈ 8 h, ~5 000 opérations Queue (H-19).
-5. **Cron 03:30** : réconciliation complète (pagination de toute la liste, diff des suppressions et modifications), FC de
+   séances ≈ 8 h, ~5 000 opérations Queue (H-19). Il ne produit que résumés et FIT ; les dérivés suivent côté client
+   (C-12).
+6. **Cron 03:30** : réconciliation complète (pagination de toute la liste, diff des suppressions et modifications), FC de
    repos des derniers jours (D-039), import des zones FC (D-029), purge de `applied_mutations`.
-6. **« Synchroniser maintenant »** (server function appelée à l'ouverture et au pull-to-refresh, D-019) : enfile
+7. **« Synchroniser maintenant »** (server function appelée à l'ouverture et au pull-to-refresh, D-019) : enfile
    `reconcile{recent}`, anti-rebond de 60 s.
 
 ### 5.4 Décodage FIT et métriques dérivées (`src/domain/fit/`, `src/domain/metrics/`)
+- **Où** : dans le navigateur du propriétaire, dans un Web Worker (D-048, repli de D-027) ; le code de `src/domain/`
+  ne dépend ni de Node ni de Workers.
 - **Décodeur minimal maison** (D-027) : un seul passage `DataView` sur des tableaux typés pré-alloués ; en-tête, messages
   de définition, timestamps compressés, champs développeur ignorés. Messages lus : 0 (file_id), 18 (session), 19 (lap :
   `intensity`, `wkt_step_index`), 20 (record : temps, distance, vitesse/enhanced, FC, cadence + fractional, altitude
@@ -185,7 +191,8 @@ hors-ligne.
 - Moteur de sync déclenché à l'ouverture, au `visibilitychange`, à l'événement `online` et au pull-to-refresh.
 - Outbox : mise à jour optimiste, puis push groupé ; bandeau « hors-ligne / N modifications en attente ».
 - Mode démo : flag client ; générateur dans un Web Worker qui remplit la base `runstat-demo` ; moteur de sync désactivé.
-- Décodage FIT de repli (`needs_client_decode`) dans un Web Worker (D-027).
+- **Décodage FIT et calcul des dérivés** dans un Web Worker (`src/client/fit/decode.ts`) pour les séances
+  `needs_client_decode` : c'est le chemin normal depuis D-048 (repli de D-027 appliqué).
 
 ## 7. Domaine (`src/domain/`) — VALIDATED (D-044)
 
@@ -236,7 +243,7 @@ endpoints de spike et sera supprimé à la clôture de M0. Les secrets du Worker
 
 | Ressource | Limite gratuite (2026-11-30) | Usage prévu | Statut |
 |---|---|---|---|
-| Workers CPU | 10 ms / requête | Décodeur < 3 ms/h de course ; pages de sync ~100 lignes | H-05, H-14 |
+| Workers CPU | 10 ms / requête | Pas de décodage FIT côté serveur (D-048) ; pages de sync ~100 lignes ; validation des dérivés envoyés par le client | H-05, H-14 |
 | Workers requêtes | 100 000 / jour | Assets statiques gratuits ; API peu sollicitée | H-23 |
 | Crons | 5 par compte | 2 crons | VALIDATED (D-044) |
 | Neon compute | 100 CU-h / mois | Cible < 30 CU-h grâce à la garde KV | H-13 |
@@ -260,10 +267,10 @@ Mis à jour le 2026-11-30, après l'implémentation du jalon M0 (D-045). État i
 | Zone | Contenu |
 |---|---|
 | Worker | `src/server.ts` (`fetch` → TanStack Start, `scheduled`, `queue`) ; `src/server/cron.ts` (2 crons, journalisation seulement) ; `src/server/queue/` (messages validés par zod, consumer avec retry exponentiel ; traitements en M2) ; `src/server/log.ts` (logs JSON) ; `src/server/db/client.ts` (Drizzle `neon-http`, schéma vide jusqu'à M2) ; `src/start.ts` (CSRF, `defaultSsr`) |
-| Client | `src/routes/__root.tsx` (meta PWA/iOS, outlet client-only, bandeau de mise à jour) ; `src/routes/index.tsx` (accueil provisoire) ; `src/client/strings.ts` (textes centralisés) ; `src/client/pwa.ts` ; `src/sw/sw.ts` et `scripts/build-sw.ts` ; `public/manifest.webmanifest` et icônes provisoires (`scripts/generate-icons.ts`) ; `src/styles.css` (base provisoire, sans thème) |
+| Client | `src/routes/__root.tsx` (meta PWA/iOS, outlet client-only, bandeau de mise à jour) ; `src/routes/index.tsx` (accueil provisoire) ; `src/client/strings.ts` (textes centralisés) ; `src/client/fit/decode.ts` (décodage FIT dans un Web Worker, D-048) ; `src/client/pwa.ts` ; `src/sw/sw.ts` et `scripts/build-sw.ts` ; `public/manifest.webmanifest` et icônes provisoires (`scripts/generate-icons.ts`) ; `src/styles.css` (base provisoire, sans thème) |
 | Domaine | `src/domain/fit/` : décodeur FIT, CRC, profil, extraction ZIP ; utilitaires de test (writer FIT, séance synthétique) |
-| Spikes (temporaire) | `/spike/platform`, `/api/spike/status`, `/api/spike/fit-decode`, `src/server/spike/`, `src/client/spike/` ; scripts `spikes/garmin/` et `spikes/fit/` ; mode d'emploi [spikes/README.md](../../spikes/README.md) |
-| Outillage | pnpm 12 (`pnpm-workspace.yaml`), Biome, Vitest (20 tests), Playwright (WebKit iPhone 16 et Chromium, 10 tests), `wrangler types` en `postinstall`, CI GitHub Actions (`.github/workflows/ci.yml` ; déploiement désactivé tant que `DEPLOY_ENABLED` ≠ `true`), Dependabot (D-046) |
+| Spikes (temporaire) | `/spike/platform` (dont la section « Décodage FIT sur l'appareil », H-26, avec `src/client/spike/fit-sample.ts`), `/api/spike/status`, `/api/spike/fit-decode`, `src/server/spike/`, `src/client/spike/` ; scripts `spikes/garmin/` et `spikes/fit/` ; mode d'emploi [spikes/README.md](../../spikes/README.md) |
+| Outillage | pnpm 12 (`pnpm-workspace.yaml`), Biome, Vitest (26 tests), Playwright (WebKit iPhone 16 et Chromium, 12 tests), `wrangler types` en `postinstall`, CI GitHub Actions (`.github/workflows/ci.yml` ; déploiement désactivé tant que `DEPLOY_ENABLED` ≠ `true`), Dependabot (D-046) |
 | Configuration | Déployé le 2026-12-01 sur `runstat.<sous-domaine>.workers.dev` (D-034 : domaine définitif en attente, O-01). `wrangler.jsonc` : Worker `runstat`, `compatibility_date` 2026-11-27, assets SPA + `run_worker_first`, observabilité, crons, KV `RUNSTAT_KV`, R2 `runstat-fit`, queue `runstat-ingest` (`max_batch_size` 1, 5 retries), secret `SPIKE_TOKEN` |
 
 Versions installées : `@tanstack/react-start` 1.170.0, `@tanstack/react-router` 1.170.46, React 19.3, Drizzle ORM
@@ -307,6 +314,7 @@ Choix faits par Claude au-delà du plan validé, **non validés par le propriét
 | 11 | Node 24 (LTS) en CI, `engines.node >= 24` | Version LTS | Node 22 |
 | 12 | Job de déploiement présent mais désactivé tant que la variable `DEPLOY_ENABLED` ≠ `true` | Compte Cloudflare pas encore prêt | Ajouter le job plus tard |
 | 13 | Playwright sur `vite preview` : WebKit (iPhone 16) et Chromium desktop | Cible iPhone (D-016) et démo desktop (D-017) | WebKit seul |
+| 14 | `FitDecodeWorker` : un Worker dédié, entrée copiée, buffer des colonnes renvoyé sans copie ; vérification sur l'appareil avec un FIT synthétique de structure Garmin généré dans le navigateur | D-048, H-26 ; aucun fichier réel à transférer sur l'iPhone | Comlink ; FIT d'exemple livré avec l'app |
 | 14 | `AGENTS.md` remplace `.cursorrules` | Conventions lisibles par les autres outils | Réécrire `.cursorrules` |
 | 15 | `secrets.required` dans `wrangler.jsonc` et `wrangler types` en `postinstall` (fichier généré ignoré par git) | Types identiques en local et en CI | Committer le fichier généré (650 Ko) |
 | 16 | R2 et queue référencés par leur nom ; KV par son identifiant (le provisionnement automatique a échoué sur un namespace existant, 2026-12-01) | Configuration reproductible | Provisionnement automatique |

@@ -37,6 +37,8 @@
 Remarques :
 - Les champs `event_type`, `te_*`, `vo2max_fit` dépendent de ce que l'API et les FIT exposent réellement (H-01, H-04).
 - `avg_cadence_spm` suppose une conversion par jambe ×2 à vérifier (H-17).
+- `ingest_status` : depuis D-048, `needs_client_decode` est l'état normal d'une séance entre l'archivage de son FIT
+  et l'envoi des dérivés par le client (`activity_laps`, `activity_metrics`, `activity_tracks`, `vo2max_fit`).
 - Les **streams bruts** (seconde par seconde) ne sont **pas** stockés en base : ils restent dans le FIT (R2), et seules
   les métriques compactes sont en Postgres (cohérent avec le budget de 1 Go).
 

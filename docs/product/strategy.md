@@ -37,7 +37,7 @@ L'interface `DataSource` (D-008) garde la porte ouverte techniquement, mais aucu
 | Files et cache | Cloudflare Queues (10 000 opérations/jour) et KV | VALIDATED (D-025, D-028, D-044) |
 | Source de données | Garmin Personal API (gratuite) | VALIDATED (D-004) |
 | Domaine | Sous-domaine d'un domaine déjà possédé (pas de nouvel achat) | VALIDATED (D-034) |
-| Repli si le CPU ne suffit pas | Décodage sur l'iPhone, **pas** de Workers Paid (5 $/mois) | VALIDATED (D-027) |
+| Repli si le CPU ne suffit pas | Décodage sur l'iPhone, **pas** de Workers Paid (5 $/mois) — **appliqué** (D-048) | VALIDATED (D-027, D-048) |
 | **Total visé** | **0 €** | VALIDATED (D-027) |
 
 Indicateurs de surveillance (VALIDATED, plan, D-044) : CPU des invocations d'ingestion < 10 ms ; Neon < 30 CU-h/mois ;
@@ -79,7 +79,7 @@ opérations KV et Queue sous les quotas gratuits.
 | Risque | Parade | Statut |
 |---|---|---|
 | API Garmin Personal récente (octobre 2026) : endpoints, conditions ou quotas peuvent changer | Interface `DataSource` ; FIT archivés dans R2 (les données survivent à une fermeture de l'API) ; rythme prudent ; spike M0 | VALIDATED (D-008, D-009, D-044) |
-| Dépassement des 10 ms CPU | Décodeur optimisé ; repli `needs_client_decode` (décodage sur l'iPhone) | VALIDATED (D-027) |
+| Dépassement des 10 ms CPU | Décodeur optimisé (D-047), insuffisant à froid → décodage sur le client (D-048) | VALIDATED (D-027, D-048) |
 | VO2max absente des FIT | VDOT estimé, clairement étiqueté | VALIDATED (D-011) |
 | Particularités des PWA iOS (éviction du stockage, mises à jour du SW, gestes) | Réplique reconstructible depuis le serveur ; tests sur l'appareil à chaque jalon | VALIDATED (D-044) |
 | Budget de calcul Neon | Garde KV, cache des sessions, démo 100 % client, surveillance mensuelle | VALIDATED (D-025, D-044) |
