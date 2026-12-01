@@ -19,7 +19,11 @@ const ENUM_LIKE = /^[A-Za-z][A-Za-z0-9]*([_-][A-Za-z0-9]+)*$/
 const KEEP_STRING_KEYS = /(typekey|unitkey|key$|type$|status$|label$|sport|zone|timezone|method)/i
 /** Small enum-like integers whose meaning must survive (activity type ids, zone numbers…). */
 const KEEP_NUMBER_KEYS = /(typeId$|TypeId$|sortOrder|zoneNumber|^zone$|version$)/
-const ID_KEY = /(^id$|Id$|_id$|PK$|uuid|guid)/
+/**
+ * Case-insensitive: Garmin writes both `userProfilePK` and `userProfilePk`. Over-matching a key
+ * that merely ends in "id" only replaces a number by a fake id, which is the safe side.
+ */
+const ID_KEY = /(id$|pk$|uuid|guid)/i
 const COORD_KEY = /(lat|lon|latitude|longitude)/i
 const DATE_KEY = /(date|time|gmt|local|timestamp|created|updated)/i
 
@@ -94,6 +98,8 @@ export class Anonymizer {
       if (DATE_KEY.test(key) && value > 1e12) return value + this.shiftMs // epoch milliseconds
       if (DATE_KEY.test(key) && value > 1e9 && value < 1e10)
         return value + Math.round(this.shiftMs / 1000) // epoch s
+      // Epoch milliseconds under a non-date key, e.g. [timestamp, bpm] pairs in `heartRateValues`.
+      if (Number.isInteger(value) && value > 1e12 && value < 4e12) return value + this.shiftMs
       return this.perturb(value)
     }
     if (typeof value === 'string') {
