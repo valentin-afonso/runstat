@@ -113,3 +113,6 @@ invalide), deux crons, sonde KV/R2/Queue et consumer, CSRF (cross-site → 403).
 - **H-26 vérifiée sur l'iPhone** : FIT synthétique d'1 h décodé en 2,0 ms dans un Worker neuf, puis sous la
   milliseconde. Le décodage sur le client (D-048) ne coûte rien de perceptible. Les autres contrôles iPhone du spike
   plateforme (standalone, service worker, persistance, hors-ligne, éviction) restent à rapporter.
+- **CI GitHub** : verte au premier passage. **Constat** : Cloudflare déployait aussi chaque push sur `main` via son
+  intégration Git (Workers Builds, statut « Ready » sur GitHub), sans attendre la CI ; ses versions fonctionnaient (10
+  tests e2e verts en production). Décision D-051 : déploiement par la CI seule, Workers Builds à déconnecter.

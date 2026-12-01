@@ -69,6 +69,7 @@
 | D-048 | Décodage FIT sur le client (repli de D-027 appliqué) | VALIDATED | O-27 (2026-12-01) |
 | D-049 | Clé Garmin : validité de 365 jours | VALIDATED | O-02 (2026-12-01) |
 | D-050 | Choix d'implémentation de M0 validés ; FIT archivé en ZIP | VALIDATED | O-24 (2026-12-01) |
+| D-051 | Déploiement uniquement par la CI GitHub ; Workers Builds déconnecté | VALIDATED | Session M0 (2026-12-01) |
 
 ---
 
@@ -619,6 +620,26 @@
   l'archive (D-009 respectée) ; le serveur n'a plus rien à décompresser.
 - **Conséquences** : data-model §4 (`fit/{activityId}.zip`) ; le client extrait l'archive avec `DecompressionStream`
   (`src/domain/fit/unzip.ts`, déjà utilisé par `FitDecodeWorker`). O-24 résolue.
+
+### D-051 — Déploiement uniquement par la CI GitHub ; Workers Builds déconnecté
+- **Statut** : VALIDATED (2026-12-01, option recommandée par Claude et choisie : « CI GitHub seule (Recommended) »).
+- **Contexte** : la liste des déploiements Cloudflare montre trois déploiements que Claude n'a pas lancés, aux
+  moments des push sur `main` : l'intégration Git de Cloudflare (**Workers Builds**), sans doute créée avec le Worker,
+  construit et déploie à chaque push ; c'est elle qui affiche le statut « Ready » sur GitHub. Ses versions fonctionnent
+  (10 tests e2e verts en production), mais elle n'attend pas la CI : un push qui casse les tests partirait en
+  production. La CI GitHub a passé au vert à son premier passage (2026-12-01).
+- **Alternative étudiée** : garder Workers Builds (rien à configurer, mais aucun garde-fou de tests, et les migrations de
+  M2 à y greffer) → REJECTED.
+- **Décision** : on ne déploie que par le job `deploy` de la CI GitHub (`.github/workflows/ci.yml`), qui ne s'exécute
+  qu'après le job de vérification (typecheck, lint, tests, build, e2e) et accueillera `drizzle-kit migrate` en M2.
+  Choix n° 12 de D-050 : le job passe de « préparé » à actif.
+- **Conséquences** — à faire par le propriétaire, dans cet ordre :
+  1. Cloudflare → Workers → `runstat` → Settings → Build : déconnecter le dépôt Git (Workers Builds).
+  2. Créer un jeton API Cloudflare (modèle « Edit Cloudflare Workers » ; ajouter R2 et Queues en édition si le premier
+     déploiement les réclame).
+  3. GitHub → Settings → Secrets and variables → Actions : secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`,
+     variable `DEPLOY_ENABLED` = `true`.
+  4. Vérification : au push suivant, un seul déploiement apparaît, après la CI.
 
 ---
 

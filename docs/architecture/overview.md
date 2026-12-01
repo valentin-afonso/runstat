@@ -235,7 +235,8 @@ endpoints de spike et sera supprimé à la clôture de M0. Les secrets du Worker
 | Repo GitHub **public** | VALIDATED (D-033) |
 | CI sur chaque PR : `pnpm install --frozen-lockfile`, typecheck, lint, Vitest, build, Playwright (WebKit, viewport iPhone, mode démo) | VALIDATED (D-033, D-044) |
 | CD sur `main` : même chaîne, puis `drizzle-kit migrate` (migrations rétrocompatibles) et `wrangler deploy` | VALIDATED (D-033, D-044) |
-| Renovate ou Dependabot hebdomadaire, `pnpm audit` | VALIDATED (D-044) ; Renovate ou Dependabot : OPEN (O-23) |
+| Déploiement **uniquement** par ce job, après une CI verte ; intégration Git de Cloudflare (Workers Builds) déconnectée | VALIDATED (D-051) |
+| Dependabot hebdomadaire, `pnpm audit` | VALIDATED (D-044, D-046) |
 | Local : `pnpm dev` (workerd + KV/R2/Queues simulés) + branche Neon de dev (`.dev.vars`) ; la démo fonctionne sans backend | VALIDATED (D-044) |
 | Prod : projet Neon en région EU (Frankfurt) + sous-domaine personnel | VALIDATED (D-034 ; région : D-044) |
 
