@@ -48,8 +48,8 @@
 | CI squelette | **Fait** (typecheck, Biome, Vitest, build, Playwright) ; jamais exécutée sur GitHub (dépôt public à créer) ; déploiement continu prêt mais désactivé |
 | Dependabot (O-23 → D-046) | **Fait** |
 | Spike Garmin | **Exécuté le 2026-12-01** : H-01, H-06, H-22, H-25 vérifiées ; H-08 tranchée (tours depuis le FIT) ; H-02, H-07 partiellement ; H-03 sans signal de quota ; fixtures anonymisées générées (à relire avant de les déplacer dans `fixtures/garmin/`) ; nouvelle question O-25 (source de la VO2max) |
-| Spike FIT | **Décodeur validé sur un vrai FIT** (identique au SDK : records, laps, message 140, étapes) ; sous Node : ~2 ms à chaud mais **~12,5 ms à froid** pour ~53 min ; restent la mesure sur le Worker (H-05) et les contrôles du propriétaire (VO2max du message 140, cadence) |
-| Spike plateforme | **Vérifié en local** (SPA + `src/server.ts`, crons, queue, KV, R2, SW hors-ligne en WebKit et Chromium) ; restent le déploiement et l'iPhone ; **passkey Better Auth non implémenté** (base Neon nécessaire) |
+| Spike FIT | **Décodeur validé sur un vrai FIT** (identique au SDK) ; **mesuré sur Cloudflare : 5 à 29 ms de CPU pour ~53 min → H-05 non tenue** ; décision O-26 (optimiser ou décoder sur l'iPhone) ; restent les contrôles du propriétaire (VO2max du message 140, cadence) |
+| Spike plateforme | **Déployé et vérifié sur Cloudflare (2026-12-01)** : shell SPA, liens profonds, server functions, `/api/*`, KV, R2, queue et consumer, SW hors-ligne (WebKit et Chromium via Playwright) ; restent l'iPhone réel et le **passkey Better Auth** (base Neon nécessaire) |
 
 Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/README.md).
 

@@ -206,6 +206,7 @@ Sources : code de `@tanstack/react-start` 1.170.0, `start-server-core` 1.169.45,
 - **Wrangler** : `kv_namespaces[].id` est facultatif dans le schéma de configuration (provisionnement au premier
   déploiement, à confirmer au déploiement réel) ; `secrets.required` remplace l'inférence des noms de secrets
   depuis `.dev.vars` / `.env*` pour `wrangler types`, et seuls les secrets déclarés sont chargés en local.
+- **Déploiement réel (2026-12-01)** : le provisionnement automatique échoue si un namespace KV du même nom existe déjà (« a namespace with this account ID and title already exists ») ; il faut alors fixer son `id` dans `wrangler.jsonc`. Le repli SPA de Cloudflare ne sert le shell qu'aux **navigations** (`Sec-Fetch-Mode: navigate`) ; une requête non navigationnelle vers une URL inconnue atteint le Worker (404). `wrangler tail --format json` expose `cpuTime` et `wallTime` par invocation. Le plan gratuit n'a coupé aucune invocation entre 10 et 29 ms de CPU lors du spike (tolérance non documentée : ne pas s'y fier).
 - **Local** : un cron se déclenche avec `/cdn-cgi/handler/scheduled?cron=…` sous `vite preview` ; le consumer de
   queue, KV et R2 sont simulés. La preview sert les assets avec `Vary: Origin` (non vérifié en production).
 

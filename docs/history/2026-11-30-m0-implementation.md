@@ -78,3 +78,9 @@ invalide), deux crons, sonde KV/R2/Queue et consumer, CSRF (cross-site → 403).
   sur Worker indispensable).
 - **Déploiement constaté** : `runstat.<sous-domaine>.workers.dev` sert encore le template d'origine (rendu SSR,
   « Welcome to TanStack Start ») ; le code de M0 n'y est pas encore déployé.
+- **Déploiement du code M0** (accord du propriétaire : « ok déploie le code M0 ») : secret `SPIKE_TOKEN` créé, puis
+  `pnpm run deploy`. Le provisionnement automatique du KV a échoué (namespace déjà existant) : identifiant fixé dans
+  `wrangler.jsonc`. Vérifié en production : shell SPA et liens profonds, server functions, `/api/*`, KV, R2, queue et
+  consumer, service worker et rechargement hors-ligne (Playwright WebKit et Chromium), sans erreur console (H-12).
+- **Mesure CPU du décodage FIT sur Cloudflare (H-05)** : 5 à 29 ms par invocation pour un FIT réel d'environ 53 min
+  (route témoin : 0 à 1 ms). Hypothèse non tenue en l'état → nouvelle question O-26.

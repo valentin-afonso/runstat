@@ -255,7 +255,7 @@ Mis à jour le 2026-11-30, après l'implémentation du jalon M0 (D-045). État i
 | Domaine | `src/domain/fit/` : décodeur FIT, CRC, profil, extraction ZIP ; utilitaires de test (writer FIT, séance synthétique) |
 | Spikes (temporaire) | `/spike/platform`, `/api/spike/status`, `/api/spike/fit-decode`, `src/server/spike/`, `src/client/spike/` ; scripts `spikes/garmin/` et `spikes/fit/` ; mode d'emploi [spikes/README.md](../../spikes/README.md) |
 | Outillage | pnpm 12 (`pnpm-workspace.yaml`), Biome, Vitest (20 tests), Playwright (WebKit iPhone 16 et Chromium, 10 tests), `wrangler types` en `postinstall`, CI GitHub Actions (`.github/workflows/ci.yml` ; déploiement désactivé tant que `DEPLOY_ENABLED` ≠ `true`), Dependabot (D-046) |
-| Configuration | `wrangler.jsonc` : Worker `runstat`, `compatibility_date` 2026-11-27, assets SPA + `run_worker_first`, observabilité, crons, KV `RUNSTAT_KV`, R2 `runstat-fit`, queue `runstat-ingest` (`max_batch_size` 1, 5 retries), secret `SPIKE_TOKEN` |
+| Configuration | Déployé le 2026-12-01 sur `runstat.<sous-domaine>.workers.dev` (D-034 : domaine définitif en attente, O-01). `wrangler.jsonc` : Worker `runstat`, `compatibility_date` 2026-11-27, assets SPA + `run_worker_first`, observabilité, crons, KV `RUNSTAT_KV`, R2 `runstat-fit`, queue `runstat-ingest` (`max_batch_size` 1, 5 retries), secret `SPIKE_TOKEN` |
 
 Versions installées : `@tanstack/react-start` 1.170.0, `@tanstack/react-router` 1.170.46, React 19.3, Drizzle ORM
 0.45, drizzle-kit 0.31, Tailwind 4.3, Vite 8.4, TypeScript 6.0, Wrangler 4.169, `@cloudflare/vite-plugin` 1.70,
@@ -300,4 +300,4 @@ Choix faits par Claude au-delà du plan validé, **non validés par le propriét
 | 13 | Playwright sur `vite preview` : WebKit (iPhone 16) et Chromium desktop | Cible iPhone (D-016) et démo desktop (D-017) | WebKit seul |
 | 14 | `AGENTS.md` remplace `.cursorrules` | Conventions lisibles par les autres outils | Réécrire `.cursorrules` |
 | 15 | `secrets.required` dans `wrangler.jsonc` et `wrangler types` en `postinstall` (fichier généré ignoré par git) | Types identiques en local et en CI | Committer le fichier généré (650 Ko) |
-| 16 | KV et R2 déclarés sans identifiant (provisionnement au déploiement) ; queue créée à la main | Moins de manipulations | Identifiants recopiés à la main |
+| 16 | R2 et queue référencés par leur nom ; KV par son identifiant (le provisionnement automatique a échoué sur un namespace existant, 2026-12-01) | Configuration reproductible | Provisionnement automatique |
