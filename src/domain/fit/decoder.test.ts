@@ -129,6 +129,74 @@ describe('decodeFit edge cases', () => {
     expect([...records.heartRate]).toEqual([150, 151, 152, 153])
   })
 
+  it('takes the compressed timestamp reference from skipped messages, ignoring invalid ones', () => {
+    const base = t0 - (t0 % 32) // low 5 bits = 0
+    const bytes = new FitWriter()
+      .definition(0, MESG.RECORD, recordFields)
+      .data(0, u32(base), u8(150), u32(1000))
+      .definition(1, 999, [{ num: 253, size: 4, baseType: BT.uint32 }]) // unknown, skipped
+      .data(1, u32(base + 64)) // valid: becomes the reference
+      .data(1, u32(0xffffffff)) // invalid: ignored
+      .definition(2, MESG.RECORD, [{ num: 3, size: 1, baseType: BT.uint8 }])
+      .compressed(2, 1, u8(151)) // base + 64 + 1
+      .build()
+    const { records } = decodeFit(bytes)
+    expect([...records.timestamp]).toEqual([base, base + 65].map((t) => t + FIT_EPOCH_OFFSET_S))
+  })
+
+  it('marks the columns a record definition lacks as missing', () => {
+    const bytes = new FitWriter()
+      .definition(0, MESG.RECORD, recordFields)
+      .data(0, u32(t0), u8(150), u32(1000))
+      .build()
+    const { records } = decodeFit(bytes)
+    expect(records.heartRate[0]).toBe(150)
+    expect(records.speed[0]).toBeNaN()
+    expect(records.altitude[0]).toBeNaN()
+    expect(records.cadence[0]).toBeNaN()
+    expect(records.latitude[0]).toBe(NO_POSITION)
+    expect(records.longitude[0]).toBe(NO_POSITION)
+  })
+
+  it('falls back to a generic read when a record field deviates from the profile type', () => {
+    const fields = [
+      { num: 253, size: 4, baseType: BT.uint32 },
+      { num: 3, size: 2, baseType: BT.uint16 }, // heart_rate is a uint8 in the profile
+      { num: 5, size: 4, baseType: BT.uint32 },
+      { num: 6, size: 2, baseType: BT.uint16 },
+    ]
+    const bytes = new FitWriter()
+      .definition(0, MESG.RECORD, fields)
+      .data(0, u32(t0), u16(151), u32(123_456), u16(0xffff))
+      .definition(0, MESG.RECORD, recordFields) // back to the fast path
+      .data(0, u32(t0 + 1), u8(152), u32(123_789))
+      .build()
+    const { records } = decodeFit(bytes)
+    const [expected] = oracle(bytes).recordMesgs ?? []
+    expect(records.heartRate[0]).toBe(expected?.heartRate)
+    expect(records.distance[0]).toBe(expected?.distance)
+    expect(records.speed[0]).toBeNaN()
+    expect(records.latitude[0]).toBe(NO_POSITION)
+    expect([...records.heartRate]).toEqual([151, 152])
+    expect([...records.distance]).toEqual([1234.56, 1237.89])
+  })
+
+  it('grows the record columns beyond the initial estimate', () => {
+    const writer = new FitWriter().definition(0, MESG.RECORD, [
+      { num: 253, size: 4, baseType: BT.uint32 },
+      { num: 3, size: 1, baseType: BT.uint8 },
+    ])
+    const count = 5000 // 6-byte messages: far more rows than the size-based estimate
+    for (let i = 0; i < count; i++) writer.data(0, u32(t0 + i), u8(100 + (i % 100)))
+    const { records } = decodeFit(writer.build())
+    expect(records.length).toBe(count)
+    expect(records.timestamp[count - 1]).toBe(t0 + count - 1 + FIT_EPOCH_OFFSET_S)
+    expect(records.heartRate[0]).toBe(100)
+    expect(records.heartRate[count - 1]).toBe(100 + ((count - 1) % 100))
+    expect(records.speed[count - 1]).toBeNaN()
+    expect(records.latitude[count - 1]).toBe(NO_POSITION)
+  })
+
   it('reads big-endian definitions like the SDK', () => {
     const bytes = new FitWriter()
       .definition(0, MESG.RECORD, recordFields, { bigEndian: true })

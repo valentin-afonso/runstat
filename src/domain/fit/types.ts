@@ -4,6 +4,8 @@ export const NO_POSITION = 0x7fffffff
 /**
  * Per-second samples of the `record` messages, as columns (struct of arrays). Every column has
  * `length` elements. Missing values: NaN for floats, 0 for heart rate, NO_POSITION for positions.
+ * The columns are views into one shared, larger buffer: copy a column (`slice()`) before
+ * transferring or storing its `.buffer`.
  */
 export interface FitRecords {
   readonly length: number
