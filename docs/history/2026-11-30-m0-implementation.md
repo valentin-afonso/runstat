@@ -62,3 +62,19 @@ invalide), deux crons, sonde KV/R2/Queue et consumer, CSRF (cross-site → 403).
 - Exécuter les spikes et rapporter les résultats ([spikes/README.md](../../spikes/README.md)).
 - Spike passkey Better Auth (H-09), à faire avec la tranche « auth » de M2 dès qu'une base Neon existe.
 - Trancher O-24 (choix d'implémentation PROPOSED) ; nettoyer les pages et endpoints de spike à la clôture.
+
+## 7. Suite — 2026-12-01
+
+- Le propriétaire a commité et poussé le travail de M0 (`feat: implement socle and spikes`), puis autorisé
+  l'exécution du spike Garmin (« ok fait ça »).
+- **Spike Garmin exécuté** : 16 appels à 1 req/s, sans 429. H-01, H-06, H-22 et H-25 vérifiées ; H-08 tranchée
+  (pas d'endpoint de splits : tours depuis le FIT) ; H-02 et H-07 partiellement ; C-11 résolue (VO2max disponible
+  via l'API) → nouvelle question O-25 (source de la VO2max).
+- **Anonymisation corrigée** avant toute publication de fixtures : le décalage des dates et la graine de
+  perturbation étaient fixes dans le code public, donc réversibles ; ils sont désormais tirés au hasard à chaque
+  exécution. L'identifiant `userProfilePK` n'était pas masqué ; il l'est.
+- **Décodeur validé sur un vrai FIT** : résultat identique au SDK officiel (3 167 records, 18 laps, message 140,
+  5 étapes). Sous Node : ~2 ms à chaud mais ~12,5 ms au premier décodage (H-05 : risque à froid confirmé, mesure
+  sur Worker indispensable).
+- **Déploiement constaté** : `runstat.<sous-domaine>.workers.dev` sert encore le template d'origine (rendu SSR,
+  « Welcome to TanStack Start ») ; le code de M0 n'y est pas encore déployé.

@@ -81,6 +81,23 @@ Source : `github.com/garmin/connect-personal-api-python` (README, `client.py`, `
 - Le client officiel ne gère **ni 429 ni retry** : tout statut non OK lève une erreur ; un 401 impose de reprendre
   un jeton.
 
+### Réponses réelles observées (spike Garmin, 2026-12-01, compte du propriétaire)
+
+Structure seulement ; aucune valeur personnelle n'est reportée ici [constaté].
+- **Jeton** : JWT valable 24 h ; échange en ~2,5 s.
+- **Résumé d'activité** (liste et détail) : voir H-01 pour les champs. La cadence y est déjà en **pas/min**
+  (`averageRunningCadenceInStepsPerMinute`) ; le résumé contient aussi `hrTimeInZone_1…5`,
+  `fastestSplit_1000/1609/5000` et `splitSummaries[]` (agrégats par `splitType`). Le détail nomme le type
+  d'événement `eventTypeDTO` (la liste : `eventType`).
+- **Pas d'endpoint de splits** : trois chemins non documentés → 404 ; les tours viennent du FIT.
+- **Fichier original** : `application/x-zip-compressed`, ZIP d'environ 120 Ko contenant `{id}_ACTIVITY.fit`
+  (~260 Ko pour ~53 min, 34 types de messages, message 140 présent, `sub_sport` = 0 pour une course sur route).
+- **Zones FC** : une entrée par sport (`DEFAULT`, `RUNNING`), uniquement des planchers `zone1Floor…zone5Floor`
+  plus `maxHeartRateUsed`, `restingHeartRateUsed`, `lactateThresholdHeartRateUsed`, `trainingMethod`.
+- **FC de repos** : `restingHeartRate` et `lastSevenDaysAvgRestingHeartRate` ; `null` pour un jour sans donnée.
+- **VO2max** (`maxmet/daily`) : une entrée par jour de mesure, `generic.vo2MaxValue` et `vo2MaxPreciseValue`.
+- **Quotas** : 16 appels à 1 req/s sans 429 ni en-tête de quota ; pagination de la liste jusqu'au bout.
+
 ### Autres paliers (pour mémoire, O-04)
 - **Business / Starter** : candidature via formulaire ; Activity, Courses, Health, Training, Women's Health API ;
   **push uniquement** ; **historique non inclus** ; capacité « limitée » ; prix non publié [officiel].
