@@ -3,32 +3,41 @@
  * (the repository is public, D-033): same structure and types, but no real value survives.
  * - identifiers → stable fake ids (consistent across files, so references still match);
  * - free text (names, descriptions, device names…) → "REDACTED"; enum-like values are kept;
- * - dates and epoch timestamps → shifted by a constant offset (relative timings preserved);
+ * - dates and epoch timestamps → shifted by one offset (relative timings preserved);
  * - GPS coordinates → a neutral point;
- * - every other number → deterministically perturbed (±15 %), same precision.
+ * - every other number → perturbed (±15 %), same precision.
+ * The date offset and the perturbation seed are drawn at random for each run and never written
+ * anywhere: this code is public, so fixed values would let anyone reverse the anonymization.
  * Output must still be reviewed by the owner before any commit.
  */
 
 const NEUTRAL_LAT = 45.0
 const NEUTRAL_LNG = 5.0
-/** Shift applied to every date: a whole number of weeks, so weekdays are preserved. */
-const SHIFT_MS = -52 * 7 * 24 * 3600 * 1000 * 6
+const WEEK_MS = 7 * 24 * 3600 * 1000
 
 const ENUM_LIKE = /^[A-Za-z][A-Za-z0-9]*([_-][A-Za-z0-9]+)*$/
 const KEEP_STRING_KEYS = /(typekey|unitkey|key$|type$|status$|label$|sport|zone|timezone|method)/i
 /** Small enum-like integers whose meaning must survive (activity type ids, zone numbers…). */
 const KEEP_NUMBER_KEYS = /(typeId$|TypeId$|sortOrder|zoneNumber|^zone$|version$)/
-const ID_KEY = /(^id$|Id$|_id$|uuid|guid)/
+const ID_KEY = /(^id$|Id$|_id$|PK$|uuid|guid)/
 const COORD_KEY = /(lat|lon|latitude|longitude)/i
 const DATE_KEY = /(date|time|gmt|local|timestamp|created|updated)/i
+
+const randomUint32 = () => crypto.getRandomValues(new Uint32Array(1))[0] as number
 
 export class Anonymizer {
   private readonly ids = new Map<string, number>()
   private nextId = 1_000_000_001
-  private seed = 0x9e3779b9
+  private seed = randomUint32() || 1
+  /**
+   * One shift for every date of the run: 200 to 400 whole weeks back (weekdays preserved), plus up
+   * to ±90 minutes so the time of day of the sessions is blurred too.
+   */
+  private readonly shiftMs =
+    -(200 + (randomUint32() % 201)) * WEEK_MS + ((randomUint32() % 181) - 90) * 60_000
 
   private random(): number {
-    // xorshift32: deterministic perturbation
+    // xorshift32 seeded at random: uniform noise for the perturbation
     let x = this.seed
     x ^= x << 13
     x ^= x >>> 17
@@ -61,7 +70,7 @@ export class Anonymizer {
       value.includes('T') || value.includes(' ') ? value.replace(' ', 'T') : value,
     )
     if (Number.isNaN(parsed)) return null
-    const shifted = new Date(parsed + SHIFT_MS).toISOString()
+    const shifted = new Date(parsed + this.shiftMs).toISOString()
     if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return shifted.slice(0, 10)
     if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value))
       return shifted.slice(0, 19).replace('T', ' ')
@@ -82,8 +91,9 @@ export class Anonymizer {
       if (KEEP_NUMBER_KEYS.test(key)) return value
       if (ID_KEY.test(key)) return this.fakeId(value)
       if (COORD_KEY.test(key)) return /lat/i.test(key) ? NEUTRAL_LAT : NEUTRAL_LNG
-      if (DATE_KEY.test(key) && value > 1e12) return value + SHIFT_MS // epoch milliseconds
-      if (DATE_KEY.test(key) && value > 1e9 && value < 1e10) return value + SHIFT_MS / 1000 // epoch s
+      if (DATE_KEY.test(key) && value > 1e12) return value + this.shiftMs // epoch milliseconds
+      if (DATE_KEY.test(key) && value > 1e9 && value < 1e10)
+        return value + Math.round(this.shiftMs / 1000) // epoch s
       return this.perturb(value)
     }
     if (typeof value === 'string') {
