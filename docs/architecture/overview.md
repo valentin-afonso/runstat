@@ -154,8 +154,8 @@ hors-ligne.
   fabriqués pour les cas que le SDK n'écrit ou ne lit pas (timestamps compressés, big-endian, champs développeur,
   message 140, valeurs invalides). Mesure locale : voir H-05.
 - **Archive ZIP** : le téléchargement Garmin renvoie le FIT dans un ZIP (client officiel). `src/domain/fit/unzip.ts`
-  l'extrait avec `DecompressionStream`, sans dépendance. Proposition (PROPOSED) : archiver dans R2 le `.fit` extrait
-  (`fit/{activityId}.fit`, data-model §4), pas le ZIP.
+  l'extrait avec `DecompressionStream`, sans dépendance. **Le ZIP est archivé tel quel** dans R2
+  (`fit/{activityId}.zip`, data-model §4, D-050) ; c'est le client qui l'extrait avant de décoder (D-048).
 - **Meilleurs efforts** : fenêtre glissante O(n) par distance (1 km, 5 km, 10 km, 20 km, semi, marathon), filtre anti-pics
   GPS > 25 km/h.
 - **Histogramme FC** : secondes par bpm → temps en zones recalculable pour n'importe quelles bornes sans re-décoder.
@@ -295,9 +295,10 @@ Cloudflare et sur l'iPhone, spike passkey Better Auth (base Neon nécessaire). L
 | `main` = `@tanstack/react-start/server-entry` | Point d'entrée `fetch/scheduled/queue` | `./src/server.ts` |
 | `.cursorrules` (consignes shadcn) | — | Supprimé, remplacé par [AGENTS.md](../../AGENTS.md) |
 
-### Choix d'implémentation de M0 — PROPOSED
+### Choix d'implémentation de M0 — VALIDATED (D-050)
 
-Choix faits par Claude au-delà du plan validé, **non validés par le propriétaire** (O-24).
+Choix faits par Claude au-delà du plan validé, présentés un par un au propriétaire le 2026-12-01 (O-24) : tous
+validés, le n° 6 avec l'alternative (archiver le ZIP).
 
 | # | Choix | Raison | Alternative écartée par Claude |
 |---|---|---|---|
@@ -306,7 +307,7 @@ Choix faits par Claude au-delà du plan validé, **non validés par le propriét
 | 3 | Middleware CSRF déclaré explicitement | Non automatique dès qu'un `start.ts` existe | — |
 | 4 | `ignoreVary` dans le SW | Assets servis avec `Vary: Origin` en preview | — |
 | 5 | Endpoints de spike protégés par `SPIKE_TOKEN` (404 sans secret, 401 sans jeton), réponses et logs sans valeur de santé | Mesurer sur le vrai Worker sans exposer de données | Worker de spike séparé |
-| 6 | Archiver dans R2 le `.fit` extrait du ZIP Garmin | D-009 vise le FIT original ; le ZIP n'est qu'une enveloppe | Archiver le ZIP tel quel |
+| 6 | Archiver dans R2 le **ZIP Garmin tel quel** (`fit/{activityId}.zip`) ; le client l'extrait avant de décoder | Depuis D-048, le client télécharge l'historique : le ZIP pèse ~45 % du `.fit` (C-12) ; le FIT original y reste intact (D-009) | Archiver le `.fit` extrait (choix initial de Claude, écarté par le propriétaire) |
 | 7 | Décodeur : cadence brute, numéro de série non conservé, colonnes typées dans un seul buffer, chemin rapide par disposition compilée et repli générique (D-047) | H-17 ; vie privée ; performance à froid (H-05) | Plan générique seul (version initiale) ; WebAssembly (non essayé, O-27) |
 | 8 | Fixtures Garmin : réponses brutes hors git ; fixtures anonymisées (ids factices, textes masqués, dates décalées d'un nombre entier de semaines, GPS neutre, nombres perturbés de ±15 %) relues par le propriétaire avant commit | Repo public (D-033) ; tests M2 sur le vrai format | Fixtures entièrement synthétiques |
 | 9 | Icônes et CSS provisoires (fond noir, police système) | L'identité visuelle se décide en M1 (D-036) | — |
@@ -314,7 +315,7 @@ Choix faits par Claude au-delà du plan validé, **non validés par le propriét
 | 11 | Node 24 (LTS) en CI, `engines.node >= 24` | Version LTS | Node 22 |
 | 12 | Job de déploiement présent mais désactivé tant que la variable `DEPLOY_ENABLED` ≠ `true` | Compte Cloudflare pas encore prêt | Ajouter le job plus tard |
 | 13 | Playwright sur `vite preview` : WebKit (iPhone 16) et Chromium desktop | Cible iPhone (D-016) et démo desktop (D-017) | WebKit seul |
-| 14 | `FitDecodeWorker` : un Worker dédié, entrée copiée, buffer des colonnes renvoyé sans copie ; vérification sur l'appareil avec un FIT synthétique de structure Garmin généré dans le navigateur | D-048, H-26 ; aucun fichier réel à transférer sur l'iPhone | Comlink ; FIT d'exemple livré avec l'app |
 | 14 | `AGENTS.md` remplace `.cursorrules` | Conventions lisibles par les autres outils | Réécrire `.cursorrules` |
 | 15 | `secrets.required` dans `wrangler.jsonc` et `wrangler types` en `postinstall` (fichier généré ignoré par git) | Types identiques en local et en CI | Committer le fichier généré (650 Ko) |
 | 16 | R2 et queue référencés par leur nom ; KV par son identifiant (le provisionnement automatique a échoué sur un namespace existant, 2026-12-01) | Configuration reproductible | Provisionnement automatique |
+| 17 | `FitDecodeWorker` : un Worker dédié, entrée copiée, buffer des colonnes renvoyé sans copie ; vérification sur l'appareil avec un FIT synthétique de structure Garmin généré dans le navigateur | D-048, H-26 ; aucun fichier réel à transférer sur l'iPhone | Comlink ; FIT d'exemple livré avec l'app |

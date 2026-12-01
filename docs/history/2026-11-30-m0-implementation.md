@@ -108,3 +108,8 @@ invalide), deux crons, sonde KV/R2/Queue et consumer, CSRF (cross-site → 403).
   l'anonymiseur rendu insensible à la casse des clés d'identifiant. Les horodatages des paires `heartRateValues`
   étaient perturbés au lieu d'être décalés (sans fuite) : anonymiseur corrigé, limite notée dans
   `fixtures/garmin/README.md`.
+- **O-24 tranchée (D-050)** : les 17 choix d'implémentation de M0 présentés un par un ; tous validés, le n° 6 avec
+  l'alternative : le FIT est archivé dans le ZIP livré par Garmin (deux fois plus léger à télécharger pour le client).
+- **H-26 vérifiée sur l'iPhone** : FIT synthétique d'1 h décodé en 2,0 ms dans un Worker neuf, puis sous la
+  milliseconde. Le décodage sur le client (D-048) ne coûte rien de perceptible. Les autres contrôles iPhone du spike
+  plateforme (standalone, service worker, persistance, hors-ligne, éviction) restent à rapporter.

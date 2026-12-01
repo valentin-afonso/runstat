@@ -63,9 +63,9 @@ Remarques :
 ## 4. R2 — `runstat-fit` — VALIDATED (D-009, D-044)
 
 - Bucket **privé**, jamais exposé publiquement.
-- Clé d'objet : `fit/{activityId}.fit`.
-- Contenu : le fichier FIT **original** de chaque séance (100–300 Ko). Garmin le livre dans une archive ZIP (client
-  officiel, 2026-11-30) ; proposition (PROPOSED, O-24) : archiver le `.fit` extrait plutôt que le ZIP.
+- Clé d'objet : `fit/{activityId}.zip`.
+- Contenu : le fichier FIT **original** de chaque séance, dans l'archive ZIP telle que Garmin la livre (~45 % de la
+  taille du FIT, soit ~120 Ko pour 1 h de course) : D-050. Le client l'extrait avant de décoder (D-048).
 
 ## 5. Queue — `runstat-ingest` — VALIDATED (D-044)
 

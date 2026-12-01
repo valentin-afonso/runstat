@@ -68,6 +68,7 @@
 | D-047 | Décodage FIT : optimiser le décodeur puis remesurer | VALIDATED | O-26 (2026-12-01) |
 | D-048 | Décodage FIT sur le client (repli de D-027 appliqué) | VALIDATED | O-27 (2026-12-01) |
 | D-049 | Clé Garmin : validité de 365 jours | VALIDATED | O-02 (2026-12-01) |
+| D-050 | Choix d'implémentation de M0 validés ; FIT archivé en ZIP | VALIDATED | O-24 (2026-12-01) |
 
 ---
 
@@ -546,8 +547,8 @@
 - **Conséquences** : écarts C-10 corrigés ; spikes écrits et vérifiés en local ; les vérifications qui demandent
   la clé Garmin, un compte Cloudflare et l'iPhone restent à faire par le propriétaire
   ([spikes/README.md](../../spikes/README.md)). Les choix d'implémentation faits par Claude au-delà du plan sont
-  **PROPOSED** et listés dans [architecture/overview.md](../architecture/overview.md#choix-dimplémentation-de-m0--proposed)
-  (question O-24).
+  **PROPOSED** et listés dans [architecture/overview.md](../architecture/overview.md#choix-dimplémentation-de-m0--validated-d-050)
+  (question O-24, tranchée par D-050).
 
 ### D-046 — Mises à jour de dépendances : Dependabot
 - **Statut** : VALIDATED (2026-11-30, option recommandée par Claude et choisie : « Dependabot (Recommended) »).
@@ -606,6 +607,19 @@
   (« Clé Garmin : expire dans N j ») et l'email de Garmin préviennent avant. Au renouvellement, la copie chiffrée dans
   KV (D-044) est remplacée avec celle de la base. O-02 résolue.
 
+### D-050 — Choix d'implémentation de M0 validés ; FIT archivé en ZIP
+- **Statut** : VALIDATED (2026-12-01). Les 17 choix d'implémentation de M0 ont été présentés un par un au propriétaire
+  (O-24) ; il a choisi l'option recommandée pour chacun.
+- **Décision** : les 17 choix de la liste
+  [architecture/overview.md](../architecture/overview.md#choix-dimplémentation-de-m0--validated-d-050) passent de PROPOSED à VALIDATED. **Choix n° 6
+  modifié** : le FIT est archivé dans R2 **dans le ZIP livré par Garmin** (`fit/{activityId}.zip`), et non plus extrait.
+- **Alternative écartée** (n° 6) : archiver le `.fit` extrait, choix initial de Claude → REJECTED par le propriétaire.
+- **Raisons** (n° 6) : depuis D-048, c'est le client qui télécharge et décode ; le ZIP pèse ~45 % du `.fit`, ce qui
+  divise par deux stockage et téléchargements, notamment pour l'historique (C-12) ; le FIT original reste intact dans
+  l'archive (D-009 respectée) ; le serveur n'a plus rien à décompresser.
+- **Conséquences** : data-model §4 (`fit/{activityId}.zip`) ; le client extrait l'archive avec `DecompressionStream`
+  (`src/domain/fit/unzip.ts`, déjà utilisé par `FitDecodeWorker`). O-24 résolue.
+
 ---
 
 ## Options écartées (récapitulatif)
@@ -625,3 +639,4 @@
 | Thème clair en v1, i18n en v1 | Propriétaire (Q30, Q13) | Coût de design et de maintenance | D-035, D-021 |
 | `*.workers.dev`, nouveau domaine | Propriétaire (Q29) | Moins pro / dépense | D-034 |
 | Renovate | Propriétaire (O-23) | App tierce à installer ; Dependabot suffit | D-046 |
+| Archiver le `.fit` extrait du ZIP | Propriétaire (O-24) | Deux fois plus lourd à stocker et à télécharger sur le client | D-050 |
