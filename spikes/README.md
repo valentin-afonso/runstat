@@ -25,16 +25,18 @@ par git).
    - H-17 : la cadence affichée par la montre vaut-elle environ 2 × la valeur FIT ?
    - H-22 : étapes de séance présentes et laps reliés (`wkt_step_index`) sur une séance structurée ?
 2. `pnpm spike:fit:bench spikes/garmin/out/raw/latest-run.fit` — mesure indicative sous Node.
-3. Mesure de référence (H-05), après le déploiement du §3 : envoyer le fichier plusieurs fois au Worker (le premier
-   appel tombe souvent sur un isolate froid) :
+3. Mesure de référence (H-05), après le déploiement du §3. Dans un terminal, suivre les invocations :
+   `pnpm exec wrangler tail runstat --format json` (champ `cpuTime`) ; dans un autre, envoyer les fichiers :
 
    ```sh
-   curl -X POST --data-binary @spikes/garmin/out/raw/latest-run.zip \
-     -H "Authorization: Bearer $SPIKE_TOKEN" https://runstat.<sous-domaine>.workers.dev/api/spike/fit-decode
+   pnpm spike:fit:remote --url=https://runstat.<sous-domaine>.workers.dev --rounds=10 \
+     spikes/garmin/out/raw/latest-run.fit spikes/garmin/out/raw/latest-run.zip spikes/fit/out/synthetic-1h.fit
    ```
 
-   Puis lire le temps CPU de chaque invocation : tableau de bord Cloudflare → Workers → runstat → Observability.
-   Budget : 10 ms par invocation (Workers Free) ; cible du plan : < 3 ms par heure de course.
+   Le script lit `SPIKE_TOKEN` dans `.dev.vars` sans l'afficher et alterne avec la route témoin `/api/spike/status`.
+   Les appels successifs tombent sur un isolate de plus en plus « chaud » ; pour mesurer un isolate neuf (cas normal en
+   production), redéployer (`pnpm exec wrangler deploy`) puis envoyer un seul tour. Budget : 10 ms par invocation
+   (Workers Free) ; cible du plan : < 3 ms par heure de course. Résultats du 2026-12-01 : H-05.
 
 ## 3. Spike plateforme — H-09, H-10, H-11, H-12
 
