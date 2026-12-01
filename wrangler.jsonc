@@ -21,8 +21,8 @@
     // 03:30 UTC: full reconciliation, resting HR, HR zones, purges (D-044).
     "crons": ["*/15 * * * *", "30 3 * * *"]
   },
-  // KV namespace and R2 bucket are provisioned automatically on first `wrangler deploy`.
-  "kv_namespaces": [{ "binding": "RUNSTAT_KV" }],
+  // Ids are not secrets. Auto-provisioning refuses to reuse an existing namespace, so the id is pinned.
+  "kv_namespaces": [{ "binding": "RUNSTAT_KV", "id": "7045d9076e084701b9bc4050629cb0cf" }],
   "r2_buckets": [{ "binding": "FIT_BUCKET", "bucket_name": "runstat-fit" }],
   "queues": {
     "producers": [{ "binding": "INGEST_QUEUE", "queue": "runstat-ingest" }],
