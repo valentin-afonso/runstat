@@ -132,8 +132,17 @@ hors-ligne.
   enhanced, lat/lng), 26/27 (workout steps), 140 (non documenté, VO2max — H-04). Objectif : **< 3 ms pour 1 h de course**
   (H-05). Oracle de test : `@garmin/fitsdk` (dépendance de test uniquement).
 - **Implémenté en M0** (`src/domain/fit/decoder.ts`, PROPOSED pour le détail) : records en colonnes typées
-  (horodatage Unix, distance, vitesse, FC, cadence, altitude, lat/lng en semicercles) lues par un plan précompilé par
-  définition ; messages inutiles sautés en O(1) ; CRC vérifiable à la demande ; fichiers tronqués tolérés. La cadence
+  (horodatage Unix, distance, vitesse, FC, cadence, altitude, lat/lng en semicercles) ; messages inutiles sautés en
+  O(1) ; CRC vérifiable à la demande ; fichiers tronqués tolérés.
+- **Optimisé le 2026-12-01 (D-047)** pour l'exécution « à froid » : un isolate neuf exécute le décodeur dans
+  l'interpréteur de V8 jusqu'à ce que Maglev compile la boucle principale en cours de route (OSR) ; c'est le travail
+  fait avant ce moment qui coûte. D'où : boucle principale sans fermetures ; messages ignorés réduits à l'en-tête, à la
+  taille et à la position de leur horodatage (lu seulement si un record ou un en-tête compressé en a besoin) ; records
+  lus par une petite fonction, optimisée très tôt, via une disposition compilée par définition pour les types du
+  profil (plan générique de repli si un champ s'en écarte) ; colonnes taillées dans un seul `ArrayBuffer`, jamais
+  pré-remplies (chaque ligne reçoit une valeur ou sa sentinelle) ; session, tours et étapes limités aux champs utiles.
+  Sortie identique à l'ancienne version (vrai FIT et FIT synthétique). Les colonnes partagent un buffer plus grand :
+  les copier avant de transférer ou stocker leur `.buffer`. Mesures : H-05 ; suite : O-27. La cadence
   est gardée **brute** (×2 appliqué après vérification de H-17) ; le numéro de série de la montre n'est **pas**
   conservé. Tests : 3 600 records identiques à l'oracle sur une séance structurée synthétique, plus des fichiers
   fabriqués pour les cas que le SDK n'écrit ou ne lit pas (timestamps compressés, big-endian, champs développeur,
@@ -291,7 +300,7 @@ Choix faits par Claude au-delà du plan validé, **non validés par le propriét
 | 4 | `ignoreVary` dans le SW | Assets servis avec `Vary: Origin` en preview | — |
 | 5 | Endpoints de spike protégés par `SPIKE_TOKEN` (404 sans secret, 401 sans jeton), réponses et logs sans valeur de santé | Mesurer sur le vrai Worker sans exposer de données | Worker de spike séparé |
 | 6 | Archiver dans R2 le `.fit` extrait du ZIP Garmin | D-009 vise le FIT original ; le ZIP n'est qu'une enveloppe | Archiver le ZIP tel quel |
-| 7 | Décodeur : cadence brute, numéro de série non conservé, colonnes typées | H-17 ; vie privée ; performance | — |
+| 7 | Décodeur : cadence brute, numéro de série non conservé, colonnes typées dans un seul buffer, chemin rapide par disposition compilée et repli générique (D-047) | H-17 ; vie privée ; performance à froid (H-05) | Plan générique seul (version initiale) ; WebAssembly (non essayé, O-27) |
 | 8 | Fixtures Garmin : réponses brutes hors git ; fixtures anonymisées (ids factices, textes masqués, dates décalées d'un nombre entier de semaines, GPS neutre, nombres perturbés de ±15 %) relues par le propriétaire avant commit | Repo public (D-033) ; tests M2 sur le vrai format | Fixtures entièrement synthétiques |
 | 9 | Icônes et CSS provisoires (fond noir, police système) | L'identité visuelle se décide en M1 (D-036) | — |
 | 10 | Retrait des devtools TanStack du template | Budget JS, simplicité | Les garder en développement |

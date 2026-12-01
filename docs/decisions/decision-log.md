@@ -65,6 +65,7 @@
 | D-044 | Plan détaillé et choix par défaut validés | VALIDATED | Session de consolidation |
 | D-045 | Démarrage de l'implémentation : jalon M0 | VALIDATED | Session d'implémentation M0 |
 | D-046 | Mises à jour de dépendances : Dependabot | VALIDATED | Session d'implémentation M0 |
+| D-047 | Décodage FIT : optimiser le décodeur puis remesurer | VALIDATED | O-26 (2026-12-01) |
 
 ---
 
@@ -555,6 +556,23 @@
   Cloudflare, React, Drizzle, outillage de dev).
 - **Raisons** : intégré à GitHub, aucune app tierce, gère pnpm (lockfile v9) et les GitHub Actions.
 - **Conséquences** : `.github/dependabot.yml` ; O-23 résolue.
+
+### D-047 — Décodage FIT : optimiser le décodeur puis remesurer
+- **Statut** : VALIDATED (2026-12-01). Réponse exacte du propriétaire à O-26 : « Optimise le décodeur et remesure ».
+- **Contexte** : mesuré sur Cloudflare, le décodage d'un vrai FIT de ~53 min coûtait 5 à 29 ms de CPU (médiane ≈ 11 ms)
+  pour une limite de 10 ms en Workers Free (H-05). D-027 prévoit, si le décodeur ne suffit pas, le décodage sur l'iPhone.
+- **Alternative étudiée** : appliquer tout de suite le repli de D-027 (`needs_client_decode`) → non retenue à ce stade ;
+  elle reste le plan B validé par D-027.
+- **Décision** : une passe d'optimisation du décodeur, à sortie strictement identique, puis une remesure sur le Worker
+  déployé.
+- **Réalisation** (choix d'implémentation PROPOSED, voir [architecture/overview.md](../architecture/overview.md#54-décodage-fit-et-métriques-dérivées-srcdomainfit-srcdomainmetrics)) :
+  boucle principale sans fermetures, messages ignorés réduits à l'en-tête et à la taille, horodatages lus à la demande,
+  records lus par une petite fonction via une disposition compilée par définition (repli générique si un champ s'écarte
+  du profil), colonnes dans un seul buffer non pré-rempli, messages objets limités aux champs utiles. Sortie identique à
+  l'ancien décodeur sur le vrai FIT et le FIT synthétique ; 4 tests ajoutés.
+- **Conséquences** : O-26 résolue. Remesure (H-05) : ~3 ms à chaud, mais ~12 ms (4 à 20) dans un isolate neuf, cas
+  normal en production → nouvelle question O-27 (repli D-027, serveur avec repli sur échec, ou spike WebAssembly).
+  Script de mesure ajouté : `pnpm spike:fit:remote`.
 
 ---
 

@@ -84,3 +84,14 @@ invalide), deux crons, sonde KV/R2/Queue et consumer, CSRF (cross-site → 403).
   consumer, service worker et rechargement hors-ligne (Playwright WebKit et Chromium), sans erreur console (H-12).
 - **Mesure CPU du décodage FIT sur Cloudflare (H-05)** : 5 à 29 ms par invocation pour un FIT réel d'environ 53 min
   (route témoin : 0 à 1 ms). Hypothèse non tenue en l'état → nouvelle question O-26.
+- **O-26 tranchée** : « Optimise le décodeur et remesure » (D-047). Le propriétaire signale aussi que la VO2max
+  calculée depuis le message 140 correspond à celle de la montre (H-04 vérifiée).
+- **Optimisation du décodeur** : profilage sous Node (processus neufs, interpréteur seul, traces d'OSR de V8). Le coût
+  vient de l'exécution interprétée avant que Maglev n'optimise la boucle principale ; réécriture de la boucle (voir
+  D-047), sortie identique à l'ancienne version, 4 tests ajoutés. Sous Node, FIT réel : premier décodage 14,2 → 11,4 ms,
+  deuxième 9,9 → 5,6 ms, interpréteur seul 30 → 15 ms.
+- **Remesure sur Cloudflare** (accord du propriétaire pour redéployer ; 8 déploiements du même build pour obtenir des
+  isolates neufs ; nouveau script `pnpm spike:fit:remote`) : FIT réel ~3 ms de médiane sur des appels successifs (contre
+  ~11 ms avant), mais 4 à 20 ms (médiane 12 ms) dans un isolate neuf → nouvelle question O-27.
+- **E2E en local** : le test « spike endpoints are disabled without SPIKE_TOKEN » échoue désormais (401 au lieu de 404)
+  parce que `.dev.vars` contient `SPIKE_TOKEN` depuis le déploiement ; sans rapport avec le décodeur.
