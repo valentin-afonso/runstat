@@ -58,5 +58,15 @@ export const strings = {
     probeDisabled: 'Endpoints de spike désactivés (secret SPIKE_TOKEN absent)',
     probeUnauthorized: 'Jeton refusé',
     error: 'erreur',
+    fitDecode: 'Décodage FIT sur l’appareil (D-048)',
+    fitSynthetic: 'FIT synthétique 1 h',
+    fitPick: 'Choisir un FIT ou un ZIP',
+    fitHint:
+      'Décode 10 fois le fichier dans un Web Worker neuf : le premier décodage est le cas froid (H-26). Aucune valeur de santé n’est affichée.',
+    fitFirst: '1er décodage',
+    fitNext: 'suivants (médiane)',
+    fitUnzip: 'dont dézip',
+    fitRecords: 'records',
+    fitLaps: 'tours',
   },
 } as const

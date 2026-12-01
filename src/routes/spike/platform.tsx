@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { type DecodedFit, FitDecodeWorker } from '#/client/fit/decode'
 import { collectDiagnostics, type Diagnostics, recordLaunch } from '#/client/spike/diagnostics'
+import { garminLikeRunFit } from '#/client/spike/fit-sample'
 import { strings } from '#/client/strings'
 import { pingWorker, probeBindings } from '#/server/spike/platform.functions'
 
@@ -17,6 +19,32 @@ function yesNo(value: boolean | null | undefined): string {
 
 function megabytes(bytes: number | null): string {
   return bytes === null ? strings.common.unknown : `${(bytes / 1_048_576).toFixed(1)} Mo`
+}
+
+const FIT_DECODE_RUNS = 10
+
+/**
+ * Decodes the same file FIT_DECODE_RUNS times in a fresh worker (H-26) and summarizes the timings
+ * and counts only (no health values).
+ */
+async function timeFitDecode(bytes: Uint8Array): Promise<string> {
+  const decoder = new FitDecodeWorker()
+  try {
+    const runs: DecodedFit[] = []
+    for (let i = 0; i < FIT_DECODE_RUNS; i++) runs.push(await decoder.decode(bytes))
+    const [first, ...rest] = runs as [DecodedFit, ...DecodedFit[]]
+    const next = rest.map((run) => run.unzipMs + run.decodeMs).sort((a, b) => a - b)
+    const ms = (value: number) => `${value.toFixed(1)} ms`
+    const unzip = first.zipped ? ` (${t.fitUnzip} ${ms(first.unzipMs)})` : ''
+    return [
+      `${(bytes.length / 1024).toFixed(0)} Ko${first.zipped ? ' (ZIP)' : ''}`,
+      `${t.fitFirst} : ${ms(first.unzipMs + first.decodeMs)}${unzip}`,
+      `${t.fitNext} : ${ms(next[Math.floor(next.length / 2)] ?? Number.NaN)}`,
+      `${first.activity.records.length} ${t.fitRecords}, ${first.activity.laps.length} ${t.fitLaps}`,
+    ].join('\n')
+  } finally {
+    decoder.terminate()
+  }
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -43,6 +71,7 @@ function PlatformSpike() {
   const [apiRoute, setApiRoute] = useState<string>(strings.common.loading)
   const [token, setToken] = useState('')
   const [probe, setProbe] = useState<string | null>(null)
+  const [fitResult, setFitResult] = useState<string | null>(null)
   const ping = useServerFn(pingWorker)
   const probeFn = useServerFn(probeBindings)
 
@@ -84,6 +113,15 @@ function PlatformSpike() {
       )
     } catch (error) {
       setProbe(`${t.error} : ${String(error)}`)
+    }
+  }
+
+  async function runFitDecode(source: () => Promise<Uint8Array>) {
+    setFitResult(strings.common.loading)
+    try {
+      setFitResult(await timeFitDecode(await source()))
+    } catch (error) {
+      setFitResult(`${t.error} : ${String(error)}`)
     }
   }
 
@@ -165,6 +203,37 @@ function PlatformSpike() {
           </button>
         </div>
         {probe && <pre className="pb-3 text-xs whitespace-pre-wrap">{probe}</pre>}
+      </Section>
+
+      <Section title={t.fitDecode}>
+        <p className="py-2 text-xs text-neutral-500">{t.fitHint}</p>
+        <div className="flex flex-wrap items-center gap-3 py-3">
+          <button
+            type="button"
+            className="border border-neutral-700 px-3 py-2"
+            onClick={() => void runFitDecode(async () => garminLikeRunFit(3600))}
+          >
+            {t.fitSynthetic}
+          </button>
+          <label className="border border-neutral-700 px-3 py-2">
+            {t.fitPick}
+            {/* No `accept`: iOS greys out the .fit extension it does not know. */}
+            <input
+              type="file"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                event.target.value = ''
+                if (file) void runFitDecode(async () => new Uint8Array(await file.arrayBuffer()))
+              }}
+            />
+          </label>
+        </div>
+        {fitResult && (
+          <pre data-testid="fit-decode-result" className="pb-3 text-xs whitespace-pre-wrap">
+            {fitResult}
+          </pre>
+        )}
       </Section>
     </main>
   )
