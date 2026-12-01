@@ -1,0 +1,28 @@
+[
+  {
+    "trainingMethod": "LACTATE_THRESHOLD",
+    "restingHeartRateUsed": 40,
+    "lactateThresholdHeartRateUsed": 191,
+    "zone1Floor": 100,
+    "zone2Floor": 142,
+    "zone3Floor": 129,
+    "zone4Floor": 159,
+    "zone5Floor": 186,
+    "maxHeartRateUsed": 214,
+    "restingHrAutoUpdateUsed": false,
+    "sport": "DEFAULT"
+  },
+  {
+    "trainingMethod": "LACTATE_THRESHOLD",
+    "restingHeartRateUsed": 49,
+    "lactateThresholdHeartRateUsed": 186,
+    "zone1Floor": 143,
+    "zone2Floor": 164,
+    "zone3Floor": 178,
+    "zone4Floor": 206,
+    "zone5Floor": 178,
+    "maxHeartRateUsed": 191,
+    "restingHrAutoUpdateUsed": false,
+    "sport": "RUNNING"
+  }
+]

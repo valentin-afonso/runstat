@@ -1,0 +1,112 @@
+[
+  {
+    "generic": {
+      "calendarDate": "2019-06-09",
+      "vo2MaxPreciseValue": 50.7,
+      "vo2MaxValue": 51,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2019-06-11",
+      "vo2MaxPreciseValue": 55.7,
+      "vo2MaxValue": 51,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2019-06-14",
+      "vo2MaxPreciseValue": 52.7,
+      "vo2MaxValue": 46,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2019-06-17",
+      "vo2MaxPreciseValue": 57.3,
+      "vo2MaxValue": 52,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2019-06-18",
+      "vo2MaxPreciseValue": 55.4,
+      "vo2MaxValue": 55,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2019-06-20",
+      "vo2MaxPreciseValue": 56.4,
+      "vo2MaxValue": 54,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2019-06-25",
+      "vo2MaxPreciseValue": 46.4,
+      "vo2MaxValue": 57,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2019-06-30",
+      "vo2MaxPreciseValue": 45,
+      "vo2MaxValue": 57,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2019-07-03",
+      "vo2MaxPreciseValue": 53.6,
+      "vo2MaxValue": 53,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2019-07-07",
+      "vo2MaxPreciseValue": 47.6,
+      "vo2MaxValue": 57,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2019-07-08",
+      "vo2MaxPreciseValue": 46.6,
+      "vo2MaxValue": 47,
+      "sport": "RUNNING",
+      "subSport": "GENERIC"
+    },
+    "cycling": null
+  }
+]
