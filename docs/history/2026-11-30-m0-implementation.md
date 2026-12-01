@@ -116,3 +116,20 @@ invalide), deux crons, sonde KV/R2/Queue et consumer, CSRF (cross-site → 403).
 - **CI GitHub** : verte au premier passage. **Constat** : Cloudflare déployait aussi chaque push sur `main` via son
   intégration Git (Workers Builds, statut « Ready » sur GitHub), sans attendre la CI ; ses versions fonctionnaient (10
   tests e2e verts en production). Décision D-051 : déploiement par la CI seule, Workers Builds à déconnecter.
+
+## 8. Clôture — 2026-12-01
+
+Demande exacte du propriétaire : « clos M0 maintenant, on vérifiera l'éviction plus tard » (D-052).
+
+- **Supprimé** : page `/spike/platform`, endpoints `/api/spike/*`, `src/server/spike/`, `src/client/spike/`, lien de
+  l'accueil, script `spike:fit:remote`, test e2e du décodage sur l'appareil, secret `SPIKE_TOKEN` (config et
+  Cloudflare). Les tests e2e restants couvrent l'accueil, un lien profond servi par le shell et le hors-ligne.
+- **Gardé** : scripts locaux `spikes/garmin/` et `spikes/fit/` (inspect, bench), module `src/client/fit/` (D-048),
+  fixtures `fixtures/garmin/`.
+- **Bilan des hypothèses** : vérifiées — H-01, H-04, H-06, H-08, H-12, H-17, H-22, H-25, H-26 ; partielles — H-02, H-03,
+  H-07 ; H-05 non tenue à froid (→ D-047, D-048) ; reportées — H-09 (M2), H-10 et H-11 sur l'iPhone réel (M4).
+- **Décisions de la session** : D-047 à D-052.
+- **Secrets du Worker** : `SPIKE_TOKEN` n'y figurait déjà plus ; un secret `GARMIN_API_KEY` (clé personnelle), d'origine
+  inconnue et contraire à D-028, y figurait : supprimé à la demande du propriétaire. Le Worker n'a plus aucun secret.
+- **Déploiement par la CI (D-051) constaté** : le push de la doc de D-051 a été déployé par le job de la CI (~18 min
+  après le push, CI comprise), après un dernier déploiement Workers Builds avant sa déconnexion.

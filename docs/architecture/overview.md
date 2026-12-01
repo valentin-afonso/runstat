@@ -224,8 +224,8 @@ Fonctions TypeScript pures, testées, partagées : `week.ts`, `classify.ts`, `we
 | `.env*` et `.dev.vars` ignorés par git | VALIDATED (D-044) ; `.env` et `*.local` déjà ignorés |
 
 Secrets prévus (VALIDATED, D-044) : `DATABASE_URL`, `BETTER_AUTH_SECRET`, `GARMIN_KEY_ENC_KEY`, `SETUP_TOKEN`,
-`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Temporaire (M0, PROPOSED) : `SPIKE_TOKEN`, qui protège les
-endpoints de spike et sera supprimé à la clôture de M0. Les secrets du Worker sont déclarés dans `wrangler.jsonc`
+`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. `SPIKE_TOKEN`, secret temporaire des endpoints
+de spike, a été supprimé à la clôture de M0 (D-052). Les secrets du Worker sont déclarés dans `wrangler.jsonc`
 (`secrets.required`) au fur et à mesure de leur arrivée.
 
 ## 10. Environnements, CI/CD
@@ -270,9 +270,9 @@ Mis à jour le 2026-11-30, après l'implémentation du jalon M0 (D-045). État i
 | Worker | `src/server.ts` (`fetch` → TanStack Start, `scheduled`, `queue`) ; `src/server/cron.ts` (2 crons, journalisation seulement) ; `src/server/queue/` (messages validés par zod, consumer avec retry exponentiel ; traitements en M2) ; `src/server/log.ts` (logs JSON) ; `src/server/db/client.ts` (Drizzle `neon-http`, schéma vide jusqu'à M2) ; `src/start.ts` (CSRF, `defaultSsr`) |
 | Client | `src/routes/__root.tsx` (meta PWA/iOS, outlet client-only, bandeau de mise à jour) ; `src/routes/index.tsx` (accueil provisoire) ; `src/client/strings.ts` (textes centralisés) ; `src/client/fit/decode.ts` (décodage FIT dans un Web Worker, D-048) ; `src/client/pwa.ts` ; `src/sw/sw.ts` et `scripts/build-sw.ts` ; `public/manifest.webmanifest` et icônes provisoires (`scripts/generate-icons.ts`) ; `src/styles.css` (base provisoire, sans thème) |
 | Domaine | `src/domain/fit/` : décodeur FIT, CRC, profil, extraction ZIP ; utilitaires de test (writer FIT, séance synthétique) |
-| Spikes (temporaire) | `/spike/platform` (dont la section « Décodage FIT sur l'appareil », H-26, avec `src/client/spike/fit-sample.ts`), `/api/spike/status`, `/api/spike/fit-decode`, `src/server/spike/`, `src/client/spike/` ; scripts `spikes/garmin/` et `spikes/fit/` ; mode d'emploi [spikes/README.md](../../spikes/README.md) |
-| Outillage | pnpm 12 (`pnpm-workspace.yaml`), Biome, Vitest (26 tests), Playwright (WebKit iPhone 16 et Chromium, 12 tests), `wrangler types` en `postinstall`, CI GitHub Actions (`.github/workflows/ci.yml` ; déploiement désactivé tant que `DEPLOY_ENABLED` ≠ `true`), Dependabot (D-046) |
-| Configuration | Déployé le 2026-12-01 sur `runstat.<sous-domaine>.workers.dev` (D-034 : domaine définitif en attente, O-01). `wrangler.jsonc` : Worker `runstat`, `compatibility_date` 2026-11-27, assets SPA + `run_worker_first`, observabilité, crons, KV `RUNSTAT_KV`, R2 `runstat-fit`, queue `runstat-ingest` (`max_batch_size` 1, 5 retries), secret `SPIKE_TOKEN` |
+| Spikes | Page de diagnostic, endpoints `/api/spike/*` et secret `SPIKE_TOKEN` **supprimés à la clôture de M0** (D-052). Restent les scripts locaux `spikes/garmin/` et `spikes/fit/` (inspect, bench) ; [spikes/README.md](../../spikes/README.md) |
+| Outillage | pnpm 12 (`pnpm-workspace.yaml`), Biome, Vitest (24 tests), Playwright (WebKit iPhone 16 et Chromium, 6 tests : accueil, lien profond, hors-ligne), `wrangler types` en `postinstall`, CI GitHub Actions (`.github/workflows/ci.yml` ; déploiement désactivé tant que `DEPLOY_ENABLED` ≠ `true`), Dependabot (D-046) |
+| Configuration | Déployé le 2026-12-01 sur `runstat.<sous-domaine>.workers.dev` (D-034 : domaine définitif en attente, O-01). `wrangler.jsonc` : Worker `runstat`, `compatibility_date` 2026-11-27, assets SPA + `run_worker_first`, observabilité, crons, KV `RUNSTAT_KV`, R2 `runstat-fit`, queue `runstat-ingest` (`max_batch_size` 1, 5 retries) ; aucun secret Worker avant M2 |
 
 Versions installées : `@tanstack/react-start` 1.170.0, `@tanstack/react-router` 1.170.46, React 19.3, Drizzle ORM
 0.45, drizzle-kit 0.31, Tailwind 4.3, Vite 8.4, TypeScript 6.0, Wrangler 4.169, `@cloudflare/vite-plugin` 1.70,
@@ -307,7 +307,7 @@ validés, le n° 6 avec l'alternative (archiver le ZIP).
 | 2 | Shell SPA : `defaultSsr: false` (`src/start.ts`), `ssr: true` sur la racine, `<ClientOnly>` autour de l'outlet | Shell racine seul quel que soit l'hébergeur ; pas d'erreur d'hydratation sur lien profond | Injecter `TSS_PRERENDERING` dans workerd (fragile) |
 | 3 | Middleware CSRF déclaré explicitement | Non automatique dès qu'un `start.ts` existe | — |
 | 4 | `ignoreVary` dans le SW | Assets servis avec `Vary: Origin` en preview | — |
-| 5 | Endpoints de spike protégés par `SPIKE_TOKEN` (404 sans secret, 401 sans jeton), réponses et logs sans valeur de santé | Mesurer sur le vrai Worker sans exposer de données | Worker de spike séparé |
+| 5 | Endpoints de spike protégés par `SPIKE_TOKEN` (404 sans secret, 401 sans jeton), réponses et logs sans valeur de santé ; supprimés à la clôture de M0 (D-052) | Mesurer sur le vrai Worker sans exposer de données | Worker de spike séparé |
 | 6 | Archiver dans R2 le **ZIP Garmin tel quel** (`fit/{activityId}.zip`) ; le client l'extrait avant de décoder | Depuis D-048, le client télécharge l'historique : le ZIP pèse ~45 % du `.fit` (C-12) ; le FIT original y reste intact (D-009) | Archiver le `.fit` extrait (choix initial de Claude, écarté par le propriétaire) |
 | 7 | Décodeur : cadence brute, numéro de série non conservé, colonnes typées dans un seul buffer, chemin rapide par disposition compilée et repli générique (D-047) | H-17 ; vie privée ; performance à froid (H-05) | Plan générique seul (version initiale) ; WebAssembly (non essayé, O-27) |
 | 8 | Fixtures Garmin : réponses brutes hors git ; fixtures anonymisées (ids factices, textes masqués, dates décalées d'un nombre entier de semaines, GPS neutre, nombres perturbés de ±15 %) relues par le propriétaire avant commit | Repo public (D-033) ; tests M2 sur le vrai format | Fixtures entièrement synthétiques |
@@ -319,4 +319,4 @@ validés, le n° 6 avec l'alternative (archiver le ZIP).
 | 14 | `AGENTS.md` remplace `.cursorrules` | Conventions lisibles par les autres outils | Réécrire `.cursorrules` |
 | 15 | `secrets.required` dans `wrangler.jsonc` et `wrangler types` en `postinstall` (fichier généré ignoré par git) | Types identiques en local et en CI | Committer le fichier généré (650 Ko) |
 | 16 | R2 et queue référencés par leur nom ; KV par son identifiant (le provisionnement automatique a échoué sur un namespace existant, 2026-12-01) | Configuration reproductible | Provisionnement automatique |
-| 17 | `FitDecodeWorker` : un Worker dédié, entrée copiée, buffer des colonnes renvoyé sans copie ; vérification sur l'appareil avec un FIT synthétique de structure Garmin généré dans le navigateur | D-048, H-26 ; aucun fichier réel à transférer sur l'iPhone | Comlink ; FIT d'exemple livré avec l'app |
+| 17 | `FitDecodeWorker` : un Worker dédié, entrée copiée, buffer des colonnes renvoyé sans copie ; vérification sur l'appareil avec un FIT synthétique de structure Garmin généré dans le navigateur (section de diagnostic supprimée à la clôture de M0) | D-048, H-26 ; aucun fichier réel à transférer sur l'iPhone | Comlink ; FIT d'exemple livré avec l'app |

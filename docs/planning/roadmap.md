@@ -40,7 +40,9 @@
   [open-questions.md](../open-questions.md) ; décisions à reprendre si un spike échoue (ex. VO2max absente → estimation
   seule ; CPU insuffisant → décodage client).
 
-#### Avancement de M0 (2026-11-30)
+#### Avancement de M0 (2026-11-30) — **clos le 2026-12-01 (D-052)**
+
+Vérifications reportées : passkeys (H-09) en M2 ; plateforme sur l'iPhone réel (H-10, H-11), éviction comprise, en M4.
 
 | Élément | État |
 |---|---|
@@ -49,7 +51,7 @@
 | Dependabot (O-23 → D-046) | **Fait** |
 | Spike Garmin | **Exécuté le 2026-12-01** : H-01, H-06, H-22, H-25 vérifiées ; H-08 tranchée (tours depuis le FIT) ; H-02, H-07 partiellement ; H-03 sans signal de quota ; fixtures anonymisées relues par le propriétaire et déplacées dans `fixtures/garmin/` (un identifiant mal masqué corrigé avant, anonymiseur corrigé) ; nouvelle question O-25 (source de la VO2max) |
 | Spike FIT | **Décodeur validé sur un vrai FIT** (identique au SDK) ; VO2max du message 140 conforme à la montre (H-04) ; **optimisé puis remesuré (D-047)** : ~3 ms à chaud mais ~12 ms dans un isolate neuf → H-05 tenue à chaud seulement ; **décodage sur le client retenu (D-048)** : module Web Worker écrit et vérifié, **2 ms à froid sur l'iPhone pour 1 h de course (H-26 vérifiée)** ; cadence par jambe vérifiée (H-17) |
-| Spike plateforme | **Déployé et vérifié sur Cloudflare (2026-12-01)** : shell SPA, liens profonds, server functions, `/api/*`, KV, R2, queue et consumer, SW hors-ligne (WebKit et Chromium via Playwright) ; restent l'iPhone réel et le **passkey Better Auth** (base Neon nécessaire) |
+| Spike plateforme | **Déployé et vérifié sur Cloudflare (2026-12-01)** : shell SPA, liens profonds, server functions, `/api/*`, KV, R2, queue et consumer, SW hors-ligne (WebKit et Chromium via Playwright) ; iPhone réel reporté en M4 et **passkey Better Auth** en M2 (D-052) ; code de spike supprimé |
 
 Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/README.md).
 

@@ -6,9 +6,9 @@ portfolio. Stack : TanStack Start (SPA mode), TypeScript, Drizzle, Neon, Tailwin
 
 ## Phase actuelle
 
-**Jalon M0 (socle et spikes) en cours** depuis le 2026-11-30, sur demande explicite du propriétaire (D-045). Le code
-du socle et des spikes est écrit ; il reste les vérifications qui demandent les comptes et l'iPhone du propriétaire
-(voir [spikes/README.md](spikes/README.md)). Chaque jalon suivant ne démarre que sur demande explicite (D-043).
+**Jalon M0 (socle et spikes) clos le 2026-12-01** (D-052) ; détail dans
+[docs/history/2026-11-30-m0-implementation.md](docs/history/2026-11-30-m0-implementation.md). Prochain jalon : M1
+(maquettes), **uniquement sur demande explicite** (D-043).
 
 ## Documentation : source de vérité
 

@@ -70,6 +70,7 @@
 | D-049 | Clé Garmin : validité de 365 jours | VALIDATED | O-02 (2026-12-01) |
 | D-050 | Choix d'implémentation de M0 validés ; FIT archivé en ZIP | VALIDATED | O-24 (2026-12-01) |
 | D-051 | Déploiement uniquement par la CI GitHub ; Workers Builds déconnecté | VALIDATED | Session M0 (2026-12-01) |
+| D-052 | Clôture du jalon M0 ; vérifications iPhone de la plateforme reportées | VALIDATED | Session M0 (2026-12-01) |
 
 ---
 
@@ -640,6 +641,22 @@
   3. GitHub → Settings → Secrets and variables → Actions : secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`,
      variable `DEPLOY_ENABLED` = `true`.
   4. Vérification : au push suivant, un seul déploiement apparaît, après la CI.
+
+### D-052 — Clôture du jalon M0 ; vérifications iPhone de la plateforme reportées
+- **Statut** : VALIDATED (2026-12-01). Demande exacte du propriétaire : « clos M0 maintenant, on vérifiera l'éviction
+  plus tard ».
+- **Contexte** : M0 (D-045) a levé ses hypothèses principales : API Garmin (H-01, H-06, H-08, H-22, H-25…), FIT (H-04,
+  H-17), CPU du décodage (H-05 → D-047, D-048), décodage sur l'iPhone (H-26), plateforme sur Cloudflare (H-12), CI
+  verte. Les contrôles de la plateforme sur l'iPhone réel (standalone, service worker, persistance, hors-ligne,
+  éviction dans la durée) n'ont pas été rapportés.
+- **Alternative étudiée** : garder la page de diagnostic une semaine pour suivre l'éviction (H-10) → non retenue.
+- **Décision** : M0 est clos. Le code de spike est supprimé : page `/spike/platform`, endpoints `/api/spike/*`,
+  `src/server/spike/`, `src/client/spike/`, lien de l'accueil, script `spike:fit:remote`, test e2e du décodage sur
+  l'appareil, secret `SPIKE_TOKEN` (`wrangler.jsonc` et Cloudflare). Restent les scripts locaux `spikes/garmin/` et
+  `spikes/fit/` (inspect, bench) et le module `src/client/fit/` (D-048).
+- **Conséquences** : H-10 et H-11 sur l'iPhone réel, éviction comprise, à vérifier dans l'app réelle (jalon M4) ; H-09
+  (passkeys) avec la partie « auth » de M2. Les tests e2e couvrent désormais l'accueil, un lien profond servi par le
+  shell et le rechargement hors-ligne. D-043 reste en vigueur : **M1 ne démarre que sur demande explicite**.
 
 ---
 
