@@ -647,6 +647,11 @@
   3. GitHub → Settings → Secrets and variables → Actions : secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`,
      variable `DEPLOY_ENABLED` = `true`.
   4. Vérification : au push suivant, un seul déploiement apparaît, après la CI.
+- **Mise en œuvre (2026-12-07)** : étapes 1 à 4 faites par le propriétaire. Premier déploiement par la CI réussi
+  (commit `24c9c22`, run relancé), seul déploiement apparu côté Cloudflare. Piège rencontré : `DEPLOY_ENABLED` doit
+  être une **variable de dépôt** (onglet Variables, « Repository variables ») ; créée comme secret, ou comme variable
+  de l'environnement `production`, elle n'est pas vue par la condition du job, qui est alors ignoré sans erreur. Seule
+  une relance d'un run déclenché par un push sur `main` peut déployer (pas un run de pull request).
 
 ### D-052 — Clôture du jalon M0 ; vérifications iPhone de la plateforme reportées
 - **Statut** : VALIDATED (2026-12-01). Demande exacte du propriétaire : « clos M0 maintenant, on vérifiera l'éviction

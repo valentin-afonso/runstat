@@ -314,7 +314,7 @@ validés, le n° 6 avec l'alternative (archiver le ZIP).
 | 9 | Icônes et CSS provisoires (fond noir, police système) | L'identité visuelle se décide en M1 (D-036) | — |
 | 10 | Retrait des devtools TanStack du template | Budget JS, simplicité | Les garder en développement |
 | 11 | Node 24 (LTS) en CI, `engines.node >= 24` | Version LTS | Node 22 |
-| 12 | Job de déploiement présent mais désactivé tant que la variable `DEPLOY_ENABLED` ≠ `true` | Compte Cloudflare pas encore prêt | Ajouter le job plus tard |
+| 12 | Job de déploiement présent mais désactivé tant que la variable de dépôt `DEPLOY_ENABLED` ≠ `true` (activé le 2026-12-07, D-051) | Compte Cloudflare pas encore prêt | Ajouter le job plus tard |
 | 13 | Playwright sur `vite preview` : WebKit (iPhone 16) et Chromium desktop | Cible iPhone (D-016) et démo desktop (D-017) | WebKit seul |
 | 14 | `AGENTS.md` remplace `.cursorrules` | Conventions lisibles par les autres outils | Réécrire `.cursorrules` |
 | 15 | `secrets.required` dans `wrangler.jsonc` et `wrangler types` en `postinstall` (fichier généré ignoré par git) | Types identiques en local et en CI | Committer le fichier généré (650 Ko) |
