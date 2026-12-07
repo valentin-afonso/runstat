@@ -1,32 +1,152 @@
 @import "tailwindcss";
 
 /*
- * Provisional base (M0). The "measuring instrument" design tokens — fonts (O-08), accent colour,
- * the 7 session-type colours — are defined and validated in M1 (D-020, D-036). Only rules that are
- * already validated live here: dark only on OLED black (D-035) and the iOS PWA details (ui-ux.md §8).
+ * Design tokens of the "measuring instrument" identity (D-020), shown on /design.
+ * Validated: dark only on OLED black (D-035), Barlow family (D-054), session-type colours on an
+ * intensity scale shared with the HR zones (D-055), magenta accent and its usage rules (D-056).
+ * Proposed in M1, to be validated on /design: greys, type scale, weights, motion.
+ * Colours are written in OKLCH and checked by src/client/design/tokens.test.ts (gamut, AA contrast,
+ * colour-vision distances): change a value here and the test tells you what it breaks.
  */
 
-:root {
-  color-scheme: dark;
-  background: #000;
-  color: #fff;
-  -webkit-text-size-adjust: 100%;
+/* Latin subset only (covers French), woff2 only: these files are precached by the service worker. */
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2");
 }
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+@font-face {
+  font-family: "Barlow";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/barlow/files/barlow-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-500-normal.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2")
+    format("woff2");
+}
+
+/* `static`: every token is emitted as a CSS variable, so /design can read and measure them. */
+@theme static {
+  /* Only the identity's colours exist: Tailwind's default palette is removed. */
+  --color-*: initial;
+  --color-bg: oklch(0 0 0);
+  --color-surface: oklch(0.16 0 0);
+  --color-ink: oklch(0.96 0 0);
+  --color-ink-2: oklch(0.74 0 0);
+  --color-ink-3: oklch(0.6 0 0);
+  --color-rule: oklch(0.27 0 0);
+  --color-track: oklch(0.22 0 0);
+  /* Magenta (D-056), hue 343 rather than 340 so that no session type is confused with it (D-058). */
+  --color-accent: oklch(0.7 0.25 343);
+  /* Session types, from easiest to hardest, race last (D-055). */
+  --color-type-recovery: oklch(0.62 0.02 250);
+  --color-type-easy: oklch(0.72 0.13 245);
+  --color-type-long: oklch(0.8 0.11 195);
+  --color-type-hills: oklch(0.88 0.15 100);
+  --color-type-threshold: oklch(0.76 0.16 60);
+  --color-type-intervals: oklch(0.66 0.21 25);
+  --color-type-race: oklch(0.97 0 0);
+  /* HR zones reuse the scale (D-055). */
+  --color-zone-1: var(--color-type-recovery);
+  --color-zone-2: var(--color-type-easy);
+  --color-zone-3: var(--color-type-hills);
+  --color-zone-4: var(--color-type-threshold);
+  --color-zone-5: var(--color-type-intervals);
+
+  --font-*: initial;
+  --font-text: "Barlow", system-ui, -apple-system, sans-serif;
+  --font-figures: "Barlow Semi Condensed", "Barlow", system-ui, -apple-system, sans-serif;
+
+  /* Type scale (proposed). Readouts are set in the figures face, everything else in the text face. */
+  --text-*: initial;
+  --text-readout-xl: 5.5rem;
+  --text-readout-xl--line-height: 0.95;
+  --text-readout-xl--letter-spacing: -0.02em;
+  --text-readout-l: 2rem;
+  --text-readout-l--line-height: 1.1;
+  --text-readout-l--letter-spacing: -0.01em;
+  --text-readout-m: 1.25rem;
+  --text-readout-m--line-height: 1.2;
+  --text-title-l: 2.125rem;
+  --text-title-l--line-height: 1.1;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.2;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.45;
+  --text-body-s: 0.9375rem;
+  --text-body-s--line-height: 1.4;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.3;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.2;
+
+  --ease-instrument: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Figures: the semi-condensed face with tabular digits, for every value that aligns or changes. */
+@utility figures {
+  font-family: var(--font-figures);
   font-variant-numeric: tabular-nums;
-  overscroll-behavior: none;
-  -webkit-tap-highlight-color: transparent;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
 }
 
-/* iOS zooms into inputs whose font size is below 16px. */
-input,
-select,
-textarea {
-  font-size: max(16px, 1rem);
+@layer base {
+  :root {
+    color-scheme: dark;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    /* Motion (proposed): short, decelerating; cancelled when the user asks for reduced motion. */
+    --motion-fast: 120ms;
+    --motion-base: 220ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --motion-fast: 0ms;
+      --motion-base: 0ms;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+  }
+
+  /* iOS zooms into inputs whose font size is below 16px. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }

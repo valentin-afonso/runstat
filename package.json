@@ -31,6 +31,8 @@
     "spike:garmin": "tsx spikes/garmin/run.ts"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-semi-condensed": "^5.3.1",
     "@neondatabase/serverless": "^1.0.2",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.170.0",

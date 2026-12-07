@@ -1,8 +1,15 @@
+import textFont from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url'
+import figuresFont from '@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-500-normal.woff2?url'
 import { ClientOnly, createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
 import { type ReactNode, useEffect, useState } from 'react'
 import { type ApplyUpdate, registerServiceWorker } from '#/client/pwa'
 import { strings } from '#/client/strings'
+import { Banner } from '#/client/ui/Banner'
 import appCss from '#/styles.css?url'
+
+/** The two faces of the first screen, fetched with the stylesheet rather than after it (D-054). */
+const fontPreload = (href: string) =>
+  ({ rel: 'preload', href, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' }) as const
 
 export const Route = createRootRoute({
   // The only server-rendered route: it produces the SPA shell (see defaultSsr in src/router.tsx).
@@ -22,6 +29,8 @@ export const Route = createRootRoute({
       { title: strings.app.name },
     ],
     links: [
+      fontPreload(textFont),
+      fontPreload(figuresFont),
       { rel: 'stylesheet', href: appCss },
       { rel: 'manifest', href: '/manifest.webmanifest' },
       { rel: 'icon', href: '/icons/icon.svg', type: 'image/svg+xml' },
@@ -62,14 +71,10 @@ function RootLayout() {
         <Outlet />
       </ClientOnly>
       {applyUpdate && (
-        <div
-          role="status"
-          className="fixed inset-x-0 bottom-0 flex items-center justify-between gap-4 border-t border-neutral-800 bg-black px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-        >
-          <span>{strings.update.available}</span>
-          <button type="button" className="font-semibold underline" onClick={applyUpdate}>
-            {strings.update.reload}
-          </button>
+        <div className="fixed inset-x-0 bottom-0 bg-surface pb-[env(safe-area-inset-bottom)]">
+          <Banner action={{ label: strings.update.reload, onClick: applyUpdate }}>
+            {strings.update.available}
+          </Banner>
         </div>
       )}
     </>
