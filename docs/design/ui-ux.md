@@ -1,6 +1,6 @@
 # Design, interactions et expérience mobile — runstat
 
-> Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Dernière mise à jour : 2026-11-30.
+> Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Dernière mise à jour : 2026-12-07 (polices D-054, couleurs D-055 et D-056, page `/design` D-057).
 > **Aucune maquette n'existe encore.** Le design doit être validé sur maquettes, sur l'iPhone du propriétaire, avant
 > d'écrire les écrans (D-036, jalon M1).
 
@@ -31,12 +31,63 @@ l'app est sur l'écran d'accueil, stockage potentiellement évincé (H-10).
 | **Contrastes AA** (y compris les 7 couleurs de types) | VALIDATED (D-035) |
 | Tokens prêts pour un futur thème clair | VALIDATED (D-035) |
 | Thème actuel du template (dégradés radiaux, verre dépoli, polices Fraunces/Manrope, couleurs « lagoon/palm/sand ») **abandonné** | VALIDATED (présenté comme acquis en Q12 ; repris dans le plan validé, D-044) |
-| Polices auto-hébergées (woff2) et précachées ; choix des polices en M1 | VALIDATED (D-044) ; choix des polices OPEN (O-08) |
+| Polices auto-hébergées (woff2) et précachées | VALIDATED (D-044) |
+| **Famille Barlow seule** : texte en Barlow, chiffres en Barlow Semi Condensed, chiffres tabulaires | VALIDATED (D-054) ; graisses exactes à fixer avec la page de design system |
+| Espace fine insécable (U+202F) absente de Barlow : le formateur de nombres la remplace par U+00A0 ; flèches de tendance en SVG | Conséquence de D-054 |
 | `prefers-reduced-motion` respecté | VALIDATED (D-044) |
 | Icônes de la tab bar sur mesure | VALIDATED (D-044) |
+| Types colorés sur une **échelle d'intensité** (froid = facile, chaud = dur, blanc = course), partagée avec les zones FC | VALIDATED (D-055) |
+| **Accent magenta**, réservé à ce qui est actif ou visé, jamais à une donnée, toujours doublé d'une forme | VALIDATED (D-056) |
 
 Options écartées : « iOS système sobre » (police SF, listes groupées : peu distinctif) et « éditorial sportif » (typo
 display, clair par défaut) — voir D-020.
+
+### Palette — VALIDATED (D-055, D-056, D-058)
+
+Couleurs définies en OKLCH, vérifiées dans le gamut sRGB. Contraste WCAG sur fond noir, valable aussi pour un texte
+noir posé sur la couleur (AA : 4,5 pour du texte, 3 pour un graphique).
+
+| Rôle | Zone FC | OKLCH | sRGB | Contraste sur noir |
+|---|---|---|---|---|
+| Récup | Z1 | `0.62 0.02 250` | `#7d8792` | 5,8 |
+| EF | Z2 | `0.72 0.13 245` | `#56acf0` | 8,6 |
+| Sortie longue | — | `0.80 0.11 195` | `#57d4d4` | 11,7 |
+| Côtes | Z3 | `0.88 0.15 100` | `#efd956` | 14,7 |
+| Seuil | Z4 | `0.76 0.16 60` | `#f99532` | 9,4 |
+| Fractionné | Z5 | `0.66 0.21 25` | `#f84b4b` | 6,1 |
+| Course | — | `0.97 0 0` | `#f5f5f5` | 19,3 |
+| **Accent** (D-058) | — | `0.70 0.25 343` | `#ff46c6` | 6,9 |
+
+Règles d'usage (D-056) :
+- **Accent** : onglet courant, semaine ouverte, trait d'objectif, compte à rebours de la course cible, liens, focus ;
+  jamais une donnée ; toujours doublé d'une forme (trait, contour, graisse).
+- **Types lisibles sans couleur** : segments dans un ordre fixe (Récup, EF, Sortie longue, Côtes, Seuil, Fractionné,
+  Course), séparateurs noirs de 2 px, nom du type dans les listes.
+- **Pas de rouge d'erreur** : le rouge appartient à Fractionné ; les bandeaux (D-040) portent une icône et un texte.
+
+Vérification (2026-12-07) : simulation des daltonismes par les matrices de Machado, Oliveira et Fernandes (2009),
+sévérité maximale, puis distance OKLab × 100 entre couleurs. Repères indicatifs choisis par Claude : 10 et plus
+distinct, 6 à 9 proche, moins de 6 confondu. Écart minimal entre types : 13 en vision normale. Aucun accent, quelle
+que soit sa teinte, ne reste distinct des sept types sous les quatre visions (meilleur écart minimal : 6,7). À 340°
+(D-056), l'écart accent / EF en deutéranopie valait 5,97 ; à 343° (D-058), l'accent n'est confondu avec aucun type,
+pire cas 7,0 face à Fractionné en tritanopie. Ces garanties sont vérifiées par `src/client/design/tokens.test.ts`.
+
+### Page de design system — VALIDATED (D-057) ; contenu PROPOSED
+
+La référence vivante de l'identité est la route **`/design`** de l'app ([src/client/design/](../../src/client/design/)).
+Elle est construite avec les jetons de `src/styles.css` et les composants de `src/client/ui/`, lit les couleurs dans
+la feuille de style et les mesure dans le navigateur. Chaque section y affiche son statut. Proposé par Claude, à
+valider sur l'iPhone :
+
+| Élément | Proposition |
+|---|---|
+| Graisses | Barlow 400 et 600 ; Barlow Semi Condensed 500 et 600 (4 woff2 latins, ~88 Ko, précachés ; les deux faces du premier écran sont préchargées) |
+| Échelle | `readout-xl` 88 px, `readout-l` 32, `readout-m` 20 (chiffres) ; `title-l` 34, `title` 22, `body` 17, `body-s` 15, `label` 13, `caption` 12 (axes seulement) |
+| Gris (OKLCH, sRGB, contraste sur noir / sur surface) | fond `0 0 0` ; surface du sheet `0.16 0 0` `#0d0d0d` ; texte principal `0.96 0 0` `#f2f2f2` (18,7 / 17,3) ; secondaire `0.74 0 0` `#ababab` (9,1 / 8,4) ; tertiaire `0.6 0 0` `#808080` (5,3 / 4,9) ; filets `0.27 0 0` `#262626` ; fond des barres `0.22 0 0` `#1b1b1b` |
+| Mouvement | 120 ms (retours au toucher), 220 ms (changements d'état), `cubic-bezier(0.2, 0.8, 0.2, 1)` ; durées à 0 en mouvement réduit |
+| Composants | lecture (valeur + unité), chip et pastille de type, barre et ligne de semaine, barre de zones FC, contrôle segmenté (segment choisi en accent), boutons (principal en accent plein, secondaire en contour, lien souligné), champ numérique, bandeau, barre d'onglets, icônes sur mesure (cadran, barres, courbe, podium) |
+
+Les gestes (sheet à détentes, retour par glissement, pull-to-refresh) viendront avec les maquettes (H-24).
 
 ## 4. Codes d'interaction iOS
 
@@ -114,8 +165,8 @@ Aucune app de référence n'a été fournie (Q31 en laissait la possibilité) : 
 meta `viewport-fit=cover` et barre d'état `black-translucent`, safe areas, `100dvh`, `overscroll-behavior: none`,
 pas de surbrillance au tap, champs ≥ 16 px. Service worker : précache, repli de navigation, aucun cache pour
 `/_serverFn/*` et `/api/*`, bandeau « Nouvelle version disponible ». **Provisoire** (PROPOSED, à remplacer en M1) :
-icônes à trois barres blanches sur fond noir, police système, bandeau non stylé. Non encore fait : polices
-(O-08), tuiles de carte (M5), fiche « Ajouter à l'écran d'accueil ». `navigator.storage.persist()` n'est appelé que
+icônes à trois barres blanches sur fond noir. Polices et couleurs intégrées en M1 (D-054 à D-057), bandeau de mise à
+jour restylé. Non encore fait : tuiles de carte (M5), fiche « Ajouter à l'écran d'accueil ». `navigator.storage.persist()` n'est appelé que
 depuis la page de diagnostic.
 
 ## 9. Budgets de performance et d'accessibilité — VALIDATED (D-044)

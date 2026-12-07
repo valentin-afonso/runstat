@@ -1,4 +1,4 @@
-# Faits externes vérifiés — état au 2026-11-30 (complété pendant le jalon M0)
+# Faits externes vérifiés — état au 2026-11-30 (complété pendant les jalons M0 et M1)
 
 > Recherche documentaire menée pendant la session de grilling du 2026-11-30. Ces faits ont **justifié** plusieurs
 > décisions ; ils peuvent **changer** (API récentes, grilles tarifaires). Re-vérifier avant toute décision qui en dépend.
@@ -218,6 +218,28 @@ Sources : code de `@tanstack/react-start` 1.170.0, `start-server-core` 1.169.45,
 - **pnpm 12** : les autorisations de scripts de build vivent dans `pnpm-workspace.yaml` (`allowBuilds`) ; une
   installation échoue (`ERR_PNPM_IGNORED_BUILDS`) tant qu'un script de build n'est pas tranché. Des paquets peuvent
   aussi fournir des « agent skills » soumis à approbation (`pnpm approve`) [constaté].
+
+## Polices (jalon M1, 2026-12-07)
+
+Mesures faites avec `fontkit` sur les woff2 du sous-ensemble **latin** (fichiers de Google Fonts distribués par
+Fontsource), puis rendu sous WebKit (Playwright) à 390 px de large [constaté]. Choix qui en découle : D-054.
+
+| Police | Licence | Largeurs / graisses | Chiffres tabulaires | Poids (latin, woff2) |
+|---|---|---|---|---|
+| **Barlow** (retenue) | OFL 1.1 | 3 familles (normale, Semi Condensed, Condensed), 100–900, fichiers statiques | via `tnum` | ~22 Ko par fichier |
+| B612 | OFL 1.1 | une largeur, 400 et 700 | par défaut | 21 + 13 Ko |
+| Saira | OFL 1.1 | variable : `wdth` 50–125, `wght` 100–900 | via `tnum` | 97 Ko |
+| Hubot Sans | OFL 1.1 | variable : `wdth` 75–125, `wght` 200–900 | via `tnum` | 91 Ko |
+| IBM Plex Sans | OFL 1.1 | variable : `wdth` 75–100, `wght` 100–700 | par défaut | 64 Ko |
+
+- **Big Shoulders Display** n'a pas de fonctionnalité `tnum` et ses chiffres ne sont pas à chasse fixe.
+- Le sous-ensemble latin couvre le français (é, ç, œ, « », ’, …). **Aucune** des polices mesurées n'a l'espace fine
+  insécable (U+202F) ; Barlow n'a pas non plus l'espace fine (U+2009) ni les flèches ↑ ↓ (U+2191, U+2193).
+- **`Intl.NumberFormat('fr-FR')`** (Node 25, ICU) insère U+202F comme séparateur de milliers (`12 345,6`) et avant les
+  unités (`style: 'unit'`, `42,3 km`), mais U+00A0 avant `%` (`81 %`). À revérifier sous WebKit, qui embarque son
+  propre ICU.
+- Rendu : dans Barlow, 0 et O sont presque identiques, comme I, l et 1 ; idem 0 et O dans Saira ; le zéro de Hubot Sans
+  est barré par défaut.
 
 ## Réponses de la session aux 6 questions initiales du propriétaire
 

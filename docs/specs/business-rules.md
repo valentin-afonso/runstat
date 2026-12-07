@@ -38,7 +38,9 @@ Sept types, **un seul type par séance** :
 | **Course** | Compétition |
 | **Récup** | Footing de récupération |
 
-Chaque type a sa couleur (palette de 7 couleurs, D-020) et ses moyennes sur la page Stats (D-031).
+Chaque type a sa couleur (palette de 7 couleurs, D-020) et ses moyennes sur la page Stats (D-031). Les couleurs
+suivent une échelle d'intensité partagée avec les zones FC (D-055) : voir
+[ui-ux.md](../design/ui-ux.md#palette--validated-d-055-d-056-d-058).
 
 ## 3. Classification automatique — VALIDATED (D-013)
 

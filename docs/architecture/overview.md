@@ -320,3 +320,34 @@ validés, le n° 6 avec l'alternative (archiver le ZIP).
 | 15 | `secrets.required` dans `wrangler.jsonc` et `wrangler types` en `postinstall` (fichier généré ignoré par git) | Types identiques en local et en CI | Committer le fichier généré (650 Ko) |
 | 16 | R2 et queue référencés par leur nom ; KV par son identifiant (le provisionnement automatique a échoué sur un namespace existant, 2026-12-01) | Configuration reproductible | Provisionnement automatique |
 | 17 | `FitDecodeWorker` : un Worker dédié, entrée copiée, buffer des colonnes renvoyé sans copie ; vérification sur l'appareil avec un FIT synthétique de structure Garmin généré dans le navigateur (section de diagnostic supprimée à la clôture de M0) | D-048, H-26 ; aucun fichier réel à transférer sur l'iPhone | Comlink ; FIT d'exemple livré avec l'app |
+
+### Contenu ajouté en M1 (2026-12-07)
+
+| Zone | Contenu |
+|---|---|
+| Jetons | `src/styles.css` : `@font-face` Barlow, `@theme static` (couleurs en OKLCH, polices, échelle de tailles, courbe), utilitaire `figures`, variables de mouvement |
+| Composants | `src/client/ui/` : `Readout`, `TypeChip` et `TypeLabel`, `WeekBar` et `WeekRow`, `ZoneBar`, `SegmentedControl`, `Button`, `Field`, `Banner`, `TabBar`, `icons` |
+| Page `/design` | `src/routes/design.tsx` et `src/client/design/` (sections, lecture des jetons dans le navigateur, `color.ts` : OKLCH, contraste WCAG, simulation des daltonismes, distance OKLab) |
+| Autres | `src/client/format.ts` (nombres, allure, durées, remplacement de U+202F) ; `src/domain/session-type.ts` (identifiants des 7 types) ; accueil provisoire et bandeau de mise à jour passés aux jetons |
+| Tests | Vitest 44 tests (dont `tokens.test.ts` : gamut, AA sur noir et sur surface, types distincts, accent jamais confondu ; `format.test.ts`) ; Playwright 8 tests (dont `/design` : polices chargées, jetons lus, contrôle segmenté) |
+
+Dépendances ajoutées : `@fontsource/barlow` et `@fontsource/barlow-semi-condensed` 5.3.1.
+
+### Choix d'implémentation de M1 — PROPOSED
+
+Choix faits par Claude en construisant la page `/design` (D-057), au-delà des décisions D-054 à D-056. À valider par
+le propriétaire.
+
+| # | Choix | Raison | Alternative écartée par Claude |
+|---|---|---|---|
+| 1 | Polices tirées des paquets Fontsource, déclarées par des `@font-face` maison : sous-ensemble latin, woff2 seulement | Versions suivies par Dependabot ; le CSS de Fontsource déclare aussi le `.woff`, que le service worker aurait précaché pour rien | Copier les woff2 dans `public/` ; importer le CSS de Fontsource |
+| 2 | Préchargement des deux faces du premier écran (Barlow 400, Semi Condensed 500) | Éviter le changement de police au premier lancement, avant le précache | Aucun préchargement |
+| 3 | Jetons dans `@theme static`, palette et tailles par défaut de Tailwind supprimées (`--color-*: initial`, `--text-*: initial`) | Seules les couleurs et tailles de l'identité existent ; `static` émet tous les jetons pour que `/design` les mesure | Garder les valeurs par défaut de Tailwind |
+| 4 | Test des jetons (`tokens.test.ts`) qui lit `src/styles.css` | Une modification de couleur ne peut pas casser D-035, D-055 ou D-056 sans faire échouer le test | Vérification manuelle |
+| 5 | Identifiants de types : `recovery`, `easy`, `long`, `hills`, `threshold`, `intervals`, `race`, dans l'ordre de l'échelle | Code en anglais (D-021) ; l'ordre sert aussi aux barres empilées | Identifiants français |
+| 6 | Chiffres tabulaires par l'utilitaire `figures`, pas sur tout le corps de texte | D-054 : seulement où les valeurs s'alignent ou changent | `tabular-nums` global (état de M0) |
+| 7 | Contrôle segmenté sur des boutons radio natifs, segment choisi en accent plein | Clavier et lecteurs d'écran sans code ; « actif » selon D-056 | Primitive Base UI ; segment blanc |
+| 8 | Bouton principal en accent plein, lien en accent souligné | D-056 (accent doublé d'une forme) | Boutons blancs |
+| 9 | Icônes d'onglets : cadran (Accueil), barres (Semaines), courbe (Stats), podium (Records) ; onglet actif rempli et trait épaissi | Identité « instrument » ; règle 2 de D-056 | Icônes génériques |
+| 10 | Libellé d'onglet « Records » | Place dans la barre ; l'écran garde le titre « Records & courses » (D-037) | « Records & courses » dans la barre |
+| 11 | `/design` publique et liée depuis l'accueil provisoire | Aucune donnée ; visible en démo | Réservée au développement |

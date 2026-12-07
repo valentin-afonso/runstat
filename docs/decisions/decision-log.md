@@ -71,6 +71,12 @@
 | D-050 | Choix d'implémentation de M0 validés ; FIT archivé en ZIP | VALIDATED | O-24 (2026-12-01) |
 | D-051 | Déploiement uniquement par la CI GitHub ; Workers Builds déconnecté | VALIDATED | Session M0 (2026-12-01) |
 | D-052 | Clôture du jalon M0 ; vérifications iPhone de la plateforme reportées | VALIDATED | Session M0 (2026-12-01) |
+| D-053 | Démarrage du jalon M1 (design), en commençant par les polices | VALIDATED | Session M1 (2026-12-07) |
+| D-054 | Polices : famille Barlow seule (texte en Barlow, chiffres en Barlow Semi Condensed) | VALIDATED | O-08 (2026-12-07) |
+| D-055 | Couleurs des types : échelle d'intensité, partagée avec les zones FC | VALIDATED | Session M1 (2026-12-07) |
+| D-056 | Accent magenta et règles d'usage des couleurs | VALIDATED ; valeur `oklch(0.70 0.25 340)` SUPERSEDED par D-058 | Session M1 (2026-12-07) |
+| D-057 | Page de design system dans l'app, route `/design` | VALIDATED | Session M1 (2026-12-07) |
+| D-058 | Accent décalé de 340° à 343° (`#ff46c6`) | VALIDATED (remplace la valeur de l'accent de D-056) | O-28 (2026-12-07) |
 
 ---
 
@@ -658,6 +664,127 @@
   (passkeys) avec la partie « auth » de M2. Les tests e2e couvrent désormais l'accueil, un lien profond servi par le
   shell et le rechargement hors-ligne. D-043 reste en vigueur : **M1 ne démarre que sur demande explicite**.
 
+## Design — jalon M1 (2026-12-07)
+
+### D-053 — Démarrage du jalon M1 (design), en commençant par les polices
+- **Statut** : VALIDATED (2026-12-07). Demande exacte du propriétaire : « ok lance M1, commence par les polices ».
+- **Contexte** : M0 clos (D-052) ; D-043 réserve le démarrage de chaque jalon à une demande explicite. Claude avait
+  proposé de commencer M1 par O-08 (polices), dont dépend toute la page de design system.
+- **Décision** : M1 démarre (contenu : [roadmap.md](../planning/roadmap.md#m1--design)). Ordre suivi : polices, puis
+  accent et couleurs des types, puis page de design system, puis maquettes.
+- **Conséquences** : D-043 continue de s'appliquer aux jalons suivants (M2 et au-delà).
+
+### D-054 — Polices : famille Barlow seule (texte en Barlow, chiffres en Barlow Semi Condensed)
+- **Statut** : VALIDATED (2026-12-07, recommandation de Claude choisie). Réponse exacte du propriétaire : « Barlow, une
+  seule famille ». Interprétation : pas de mélange avec une autre famille ; Barlow Semi Condensed appartient à la
+  famille Barlow et faisait partie de la proposition retenue.
+- **Contexte** : O-08 ; D-020 exige des chiffres tabulaires ; D-044 prévoit des polices auto-hébergées (woff2) et
+  précachées. Claude a présenté un spécimen comparatif (cinq candidates appliquées aux contenus de l'app : total de
+  semaine, records, tours, liste des semaines, texte français), rendu sous WebKit à la largeur d'un iPhone et consulté
+  par le propriétaire.
+- **Alternatives étudiées** (soumises au propriétaire) → REJECTED par le propriétaire :
+  - **B612** (écrans de cockpit Airbus) : histoire la plus proche de D-020, mais deux graisses et aucune version étroite.
+  - **Saira** (formes de cadran) : connotation techno dans le texte, 0 et O identiques, 97 Ko.
+  - **Hubot Sans** (GitHub) : identité reconnaissable par un public de développeurs, zéro barré qui rappelle un θ.
+  - **IBM Plex Sans** : identité IBM, la plus neutre des cinq.
+  - **Mélange de familles** (ex. B612 pour les chiffres) : écarté par « une seule famille ».
+- **Écartées par Claude avant présentation** (présélection, non soumises au vote) : Inter, Geist, Space Grotesk (look
+  générique, contraire à D-001) ; Big Shoulders (pas de chiffres tabulaires) ; Archivo, Mona Sans, Instrument Sans (même
+  rôle qu'une candidate, moins de caractère) ; Atkinson Hyperlegible Next (rien d'un instrument).
+- **Raisons** (de la recommandation) : allure de compteur et de signalisation (lignée DIN), gros chiffres compacts en
+  semi-étroite, texte courant confortable en français, graisses nombreuses pour hiérarchiser sans couleur. Défaut
+  accepté : police répandue, l'identité se distinguera par la mise en page, les filets et la palette.
+- **Décision** : texte en **Barlow** ; chiffres en **Barlow Semi Condensed** ; chiffres tabulaires
+  (`font-variant-numeric: tabular-nums`, fonctionnalité `tnum`) partout où des valeurs s'alignent ou changent.
+- **Conséquences** :
+  - Faits mesurés sur les fichiers : [external-facts.md](../research/external-facts.md#polices-jalon-m1-2026-12-07).
+  - Pas de fichier variable : un woff2 par graisse et par largeur (~22 Ko chacun). Les graisses exactes seront fixées
+    avec la page de design system ; le spécimen utilisait Barlow 400/500/600 et Semi Condensed 500/600 (~110 Ko),
+    PROPOSED.
+  - **Formatage des nombres** : la police n'a pas d'espace fine insécable (U+202F), que `Intl.NumberFormat('fr-FR')`
+    insère comme séparateur de milliers et avant les unités. Le formateur de l'app la remplacera par une espace
+    insécable (U+00A0), sinon le caractère vient d'une police de secours.
+  - **Flèches de tendance** en icônes SVG (pas de ↑ ↓ dans Barlow).
+  - 0 et O, I, l et 1 sont proches : sans conséquence tant que les chiffres restent dans des contextes numériques.
+  - Intégration au code (fichiers dans le repo, `@font-face`, précache du service worker) : pas encore faite ;
+    `src/styles.css` garde la police système provisoire.
+  - O-08 résolue.
+
+### D-055 — Couleurs des types : échelle d'intensité, partagée avec les zones FC
+- **Statut** : VALIDATED (2026-12-07, recommandation de Claude choisie). Réponse exacte du propriétaire : « échelle
+  d'intensité et magenta, ok pour les règles ». Interprétation : l'échelle acceptée est celle du spécimen, couleurs
+  comprises. Claude avait signalé deux choix pouvant surprendre, **Course en blanc** et **Récup en gris** (risque d'un
+  air « désactivé ») ; ils n'ont pas été commentés séparément et sont considérés comme acceptés avec l'échelle.
+- **Contexte** : D-020 (une palette de 7 types), D-035 (contrastes AA, y compris les 7 types), D-014 (barre de
+  semaine empilée par type, % du temps en zone EF). Claude a présenté un spécimen interactif (écrans de l'app recolorés,
+  contrastes et simulations de daltonisme calculés), rendu sous WebKit à la largeur d'un iPhone.
+- **Alternatives étudiées** : palette catégorielle (sept teintes sans ordre : un peu plus d'écart entre types, mais
+  aucune lecture facile / dur et des zones FC à colorier à part) → REJECTED par le propriétaire ; Course en or (trop
+  proche de Côtes et de Seuil, surtout en daltonisme) → écartée par Claude dans le spécimen, entériné par ce choix.
+- **Décision** : les couleurs suivent l'intensité, froides pour les séances faciles, chaudes pour les dures, blanc pour
+  la course : **Récup** ardoise, **EF** bleu, **Sortie longue** cyan, **Côtes** jaune, **Seuil** orange,
+  **Fractionné** rouge, **Course** blanc. Les zones FC reprennent l'échelle : **Z1** Récup, **Z2** EF, **Z3** Côtes,
+  **Z4** Seuil, **Z5** Fractionné. Valeurs (OKLCH, sRGB, contrastes) : [ui-ux.md](../design/ui-ux.md#palette--validated-d-055-d-056-d-058).
+- **Raisons** : la limite EF étant le haut de Z2 (business-rules § 7), la part froide d'une barre de semaine se lit
+  comme la part facile de l'entraînement ; une seule échelle pour les types et les zones ; contrastes de 5,8 à 19,3 sur
+  noir ; écart entre types d'au moins 13 en vision normale (distance OKLab × 100).
+- **Conséquences** : ordre fixe des segments dans les barres (du plus facile au plus dur, Course en dernier) ; séparateurs
+  noirs de 2 px ; nom du type dans les listes (règles de D-056). Un futur thème clair (D-035) demandera ses propres
+  valeurs, calculées de la même façon.
+
+### D-056 — Accent magenta et règles d'usage des couleurs
+- **Statut** : VALIDATED (2026-12-07, recommandation de Claude choisie, même réponse que D-055).
+- **Contexte** : D-020 prévoit une seule couleur d'accent. Le spécimen comparait quatre accents (magenta, vert, orange,
+  cyan) face à l'échelle de D-055, sous quatre visions (normale, deutéranopie, protanopie, tritanopie).
+- **Constats** (calculés) : un balayage de tout le cercle chromatique montre qu'**aucun accent ne reste distinct des
+  sept types sous les quatre visions** (meilleur écart minimal : 6,7) ; c'est structurel avec sept couleurs de données.
+  Orange et cyan sont confondus avec Seuil et Sortie longue même en vision normale ; le vert, avec Côtes (protanopie) et
+  Sortie longue (tritanopie) ; le magenta n'est confondu avec aucun type (au pire « proche » d'EF en deutéranopie).
+- **Alternatives étudiées** : accents orange (aiguille), cyan (écran), vert (phosphore) → REJECTED par le propriétaire.
+- **Décision** : accent **magenta** (sur les écrans de cockpit, le magenta marque les consignes et la route active).
+  Règles d'usage :
+  1. L'accent marque ce qui est actif ou visé : onglet courant, semaine ouverte, trait d'objectif, compte à rebours de
+     la course cible, liens, focus. **Jamais une donnée.**
+  2. L'accent est **toujours doublé d'une forme** (trait, contour, graisse), puisqu'aucun accent ne survit à tous les
+     daltonismes.
+  3. Les types restent lisibles sans couleur : ordre fixe dans les barres, séparateurs noirs de 2 px, nom du type dans
+     les listes.
+  4. **Pas de rouge réservé aux erreurs** (il appartient à Fractionné) : les bandeaux (D-040) portent une icône et un
+     texte.
+- **Conséquences** : les gris (texte secondaire, filets, fonds surélevés) et les noms des jetons CSS seront fixés avec
+  la page de design system.
+- **Note (2026-12-07, implémentation)** : le test des jetons mesure l'écart accent / EF en deutéranopie à **5,97**,
+  affiché « 6,0 » (arrondi) dans le spécimen présenté au propriétaire. Le test compare donc au dixième, la précision
+  affichée lors de la validation ; un décalage de teinte qui donnerait une vraie marge est soumis au propriétaire (O-28).
+- **SUPERSEDED (valeur seulement)** : la valeur `oklch(0.70 0.25 340)` est remplacée par `oklch(0.70 0.25 343)`
+  (D-058). Le choix du magenta et les règles d'usage restent en vigueur.
+
+### D-057 — Page de design system dans l'app, route `/design`
+- **Statut** : VALIDATED (2026-12-07, recommandation de Claude choisie). Réponse exacte du propriétaire : « dans l'app,
+  route /design ».
+- **Contexte** : D-036 prévoit une page de design system avant les maquettes. Deux options présentées : la construire
+  dans l'app, ou continuer en pages publiées hors du dépôt comme les spécimens des polices et des couleurs.
+- **Alternative étudiée** : pages publiées hors du dépôt, intégration au code en M4 (plus rapide à itérer, mais tout à
+  retranscrire ensuite) → REJECTED par le propriétaire.
+- **Décision** : la page de design system est une route de l'app, `/design`, construite avec les vrais jetons
+  (`src/styles.css`) et les composants maison (`src/client/ui/`), qui serviront aux maquettes puis aux écrans.
+- **Conséquences** : polices (D-054) et couleurs (D-055, D-056) intégrées au code dès M1 ; choix d'implémentation de
+  Claude listés, PROPOSED, dans [overview.md](../architecture/overview.md#choix-dimplémentation-de-m1--proposed) ;
+  validation de la page sur l'iPhone (D-036).
+
+### D-058 — Accent décalé de 340° à 343° (`#ff46c6`)
+- **Statut** : VALIDATED (2026-12-07, recommandation de Claude choisie). Demande exacte du propriétaire : « décale
+  l'accent à 343 et commit ». Remplace la **valeur** de l'accent fixée par D-056 (le magenta et ses règles restent).
+- **Contexte** : O-28. Le test des jetons mesurait l'écart accent / EF en deutéranopie à 5,97, sous le seuil
+  « confondu » de 6, alors que le spécimen l'affichait arrondi à 6,0.
+- **Alternative étudiée** : garder 340° et comparer au dixième dans le test → REJECTED par le propriétaire.
+- **Décision** : accent `oklch(0.70 0.25 343)`, soit `#ff46c6`.
+- **Mesures** (2026-12-07) : contraste 6,9 sur noir et 6,4 sur la surface du sheet ; dans le gamut sRGB ; type le plus
+  proche, par vision : Fractionné 17,4 (normale), EF 7,3 (deutéranopie), Récup 10,5 (protanopie), Fractionné 7,0
+  (tritanopie). Plus aucun type n'est « confondu » avec l'accent.
+- **Conséquences** : le test des jetons compare désormais sans arrondi ; [ui-ux.md](../design/ui-ux.md#palette--validated-d-055-d-056-d-058)
+  porte la nouvelle valeur ; O-28 résolue.
+
 ---
 
 ## Options écartées (récapitulatif)
@@ -678,3 +805,9 @@
 | `*.workers.dev`, nouveau domaine | Propriétaire (Q29) | Moins pro / dépense | D-034 |
 | Renovate | Propriétaire (O-23) | App tierce à installer ; Dependabot suffit | D-046 |
 | Archiver le `.fit` extrait du ZIP | Propriétaire (O-24) | Deux fois plus lourd à stocker et à télécharger sur le client | D-050 |
+| Polices B612, Saira, Hubot Sans, IBM Plex Sans ; mélange de familles | Propriétaire (O-08) | Voir D-054 (graisses, identité tierce, lisibilité) | D-054 |
+| Polices Inter, Geist, Space Grotesk, Big Shoulders, Archivo, Mona Sans, Instrument Sans, Atkinson Hyperlegible Next | Claude (présélection, non soumise) | Look générique, pas de chiffres tabulaires ou rôle redondant | D-054 |
+| Palette catégorielle des types | Propriétaire (session M1) | Aucune lecture facile / dur ; zones FC à colorier à part | D-055 |
+| Course en or | Claude (spécimen), entériné par D-055 | Trop proche de Côtes et de Seuil, surtout en daltonisme | D-055 |
+| Accents orange, cyan, vert | Propriétaire (session M1) | Confondus avec un type (Seuil, Sortie longue, Côtes) en vision normale ou en daltonisme | D-056 |
+| Accent à 340° avec un test arrondi au dixième | Propriétaire (O-28) | Écart de 5,97 avec EF en deutéranopie, sous le seuil de confusion | D-058 |

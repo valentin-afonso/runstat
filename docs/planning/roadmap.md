@@ -1,10 +1,10 @@
 # Feuille de route et vérification — runstat
 
-> Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Dernière mise à jour : 2026-11-30.
+> Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Dernière mise à jour : 2026-12-07.
 >
-> **État (2026-11-30) : jalon M0 en cours** (D-045). Le socle et les spikes sont implémentés et vérifiés en local ;
-> restent les vérifications qui demandent les comptes et l'iPhone du propriétaire. Ne démarrer un jalon suivant que
-> sur demande explicite (D-043).
+> **État (2026-12-07) : jalon M1 en cours** (D-053), M0 clos (D-052). Polices (D-054) et couleurs (D-055, D-056)
+> choisies ; page de design system construite sur `/design` (D-057). Ne démarrer un jalon suivant que sur demande
+> explicite (D-043).
 >
 > Statut des jalons : l'**ordre et le contenu** viennent du plan de fin de session → **VALIDATED** (D-044), en plus des
 > principes déjà validés : **spikes** pour lever les inconnues (D-011, D-027) et **maquettes avant le code des écrans**
@@ -61,6 +61,16 @@ Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/REA
 - **Maquettes HTML interactives** : Accueil, Semaines + sheet, Séance.
 - **Validation sur l'iPhone** du propriétaire (D-036). Sheet fait maison et primitives Base UI (D-044) ;
   vérifier d'abord le geste natif sur l'appareil (H-24).
+
+#### Avancement de M1 (démarré le 2026-12-07, D-053)
+
+| Élément | État |
+|---|---|
+| Polices (O-08) | **Fait** : famille Barlow seule (D-054), choisie sur un spécimen de cinq candidates |
+| Accent et 7 couleurs de types (contrastes AA) | **Fait** : échelle d'intensité partagée avec les zones FC (D-055), accent magenta et règles d'usage (D-056) |
+| Page de design system (graisses, échelle typographique, gris, composants, mouvement) | **Construite** : route `/design` (D-057) ; contenu PROPOSED, à valider sur l'iPhone ; choix d'implémentation à valider ([overview.md](../architecture/overview.md#choix-dimplémentation-de-m1--proposed)) ; accent à 343° (D-058) |
+| Maquettes Accueil, Semaines + sheet, Séance | À faire |
+| Validation sur l'iPhone (D-036, H-24) | À faire |
 
 ### M2 — Backend
 - Schéma Drizzle et migrations (voir [data-model.md](../architecture/data-model.md)).
