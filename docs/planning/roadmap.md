@@ -3,8 +3,8 @@
 > Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Dernière mise à jour : 2026-12-07.
 >
 > **État (2026-12-07) : jalon M1 en cours** (D-053), M0 clos (D-052). Polices (D-054) et couleurs (D-055, D-056)
-> choisies ; page de design system construite sur `/design` (D-057). Ne démarrer un jalon suivant que sur demande
-> explicite (D-043).
+> choisies ; page de design system `/design` validée sur l'iPhone (D-057, D-059) ; maquettes en cours sur `/mockups`
+> (D-060). Ne démarrer un jalon suivant que sur demande explicite (D-043).
 >
 > Statut des jalons : l'**ordre et le contenu** viennent du plan de fin de session → **VALIDATED** (D-044), en plus des
 > principes déjà validés : **spikes** pour lever les inconnues (D-011, D-027) et **maquettes avant le code des écrans**
@@ -68,9 +68,11 @@ Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/REA
 |---|---|
 | Polices (O-08) | **Fait** : famille Barlow seule (D-054), choisie sur un spécimen de cinq candidates |
 | Accent et 7 couleurs de types (contrastes AA) | **Fait** : échelle d'intensité partagée avec les zones FC (D-055), accent magenta et règles d'usage (D-056) |
-| Page de design system (graisses, échelle typographique, gris, composants, mouvement) | **Construite** : route `/design` (D-057) ; contenu PROPOSED, à valider sur l'iPhone ; choix d'implémentation à valider ([overview.md](../architecture/overview.md#choix-dimplémentation-de-m1--proposed)) ; accent à 343° (D-058) |
-| Maquettes Accueil, Semaines + sheet, Séance | À faire |
-| Validation sur l'iPhone (D-036, H-24) | À faire |
+| Page de design system (graisses, échelle typographique, gris, composants, mouvement) | **Fait** : route `/design` (D-057), accent à 343° (D-058), **validée sur l'iPhone (D-059)** ; choix d'implémentation techniques encore PROPOSED ([overview.md](../architecture/overview.md#choix-dimplémentation-de-m1)) |
+| Maquette Accueil | **Construite** (`/mockups/home`, D-060), à valider sur l'iPhone |
+| Gestes natifs iOS (H-24) | Page de test `/mockups/gestures` construite ; résultats à rapporter par le propriétaire |
+| Maquettes Semaines + sheet, Séance | À faire : Semaines après H-24, Séance après O-03 |
+| Validation des maquettes sur l'iPhone (D-036) | En cours |
 
 ### M2 — Backend
 - Schéma Drizzle et migrations (voir [data-model.md](../architecture/data-model.md)).

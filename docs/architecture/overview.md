@@ -326,17 +326,18 @@ validés, le n° 6 avec l'alternative (archiver le ZIP).
 | Zone | Contenu |
 |---|---|
 | Jetons | `src/styles.css` : `@font-face` Barlow, `@theme static` (couleurs en OKLCH, polices, échelle de tailles, courbe), utilitaire `figures`, variables de mouvement |
-| Composants | `src/client/ui/` : `Readout`, `TypeChip` et `TypeLabel`, `WeekBar` et `WeekRow`, `ZoneBar`, `SegmentedControl`, `Button`, `Field`, `Banner`, `TabBar`, `icons` |
+| Composants | `src/client/ui/` : `Readout` (avec légende), `TypeChip` et `TypeLabel`, `WeekBar` et `WeekRow`, `WeekDays`, `ZoneBar`, `CountdownBadge`, `SegmentedControl`, `Button`, `Field`, `Banner`, `TabBar` (liens optionnels), `icons` |
 | Page `/design` | `src/routes/design.tsx` et `src/client/design/` (sections, lecture des jetons dans le navigateur, `color.ts` : OKLCH, contraste WCAG, simulation des daltonismes, distance OKLab) |
-| Autres | `src/client/format.ts` (nombres, allure, durées, remplacement de U+202F) ; `src/domain/session-type.ts` (identifiants des 7 types) ; accueil provisoire et bandeau de mise à jour passés aux jetons |
-| Tests | Vitest 44 tests (dont `tokens.test.ts` : gamut, AA sur noir et sur surface, types distincts, accent jamais confondu ; `format.test.ts`) ; Playwright 8 tests (dont `/design` : polices chargées, jetons lus, contrôle segmenté) |
+| Maquettes (D-060) | `src/routes/mockups/` et `src/client/mockups/` : index, Accueil, test des gestes natifs (H-24) ; données fictives figées dans `fixtures.ts` |
+| Autres | `src/client/format.ts` (nombres, allure, durées, dates courtes, écart en jours, remplacement de U+202F) ; `src/domain/session-type.ts` (identifiants des 7 types) ; accueil provisoire et bandeau de mise à jour passés aux jetons |
+| Tests | Vitest 46 tests (dont `tokens.test.ts` : gamut, AA sur noir et sur surface, types distincts, accent jamais confondu ; `format.test.ts`) ; Playwright 12 tests (dont `/design` : polices chargées, jetons lus, contrôle segmenté ; maquettes : Accueil, navigation du test des gestes) |
 
 Dépendances ajoutées : `@fontsource/barlow` et `@fontsource/barlow-semi-condensed` 5.3.1.
 
-### Choix d'implémentation de M1 — PROPOSED
+### Choix d'implémentation de M1
 
-Choix faits par Claude en construisant la page `/design` (D-057), au-delà des décisions D-054 à D-056. À valider par
-le propriétaire.
+Choix faits par Claude en construisant la page `/design` (D-057) et les maquettes (D-060), au-delà des décisions. Les
+n° 7 à 10, visibles sur la page, sont **VALIDATED** avec le design (D-059) ; les autres restent **PROPOSED**.
 
 | # | Choix | Raison | Alternative écartée par Claude |
 |---|---|---|---|
@@ -351,3 +352,5 @@ le propriétaire.
 | 9 | Icônes d'onglets : cadran (Accueil), barres (Semaines), courbe (Stats), podium (Records) ; onglet actif rempli et trait épaissi | Identité « instrument » ; règle 2 de D-056 | Icônes génériques |
 | 10 | Libellé d'onglet « Records » | Place dans la barre ; l'écran garde le titre « Records & courses » (D-037) | « Records & courses » dans la barre |
 | 11 | `/design` publique et liée depuis l'accueil provisoire | Aucune donnée ; visible en démo | Réservée au développement |
+| 12 | Maquettes sur une date fictive figée (« aujourd'hui » = dimanche 6 décembre 2026) | Juger les écrans sur une semaine complète | Date réelle (semaine presque vide un lundi) |
+| 13 | Caractères spéciaux (espaces insécables, signe moins) écrits avec `String.fromCharCode` | Le formatage Biome remplace les échappements Unicode par des caractères invisibles dans le code | Échappements Unicode |

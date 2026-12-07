@@ -80,7 +80,7 @@ ne passe en fait qu'après la vérification réelle.
 | H-18 | Volumes : ~2 Ko par séance en IndexedDB (~3 Mo pour 1 500 séances) ; FIT de 100 à 300 Ko → R2 (10 Go) largement suffisant. | Estimations. | D-009, D-026 | M2 |
 | H-19 | Le backfill de 1 500 séances prend ~8 h et ~5 000 opérations Queue (quota gratuit : 10 000/jour). | Estimation. | D-041 | M2 |
 | H-23 | Les requêtes d'**assets statiques** ne comptent pas dans les 100 000 requêtes/jour de Workers Free. | Officielle mais implicite (« free and unlimited », sans le dire explicitement pour ce quota). | D-024 | Lecture doc / mesure |
-| H-24 | Les gestes natifs iOS (retour par glissement, détentes du sheet, pull-to-refresh) peuvent être reproduits proprement (pointer events + ressorts). | Plan : vérifier d'abord le comportement du geste natif sur l'appareil. | D-038 | M1 / M4 |
+| H-24 | Les gestes natifs iOS (retour par glissement, détentes du sheet, pull-to-refresh) peuvent être reproduits proprement (pointer events + ressorts). | Plan : vérifier d'abord le comportement du geste natif sur l'appareil. Page de test `/mockups/gestures` construite le 2026-12-07 (retour par glissement, tirer vers le bas, en Safari et en app installée) : **résultats à rapporter**. | D-038 | M1 / M4 |
 
 ### Règles métier
 | ID | Hypothèse | Source | Décisions concernées | Vérification |

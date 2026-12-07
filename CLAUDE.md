@@ -7,7 +7,7 @@ portfolio. Stack : TanStack Start (SPA mode), TypeScript, Drizzle, Neon, Tailwin
 ## Phase actuelle
 
 **Jalon M1 (design) en cours depuis le 2026-12-07** (D-053) ; polices (D-054) et couleurs (D-055, D-056) choisies,
-page de design system sur la route `/design` (D-057), avancement dans
+page de design system sur la route `/design` validée (D-057, D-059), maquettes sur `/mockups` (D-060), avancement dans
 [docs/planning/roadmap.md](docs/planning/roadmap.md). M0 clos le 2026-12-01 (D-052), détail dans
 [docs/history/2026-11-30-m0-implementation.md](docs/history/2026-11-30-m0-implementation.md). Jalons suivants (M2 et
 au-delà) **uniquement sur demande explicite** (D-043).

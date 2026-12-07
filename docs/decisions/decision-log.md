@@ -77,6 +77,8 @@
 | D-056 | Accent magenta et règles d'usage des couleurs | VALIDATED ; valeur `oklch(0.70 0.25 340)` SUPERSEDED par D-058 | Session M1 (2026-12-07) |
 | D-057 | Page de design system dans l'app, route `/design` | VALIDATED | Session M1 (2026-12-07) |
 | D-058 | Accent décalé de 340° à 343° (`#ff46c6`) | VALIDATED (remplace la valeur de l'accent de D-056) | O-28 (2026-12-07) |
+| D-059 | Contenu de la page `/design` validé sur l'iPhone | VALIDATED | Session M1 (2026-12-07) |
+| D-060 | Maquettes : routes `/mockups/*` de l'app, sur données fictives figées | VALIDATED | Session M1 (2026-12-07) |
 
 ---
 
@@ -774,7 +776,7 @@
 - **Décision** : la page de design system est une route de l'app, `/design`, construite avec les vrais jetons
   (`src/styles.css`) et les composants maison (`src/client/ui/`), qui serviront aux maquettes puis aux écrans.
 - **Conséquences** : polices (D-054) et couleurs (D-055, D-056) intégrées au code dès M1 ; choix d'implémentation de
-  Claude listés, PROPOSED, dans [overview.md](../architecture/overview.md#choix-dimplémentation-de-m1--proposed) ;
+  Claude listés, PROPOSED, dans [overview.md](../architecture/overview.md#choix-dimplémentation-de-m1) ;
   validation de la page sur l'iPhone (D-036).
 
 ### D-058 — Accent décalé de 340° à 343° (`#ff46c6`)
@@ -789,6 +791,30 @@
   (tritanopie). Plus aucun type n'est « confondu » avec l'accent.
 - **Conséquences** : le test des jetons compare désormais sans arrondi ; [ui-ux.md](../design/ui-ux.md#palette--validated-d-055-d-056-d-058)
   porte la nouvelle valeur ; O-28 résolue.
+
+### D-059 — Contenu de la page `/design` validé sur l'iPhone
+- **Statut** : VALIDATED (2026-12-07). Réponse exacte du propriétaire : « ok je valide le design sur l'Iphone ».
+- **Contexte** : D-036 (validation sur l'iPhone avant les maquettes) ; contenu de `/design` proposé par Claude (D-057).
+- **Décision** : sont validés les graisses (Barlow 400 et 600, Semi Condensed 500 et 600), l'échelle de tailles, les
+  gris, le mouvement et l'aspect des composants, tels que décrits dans
+  [ui-ux.md](../design/ui-ux.md#page-de-design-system--validated-d-057-d-059).
+- **Interprétation** : les choix d'implémentation **visibles sur la page** (n° 7 à 10 de
+  [overview.md](../architecture/overview.md#choix-dimplémentation-de-m1) : segment choisi et bouton principal en
+  accent plein, lien souligné, icônes d'onglets, libellé « Records ») sont considérés comme validés avec le design.
+  Les choix **techniques** (n° 1 à 6 et 11) n'ont pas été commentés : ils restent PROPOSED.
+
+### D-060 — Maquettes : routes `/mockups/*` de l'app, sur données fictives figées
+- **Statut** : VALIDATED (2026-12-07, recommandation de Claude choisie). Réponse exacte du propriétaire : « Pour la
+  question : Où vivent les maquettes, ta recommandation me va. »
+- **Alternative étudiée** : construire directement les vrais écrans (`/`, `/weeks`…), ce qui brouille la frontière
+  « maquette validée avant le code des écrans » de D-036 → REJECTED par le propriétaire.
+- **Décision** : les maquettes sont des routes de l'app alimentées par des données fictives figées
+  (`src/client/mockups/fixtures.ts`), construites avec les composants de `/design` ; les écrans de M5 les reprendront en
+  remplaçant les données.
+- **Ajustement** : la recommandation citait l'exemple `/maquettes/accueil` ; D-021 (routes en anglais) conduit à
+  **`/mockups/home`**, `/mockups/weeks`, etc. Le libellé des pages reste en français.
+- **Conséquences** : index `/mockups`, maquette de l'Accueil, page de test des gestes natifs `/mockups/gestures`
+  (H-24) ; Semaines + sheet après les résultats de H-24, Séance après O-03.
 
 ---
 

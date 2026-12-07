@@ -72,14 +72,14 @@ que soit sa teinte, ne reste distinct des sept types sous les quatre visions (me
 (D-056), l'écart accent / EF en deutéranopie valait 5,97 ; à 343° (D-058), l'accent n'est confondu avec aucun type,
 pire cas 7,0 face à Fractionné en tritanopie. Ces garanties sont vérifiées par `src/client/design/tokens.test.ts`.
 
-### Page de design system — VALIDATED (D-057) ; contenu PROPOSED
+### Page de design system — VALIDATED (D-057, D-059)
 
 La référence vivante de l'identité est la route **`/design`** de l'app ([src/client/design/](../../src/client/design/)).
 Elle est construite avec les jetons de `src/styles.css` et les composants de `src/client/ui/`, lit les couleurs dans
-la feuille de style et les mesure dans le navigateur. Chaque section y affiche son statut. Proposé par Claude, à
-valider sur l'iPhone :
+la feuille de style et les mesure dans le navigateur. Proposé par Claude, **validé sur l'iPhone le 2026-12-07
+(D-059)** :
 
-| Élément | Proposition |
+| Élément | Valeur |
 |---|---|
 | Graisses | Barlow 400 et 600 ; Barlow Semi Condensed 500 et 600 (4 woff2 latins, ~88 Ko, précachés ; les deux faces du premier écran sont préchargées) |
 | Échelle | `readout-xl` 88 px, `readout-l` 32, `readout-m` 20 (chiffres) ; `title-l` 34, `title` 22, `body` 17, `body-s` 15, `label` 13, `caption` 12 (axes seulement) |
@@ -88,6 +88,18 @@ valider sur l'iPhone :
 | Composants | lecture (valeur + unité), chip et pastille de type, barre et ligne de semaine, barre de zones FC, contrôle segmenté (segment choisi en accent), boutons (principal en accent plein, secondaire en contour, lien souligné), champ numérique, bandeau, barre d'onglets, icônes sur mesure (cadran, barres, courbe, podium) |
 
 Les gestes (sheet à détentes, retour par glissement, pull-to-refresh) viendront avec les maquettes (H-24).
+
+### Maquettes — VALIDATED (D-060) ; contenu à valider sur l'iPhone
+
+Routes **`/mockups/*`** de l'app, sur les données fictives figées de `src/client/mockups/fixtures.ts` (« aujourd'hui »
+= dimanche 6 décembre 2026, semaine 49), construites avec les composants de `/design`.
+
+| Maquette | État |
+|---|---|
+| Accueil (`/mockups/home`) | Construite le 2026-12-07, à valider. Proposition de Claude : grand titre et icône Réglages ; total de la semaine en grand avec la barre empilée par type et le trait d'objectif, puis la distance de chaque jour (aujourd'hui souligné en accent) ; course cible avec date, objectif, temps prédit et badge J-x ; VO2max avec sa source ; allure max en EF avec tendance chiffrée signée (« −4 s/km en 30 jours », sans flèche) et confiance ; records 5 et 10 km (marqueur « compétition ») et plus longue sortie ; dernière séance (chip de type, date, distance, durée, allure, FC) ; barre d'onglets fixe |
+| Test des gestes natifs (`/mockups/gestures`) | Construit le 2026-12-07 : retour par glissement depuis le bord, tirer vers le bas en haut de page (avec bascule de `overscroll-behavior`), en Safari et en app installée. Résultats à rapporter (H-24) |
+| Semaines + sheet | À faire, après les résultats de H-24 |
+| Séance | À faire, après O-03 (attribution Garmin) |
 
 ## 4. Codes d'interaction iOS
 
