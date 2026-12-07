@@ -6,8 +6,9 @@
  * formatter here swaps it for a regular no-break space (D-054).
  */
 
-const NARROW_NBSP = / /g
-const NBSP = ' '
+// Written as char codes: the formatter would otherwise turn escapes into invisible characters.
+const NARROW_NBSP = new RegExp(String.fromCharCode(0x202f), 'g')
+const NBSP = String.fromCharCode(0x00a0)
 
 const withNbsp = (text: string) => text.replace(NARROW_NBSP, NBSP)
 
@@ -53,6 +54,41 @@ export function formatDuration(seconds: number): string {
   const m = Math.floor((total % 3600) / 60)
   const s = total % 60
   return h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`
+}
+
+const shortDateFormat = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
+const dayMonthFormat = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
+
+/** Parses a local calendar date `YYYY-MM-DD` as a UTC instant, so that no time zone shifts it. */
+function calendarDate(isoDate: string): Date {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d))
+}
+
+/** Local calendar date with its weekday: `2026-12-06` → `dim. 6 déc.` */
+export function formatShortDate(isoDate: string): string {
+  return withNbsp(shortDateFormat.format(calendarDate(isoDate)))
+}
+
+/** Local calendar date without the weekday: `2026-11-08` → `8 nov.` */
+export function formatDayMonth(isoDate: string): string {
+  return withNbsp(dayMonthFormat.format(calendarDate(isoDate)))
+}
+
+/** Whole days from one calendar date to another: `2026-12-06` → `2027-01-17` is 42. */
+export function daysBetween(fromIsoDate: string, toIsoDate: string): number {
+  return Math.round(
+    (calendarDate(toIsoDate).getTime() - calendarDate(fromIsoDate).getTime()) / 86_400_000,
+  )
 }
 
 /** Long duration in hours and minutes, rounded to the minute: `12360` → `3 h 26`. */

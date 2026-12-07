@@ -1,8 +1,12 @@
+import type { ReactNode } from 'react'
+
 /** A measured value, the instrument's basic element: figures face, tabular digits, dimmed unit. */
 interface ReadoutProps {
   value: string
   unit?: string
   label?: string
+  /** Secondary line under the value: date, source, trend. */
+  caption?: ReactNode
   size?: 'xl' | 'l' | 'm'
 }
 
@@ -18,7 +22,7 @@ const UNIT_CLASS = {
   m: 'text-label ml-1',
 } as const
 
-export function Readout({ value, unit, label, size = 'l' }: ReadoutProps) {
+export function Readout({ value, unit, label, caption, size = 'l' }: ReadoutProps) {
   return (
     <div className="min-w-0">
       {label && <span className="block text-label text-ink-2">{label}</span>}
@@ -26,6 +30,7 @@ export function Readout({ value, unit, label, size = 'l' }: ReadoutProps) {
         <span className={`${VALUE_CLASS[size]} font-medium`}>{value}</span>
         {unit && <span className={`${UNIT_CLASS[size]} text-ink-2`}>{unit}</span>}
       </span>
+      {caption && <span className="mt-0.5 block text-label text-ink-2">{caption}</span>}
     </div>
   )
 }

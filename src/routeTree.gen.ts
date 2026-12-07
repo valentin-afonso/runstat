@@ -11,6 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DesignRouteImport } from './routes/design'
+import { Route as MockupsIndexRouteImport } from './routes/mockups/index'
+import { Route as MockupsHomeRouteImport } from './routes/mockups/home'
+import { Route as MockupsGesturesIndexRouteImport } from './routes/mockups/gestures/index'
+import { Route as MockupsGesturesDetailRouteImport } from './routes/mockups/gestures/detail'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +26,86 @@ const DesignRoute = DesignRouteImport.update({
   path: '/design',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MockupsIndexRoute = MockupsIndexRouteImport.update({
+  id: '/mockups/',
+  path: '/mockups/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MockupsHomeRoute = MockupsHomeRouteImport.update({
+  id: '/mockups/home',
+  path: '/mockups/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MockupsGesturesIndexRoute = MockupsGesturesIndexRouteImport.update({
+  id: '/mockups/gestures/',
+  path: '/mockups/gestures/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MockupsGesturesDetailRoute = MockupsGesturesDetailRouteImport.update({
+  id: '/mockups/gestures/detail',
+  path: '/mockups/gestures/detail',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/design': typeof DesignRoute
+  '/mockups/home': typeof MockupsHomeRoute
+  '/mockups/': typeof MockupsIndexRoute
+  '/mockups/gestures/detail': typeof MockupsGesturesDetailRoute
+  '/mockups/gestures/': typeof MockupsGesturesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/design': typeof DesignRoute
+  '/mockups/home': typeof MockupsHomeRoute
+  '/mockups': typeof MockupsIndexRoute
+  '/mockups/gestures/detail': typeof MockupsGesturesDetailRoute
+  '/mockups/gestures': typeof MockupsGesturesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/design': typeof DesignRoute
+  '/mockups/home': typeof MockupsHomeRoute
+  '/mockups/': typeof MockupsIndexRoute
+  '/mockups/gestures/detail': typeof MockupsGesturesDetailRoute
+  '/mockups/gestures/': typeof MockupsGesturesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/design'
+  fullPaths:
+    | '/'
+    | '/design'
+    | '/mockups/home'
+    | '/mockups/'
+    | '/mockups/gestures/detail'
+    | '/mockups/gestures/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/design'
-  id: '__root__' | '/' | '/design'
+  to:
+    | '/'
+    | '/design'
+    | '/mockups/home'
+    | '/mockups'
+    | '/mockups/gestures/detail'
+    | '/mockups/gestures'
+  id:
+    | '__root__'
+    | '/'
+    | '/design'
+    | '/mockups/home'
+    | '/mockups/'
+    | '/mockups/gestures/detail'
+    | '/mockups/gestures/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DesignRoute: typeof DesignRoute
+  MockupsHomeRoute: typeof MockupsHomeRoute
+  MockupsIndexRoute: typeof MockupsIndexRoute
+  MockupsGesturesDetailRoute: typeof MockupsGesturesDetailRoute
+  MockupsGesturesIndexRoute: typeof MockupsGesturesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +124,44 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DesignRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mockups/': {
+      id: '/mockups/'
+      path: '/mockups'
+      fullPath: '/mockups/'
+      preLoaderRoute: typeof MockupsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mockups/home': {
+      id: '/mockups/home'
+      path: '/mockups/home'
+      fullPath: '/mockups/home'
+      preLoaderRoute: typeof MockupsHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mockups/gestures/': {
+      id: '/mockups/gestures/'
+      path: '/mockups/gestures'
+      fullPath: '/mockups/gestures/'
+      preLoaderRoute: typeof MockupsGesturesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mockups/gestures/detail': {
+      id: '/mockups/gestures/detail'
+      path: '/mockups/gestures/detail'
+      fullPath: '/mockups/gestures/detail'
+      preLoaderRoute: typeof MockupsGesturesDetailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DesignRoute: DesignRoute,
+  MockupsHomeRoute: MockupsHomeRoute,
+  MockupsIndexRoute: MockupsIndexRoute,
+  MockupsGesturesDetailRoute: MockupsGesturesDetailRoute,
+  MockupsGesturesIndexRoute: MockupsGesturesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

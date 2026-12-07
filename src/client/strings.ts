@@ -51,6 +51,66 @@ export const strings = {
     year: 'Année',
     all: 'Tout',
   },
+  dashboard: {
+    title: 'Accueil',
+    settings: 'Réglages',
+    week: (n: number) => `Semaine ${n}`,
+    goal: 'objectif',
+    days: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+    countdown: (days: number) => `J-${days}`,
+    predicted: 'prédit',
+    vo2max: 'VO2max',
+    vo2maxSource: { garmin: 'Garmin', estimated: 'estimée' },
+    efPace: 'Allure max en EF',
+    efTrend: (seconds: string, days: number) => `${seconds} s/km en ${days} jours`,
+    confidence: { high: 'confiance élevée', medium: 'confiance moyenne', low: 'confiance faible' },
+    records: 'Records',
+    longestRun: 'Plus longue sortie',
+    race: 'compétition',
+    lastSession: 'Dernière séance',
+  },
+  mockups: {
+    title: 'Maquettes',
+    intro:
+      'Écrans de runstat construits avec les composants de /design et des données fictives figées, à valider sur l’iPhone avant le code des écrans (D-036).',
+    notice: 'Maquette · données fictives',
+    home: 'Accueil',
+    weeks: 'Semaines et sheet',
+    activity: 'Séance',
+    gestures: 'Test des gestes natifs (H-24)',
+    pending: 'à venir',
+    design: 'Design system',
+    gesturesPage: {
+      title: 'Gestes natifs',
+      intro:
+        'Avant de coder le sheet, le retour par glissement et le pull-to-refresh (D-038, D-019), on regarde ce que fait iOS tout seul. Fais chaque test dans Safari, puis dans l’app installée sur l’écran d’accueil, et note ce que tu observes.',
+      context: 'Contexte',
+      displayMode: 'Mode d’affichage',
+      standalone: 'app installée',
+      browser: 'navigateur',
+      historyLength: 'Entrées d’historique',
+      swipeTitle: '1. Retour par glissement',
+      swipeSteps:
+        'Ouvre la page de détail, puis glisse depuis le bord gauche de l’écran vers la droite.',
+      swipeQuestions:
+        'Revient-on à cette page ? La page suit-elle le doigt, avec un aperçu de la page précédente, ou change-t-elle d’un coup ? Rien ne se passe ?',
+      openDetail: 'Ouvrir la page de détail',
+      pullTitle: '2. Tirer vers le bas en haut de page',
+      pullSteps:
+        'Remonte tout en haut, puis tire la page vers le bas. Recommence après avoir basculé le réglage ci-dessous.',
+      pullQuestions:
+        'La page rebondit-elle ? Un indicateur de rechargement apparaît-il ? La page se recharge-t-elle ?',
+      overscroll: 'overscroll-behavior',
+      reportTitle: 'À me rapporter',
+      report:
+        'Pour chaque test et chaque mode (Safari, app installée) : ce qui se passe, en une phrase. Le comportement natif décidera de ce qu’on code nous-mêmes (H-24).',
+      detailTitle: 'Page de détail',
+      detailBody:
+        'Glisse depuis le bord gauche de l’écran vers la droite, puis observe : retour animé qui suit le doigt, retour sec, ou rien.',
+      back: 'Retour au test',
+      fill: (n: number) => `Ligne ${n}`,
+    },
+  },
   banners: {
     offline: 'Hors-ligne · 2 modifications en attente',
     syncError: 'Synchronisation impossible : Garmin ne répond pas.',

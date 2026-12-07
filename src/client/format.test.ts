@@ -1,20 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import {
+  daysBetween,
+  formatDayMonth,
   formatDuration,
   formatHoursMinutes,
   formatKm,
   formatNumber,
   formatPace,
   formatPercent,
+  formatShortDate,
 } from './format'
 
-const NBSP = ' '
+const NBSP = String.fromCharCode(0x00a0)
 
 describe('formatNumber', () => {
   it('uses a decimal comma and a no-break space between thousands, never U+202F', () => {
     expect(formatNumber(12345.6, 1)).toBe(`12${NBSP}345,6`)
     expect(formatNumber(1234567)).toBe(`1${NBSP}234${NBSP}567`)
-    expect(formatNumber(12345.6, 1)).not.toMatch(/ /)
+    expect(formatNumber(12345.6, 1)).not.toContain(String.fromCharCode(0x202f))
   })
 
   it('keeps the requested decimals', () => {
@@ -51,6 +54,19 @@ describe('formatDuration', () => {
   it('writes hours, minutes and seconds above', () => {
     expect(formatDuration(6277)).toBe('1:44:37')
     expect(formatDuration(3599.6)).toBe('1:00:00')
+  })
+})
+
+describe('calendar dates', () => {
+  it('formats a local date with and without its weekday', () => {
+    expect(formatShortDate('2026-12-06')).toBe('dim. 6 déc.')
+    expect(formatDayMonth('2027-01-17')).toBe('17 janv.')
+  })
+
+  it('counts whole days across a year end and a DST change', () => {
+    expect(daysBetween('2026-12-06', '2027-01-17')).toBe(42)
+    expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2)
+    expect(daysBetween('2026-12-06', '2026-12-06')).toBe(0)
   })
 })
 

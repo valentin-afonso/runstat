@@ -1,3 +1,4 @@
+import { Link, type LinkProps } from '@tanstack/react-router'
 import { strings } from '#/client/strings'
 import { DialIcon, PodiumIcon, TrendIcon, WeeksIcon } from './icons'
 
@@ -10,11 +11,17 @@ const TABS = [
   { id: 'records', Icon: PodiumIcon },
 ] as const
 
+interface TabBarProps {
+  current: Tab
+  /** Destination of each tab; a tab without one is drawn but not interactive (screen not built). */
+  links?: Partial<Record<Tab, LinkProps['to']>>
+}
+
 /**
- * Bottom tab bar (D-037). The current tab is in the accent, with a filled icon and a heavier label.
- * Visual only for now: the items become router links with the screens (M4).
+ * Bottom tab bar (D-037). The current tab is in the accent, with a filled icon and a heavier label
+ * (D-056).
  */
-export function TabBar({ current }: { current: Tab }) {
+export function TabBar({ current, links = {} }: TabBarProps) {
   return (
     <nav
       aria-label={strings.tabs.label}
@@ -22,16 +29,23 @@ export function TabBar({ current }: { current: Tab }) {
     >
       {TABS.map(({ id, Icon }) => {
         const active = id === current
-        return (
-          <span
-            key={id}
-            aria-current={active ? 'page' : undefined}
-            className={`flex flex-col items-center gap-0.5 text-caption ${
-              active ? 'font-semibold text-accent' : 'text-ink-3'
-            }`}
-          >
+        const className = `flex flex-col items-center gap-0.5 text-caption ${
+          active ? 'font-semibold text-accent' : 'text-ink-3'
+        }`
+        const content = (
+          <>
             <Icon active={active} />
             {strings.tabs[id]}
+          </>
+        )
+        const to = links[id]
+        return to ? (
+          <Link key={id} to={to} aria-current={active ? 'page' : undefined} className={className}>
+            {content}
+          </Link>
+        ) : (
+          <span key={id} aria-current={active ? 'page' : undefined} className={className}>
+            {content}
           </span>
         )
       })}
