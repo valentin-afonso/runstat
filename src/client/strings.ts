@@ -64,6 +64,10 @@ export const strings = {
     efPace: 'Allure max en EF',
     efTrend: (seconds: string, days: number) => `${seconds} s/km en ${days} jours`,
     confidence: { high: 'confiance élevée', medium: 'confiance moyenne', low: 'confiance faible' },
+    confidenceLabel: 'confiance',
+    fitness: 'Forme',
+    goalLabel: 'Objectif',
+    predictedLabel: 'Prédit',
     records: 'Records',
     longestRun: 'Plus longue sortie',
     race: 'compétition',
@@ -74,6 +78,8 @@ export const strings = {
     intro:
       'Écrans de runstat construits avec les composants de /design et des données fictives figées, à valider sur l’iPhone avant le code des écrans (D-036).',
     notice: 'Maquette · données fictives',
+    variant: 'Variante de la maquette',
+    homeVariants: { a: 'A · filets', b: 'B · cartes', c: 'C · hybride' },
     home: 'Accueil',
     weeks: 'Semaines et sheet',
     activity: 'Séance',
@@ -183,6 +189,7 @@ export const strings = {
       roles: {
         bg: 'Fond',
         surface: 'Surface du sheet',
+        raised: 'Fond des cartes (proposé)',
         ink: 'Texte principal',
         'ink-2': 'Texte secondaire',
         'ink-3': 'Texte tertiaire',

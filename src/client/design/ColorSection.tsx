@@ -7,7 +7,7 @@ import { contrastRatio } from './color'
 import { type ColorToken, formatOklch, readColorToken } from './live-tokens'
 import { Note, Section, SubTitle } from './Section'
 
-const NEUTRALS = ['bg', 'surface', 'ink', 'ink-2', 'ink-3', 'rule', 'track'] as const
+const NEUTRALS = ['bg', 'surface', 'raised', 'ink', 'ink-2', 'ink-3', 'rule', 'track'] as const
 /** Grounds and decorative tokens carry no text: no contrast to report. */
 const TEXT_NEUTRALS = new Set<string>(['ink', 'ink-2', 'ink-3'])
 

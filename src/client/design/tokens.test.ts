@@ -49,7 +49,7 @@ describe('design tokens', () => {
     }
   })
 
-  it.each(['bg', 'surface'])('keeps every text colour AA on %s', (ground) => {
+  it.each(['bg', 'surface', 'raised'])('keeps every text colour AA on %s', (ground) => {
     for (const name of [
       'ink',
       'ink-2',

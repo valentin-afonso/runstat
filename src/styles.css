@@ -50,6 +50,8 @@
   --color-*: initial;
   --color-bg: oklch(0 0 0);
   --color-surface: oklch(0.16 0 0);
+  /* Card ground, proposed for the home variants B and C (to decide against D-020). */
+  --color-raised: oklch(0.2 0 0);
   --color-ink: oklch(0.96 0 0);
   --color-ink-2: oklch(0.74 0 0);
   --color-ink-3: oklch(0.6 0 0);
@@ -106,6 +108,13 @@
 @utility figures {
   font-family: var(--font-figures);
   font-variant-numeric: tabular-nums;
+}
+
+/* Card (proposed): raised ground, no border, no shadow. Bar tracks take the rule colour on it. */
+@utility card {
+  background: var(--color-raised);
+  border-radius: 1rem;
+  --color-track: var(--color-rule);
 }
 
 @layer base {
