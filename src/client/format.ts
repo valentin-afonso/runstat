@@ -98,3 +98,29 @@ export function formatHoursMinutes(seconds: number): string {
   const m = minutes % 60
   return h > 0 ? `${h}${NBSP}h${NBSP}${pad2(m)}` : `${m}${NBSP}min`
 }
+
+const weekdayDayFormat = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** Local calendar date as a day of the week: `2026-11-30` → `lun. 30` */
+export function formatWeekdayDay(isoDate: string): string {
+  return withNbsp(weekdayDayFormat.format(calendarDate(isoDate)))
+}
+
+/** Range of a week, Monday to Sunday: `30 nov. – 6 déc.` */
+export function formatWeekRange(monday: string, sunday: string): string {
+  return `${formatDayMonth(monday)} – ${formatDayMonth(sunday)}`
+}
+
+const monthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: 'UTC' })
+
+/** Title of a month `YYYY-MM`, the year only when it differs: `Décembre`, `Juillet 2025`. */
+export function formatMonthTitle(yearMonth: string, currentYear: number): string {
+  const [y, m] = yearMonth.split('-').map(Number)
+  const name = monthFormat.format(new Date(Date.UTC(y, m - 1, 1)))
+  const title = name.charAt(0).toUpperCase() + name.slice(1)
+  return y === currentYear ? title : `${title} ${y}`
+}

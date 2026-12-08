@@ -8,6 +8,7 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   ChevronIcon,
+  CloseIcon,
   DialIcon,
   InfoIcon,
   PodiumIcon,
@@ -54,6 +55,7 @@ const ICONS = [
   ['InfoIcon', InfoIcon],
   ['AlertIcon', AlertIcon],
   ['ChevronIcon', ChevronIcon],
+  ['CloseIcon', CloseIcon],
   ['ArrowUpIcon', ArrowUpIcon],
   ['ArrowDownIcon', ArrowDownIcon],
 ] as const

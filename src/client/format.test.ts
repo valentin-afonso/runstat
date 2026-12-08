@@ -5,10 +5,13 @@ import {
   formatDuration,
   formatHoursMinutes,
   formatKm,
+  formatMonthTitle,
   formatNumber,
   formatPace,
   formatPercent,
   formatShortDate,
+  formatWeekdayDay,
+  formatWeekRange,
 } from './format'
 
 const NBSP = String.fromCharCode(0x00a0)
@@ -74,5 +77,17 @@ describe('formatHoursMinutes', () => {
   it('writes long durations in hours and minutes', () => {
     expect(formatHoursMinutes(12360)).toBe(`3${NBSP}h${NBSP}26`)
     expect(formatHoursMinutes(1500)).toBe(`25${NBSP}min`)
+  })
+})
+
+describe('week and month labels', () => {
+  it('writes a day of the week and a week range', () => {
+    expect(formatWeekdayDay('2026-11-30')).toBe('lun. 30')
+    expect(formatWeekRange('2026-11-30', '2026-12-06')).toBe('30 nov. – 6 déc.')
+  })
+
+  it('capitalises a month and adds the year only when it differs', () => {
+    expect(formatMonthTitle('2026-12', 2026)).toBe('Décembre')
+    expect(formatMonthTitle('2025-07', 2026)).toBe('Juillet 2025')
   })
 })

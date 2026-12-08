@@ -52,11 +52,13 @@ export function WeekBar({ km, goalKm, scaleKm }: WeekBarProps) {
 
 interface WeekRowProps extends WeekBarProps {
   week: string
+  /** Second line under the week number, such as the countdown to a target race (S-6). */
+  note?: string
   selected?: boolean
 }
 
 /** A row of the Semaines list; the open week gets an accent rule and a heavier weight. */
-export function WeekRow({ week, selected = false, ...bar }: WeekRowProps) {
+export function WeekRow({ week, note, selected = false, ...bar }: WeekRowProps) {
   const total = Object.values(bar.km).reduce((sum, km) => sum + (km ?? 0), 0)
   return (
     <div
@@ -66,9 +68,12 @@ export function WeekRow({ week, selected = false, ...bar }: WeekRowProps) {
         selected ? 'border-accent font-semibold' : 'border-transparent'
       }`}
     >
-      <span className={`figures ${selected ? 'text-ink' : 'text-ink-2'}`}>{week}</span>
+      <span className="flex flex-col">
+        <span className={`figures ${selected ? 'text-ink' : 'text-ink-2'}`}>{week}</span>
+        {note && <span className="figures text-caption font-normal text-ink-3">{note}</span>}
+      </span>
       <WeekBar {...bar} />
-      <span className="figures text-right">
+      <span className={`figures text-right ${total > 0 ? '' : 'text-ink-3'}`}>
         {formatKm(total)} {strings.units.km}
       </span>
     </div>

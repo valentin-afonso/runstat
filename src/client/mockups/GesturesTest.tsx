@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { type ReactNode, useEffect, useState } from 'react'
+import { isStandalone } from '#/client/pwa'
 import { strings } from '#/client/strings'
 import { ChevronIcon } from '#/client/ui/icons'
 import { SegmentedControl } from '#/client/ui/SegmentedControl'
@@ -14,11 +15,6 @@ const OVERSCROLL_OPTIONS = [
 ] as const
 
 const FILL_LINES = Array.from({ length: 24 }, (_, i) => i + 1)
-
-function isStandalone(): boolean {
-  const legacy = (navigator as Navigator & { standalone?: boolean }).standalone
-  return matchMedia('(display-mode: standalone)').matches || legacy === true
-}
 
 function BackLink({ to, children }: { to: '/mockups' | '/mockups/gestures'; children: ReactNode }) {
   return (

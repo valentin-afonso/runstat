@@ -16,10 +16,10 @@ export function MockupsIndex() {
           {t.home}
           <ChevronIcon className="size-5 text-ink-3" />
         </Link>
-        <span className={`${rowClass} text-ink-3`}>
+        <Link to="/mockups/weeks" className={rowClass}>
           {t.weeks}
-          <span className="text-label">{t.pending}</span>
-        </span>
+          <ChevronIcon className="size-5 text-ink-3" />
+        </Link>
         <span className={`${rowClass} text-ink-3`}>
           {t.activity}
           <span className="text-label">{t.pending}</span>

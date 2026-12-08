@@ -52,3 +52,9 @@ export async function getServiceWorkerVersion(timeoutMs = 1000): Promise<string 
     controller.postMessage({ type: 'GET_VERSION' }, [channel.port2])
   })
 }
+
+/** Whether the app runs from the home screen (standalone) rather than in Safari. */
+export function isStandalone(): boolean {
+  const legacy = (navigator as Navigator & { standalone?: boolean }).standalone
+  return matchMedia('(display-mode: standalone)').matches || legacy === true
+}
