@@ -3,20 +3,21 @@
 > `docs/` est la **source de vérité** du projet. Toute nouvelle session commence ici.
 > Dernière consolidation : **2026-11-30**, à partir de la session de grilling du même jour ; mise à jour le même jour
 > après l'implémentation du jalon M0 ([history/2026-11-30-m0-implementation.md](history/2026-11-30-m0-implementation.md)),
-> puis le 2026-12-07 (démarrage de M1, polices, couleurs, page `/design`).
+> puis du 2026-12-07 au 2026-12-09 (démarrage de M1, polices, couleurs, page `/design`, maquettes).
 
 ## État du projet
 
 - **Phase** : **jalon M1 (design) en cours depuis le 2026-12-07** (D-053). Polices choisies : famille Barlow seule
   (D-054). Couleurs : échelle d'intensité pour les types et les zones FC (D-055), accent magenta (D-056, à 343° : D-058). Page de
-  design system dans l'app, route `/design` (D-057), validée sur l'iPhone (D-059). Maquettes sur `/mockups` (D-060). M0 (socle et spikes) clos le 2026-12-01 (D-052) : décodage FIT sur le client (D-048), déploiement par la
+  design system dans l'app, route `/design` (D-057), validée sur l'iPhone (D-059). Maquettes sur `/mockups` (D-060) : Accueil (D-061) et Semaines + sheet (D-065) validées. M0 (socle et spikes) clos le 2026-12-01 (D-052) : décodage FIT sur le client (D-048), déploiement par la
   CI seule (D-051) ; vérifications reportées : passkeys (H-09) en M2, plateforme sur l'iPhone réel (H-10, H-11) en M4.
   Les jalons suivants ne démarrent que sur demande explicite (D-043).
 - **Le projet en bref** : PWA mobile-first (iPhone) d'analyse de course à pied, alimentée par l'**API Garmin Connect
   « Personal »**, pour **le propriétaire seul** + une **démo publique à données synthétiques** ; hébergement **0 €**
   (Cloudflare + Neon) ; vitrine portfolio.
-- **Prochaine étape** : M1, **validation sur l'iPhone de la maquette Semaines + sheet** (construite le 2026-12-08,
-  `/mockups/weeks` ; mois d'une semaine à cheval tranché, D-064), puis **maquette Séance** — voir
+- **Prochaine étape** : M1, **validation sur l'iPhone de la maquette Séance** (construite le 2026-12-09,
+  `/mockups/activities/$id`, ouverte depuis le sheet d'une semaine ou l'Accueil), dernière maquette de M1, et
+  réponse à **O-31** (carte du parcours) — voir
   [planning/roadmap.md](planning/roadmap.md#avancement-de-m1-démarré-le-2026-12-07-d-053). Avant M2 : O-01 (domaine,
   lié aux passkeys).
 
@@ -68,8 +69,8 @@ Règles d'interprétation :
 | [architecture/overview.md](architecture/overview.md) | Stack, principes, schéma, rendu SPA, Worker (crons, queue, ingestion, décodeur FIT, sync, auth), client, sécurité, CI/CD, budgets free tier, **état actuel du code, écarts corrigés et choix d'implémentation PROPOSED de M0** | Toute décision ou tâche technique |
 | [architecture/data-model.md](architecture/data-model.md) | Tables Postgres, stores IndexedDB, clés KV, bucket R2, queue | Schéma, migrations, sync |
 | [research/external-facts.md](research/external-facts.md) | Faits vérifiés au 2026-11-30 avec sources : Garmin Personal (dont les endpoints du client officiel), Strava, Intervals.icu, Neon, Cloudflare, TanStack Start (constats sur le code installé), SDK FIT, pnpm ; réponses aux 6 questions initiales | Vérifier une contrainte externe |
-| [decisions/decision-log.md](decisions/decision-log.md) | 64 décisions (contexte, problème, alternatives, raisons, conséquences, statut) + options écartées | Savoir ce qui est décidé et pourquoi |
-| [open-questions.md](open-questions.md) | 30 questions (12 encore ouvertes), 26 hypothèses (résultats des spikes M0), 12 contradictions (C-06 à clarifier, C-12 à traiter en M2), informations manquantes | Savoir ce qui reste à trancher ou à vérifier |
+| [decisions/decision-log.md](decisions/decision-log.md) | 65 décisions (contexte, problème, alternatives, raisons, conséquences, statut) + options écartées | Savoir ce qui est décidé et pourquoi |
+| [open-questions.md](open-questions.md) | 31 questions (13 encore ouvertes), 26 hypothèses (résultats des spikes M0), 12 contradictions (C-06 à clarifier, C-12 à traiter en M2), informations manquantes | Savoir ce qui reste à trancher ou à vérifier |
 | [planning/roadmap.md](planning/roadmap.md) | Prérequis, jalons M0–M6 (avancement de M0), stratégie de vérification | Planifier ou démarrer un jalon |
 | [history/2026-11-30-grilling-session.md](history/2026-11-30-grilling-session.md) | Demande d'ouverture verbatim, déroulé, réponses exactes aux 37 questions, clôture | Retrouver la formulation exacte d'une demande ou d'une réponse |
 | [history/2026-11-30-m0-implementation.md](history/2026-11-30-m0-implementation.md) | Session d'implémentation du jalon M0 : demande verbatim, réponse à O-23, réalisations, constats, reste à faire | Savoir ce qui a été fait en M0 et pourquoi |

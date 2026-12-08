@@ -83,6 +83,7 @@
 | D-062 | Attribution Garmin : mention en texte sur la page Séance, hors démo | VALIDATED | O-03 (2026-12-08) |
 | D-063 | Gestes : natifs là où iOS les fournit, faits maison ailleurs | VALIDATED (précise D-044) | O-30 (2026-12-08) |
 | D-064 | Semaine à cheval sur deux mois : rangée dans le mois de son jeudi | VALIDATED | O-22 (2026-12-08) |
+| D-065 | Maquette Semaines + sheet validée ; maquette Séance lancée | VALIDATED | Session M1 (2026-12-08) |
 
 ---
 
@@ -887,6 +888,25 @@
   en 2027). Le **total d'un mois est la somme de ses semaines**, pour que les chiffres affichés s'additionnent.
 - **Conséquences** : règle reportée dans business-rules.md §4.1 ; déjà appliquée par la maquette
   (`monthOfWeek` dans `src/client/mockups/calendar.ts`) ; à reprendre dans `src/domain/` au jalon M3.
+
+### D-065 — Maquette Semaines + sheet validée ; maquette Séance lancée
+- **Statut** : VALIDATED (2026-12-08). Réponse exacte du propriétaire : « je valide la maquette Semaines + sheet,
+  implémente la suite ».
+- **Contexte** : maquette `/mockups/weeks` construite le 2026-12-08, contenu proposé par Claude
+  ([ui-ux.md](../design/ui-ux.md), §3, Maquettes), mois d'une semaine à cheval tranché par D-064 ; étape suivante de
+  M1 : la validation sur l'iPhone (D-036).
+- **Décision** : le contenu de la liste des semaines et du sheet est validé tel que la maquette le montre, avec ses
+  comportements visibles : ressort du sheet, détente intermédiaire sous les totaux, fermeture, pull-to-refresh de
+  l'app installée, mise en page de la liste, bande noire sous la barre d'état (choix n° 15 à 17, 19, 20 et 22 de
+  [overview.md](../architecture/overview.md#choix-dimplémentation-de-m1)).
+- **Hors validation** : les choix techniques invisibles restent PROPOSED : n° 14 (écouteurs tactiles natifs), n° 18
+  (comportement modal et accessibilité), n° 21 (calendrier dans `src/client/mockups/`).
+- **Interprétation** : « implémente la suite » est compris comme la maquette Séance, dernière maquette de M1 selon la
+  feuille de route ; aucun jalon suivant n'est démarré (D-043).
+- **Conséquences** : H-24 vérifiée pour le sheet et le pull-to-refresh, par la validation de la maquette (aucun
+  constat détaillé rapporté) ; maquette Séance construite le 2026-12-09 (`/mockups/activities/$id`), ouverte
+  depuis les séances du sheet et la carte « Dernière séance » de l'Accueil, à valider sur l'iPhone ; carte du
+  parcours : O-31.
 
 ---
 

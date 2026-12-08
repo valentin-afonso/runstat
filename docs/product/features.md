@@ -1,7 +1,7 @@
 # Fonctionnalités et parcours utilisateurs — runstat
 
 > Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Règles de calcul : [business-rules.md](../specs/business-rules.md).
-> Design et interactions : [ui-ux.md](../design/ui-ux.md). Dernière mise à jour : 2026-11-30.
+> Design et interactions : [ui-ux.md](../design/ui-ux.md). Dernière mise à jour : 2026-12-09 (maquette Séance).
 >
 > Convention : le **principe** d'un écran est VALIDATED (décision citée) ; le **détail** issu du plan d'implémentation
 > est VALIDATED depuis D-044 et marqué « plan ». Ce qui reste PROPOSED ou OPEN est signalé explicitement.
@@ -78,8 +78,9 @@ Accueil  Semaines  Stats  Records
 | Page plein écran poussée depuis le sheet, retour par glissement depuis le bord | VALIDATED (D-038) |
 | Type de séance en chip, **changement en 1 tap** | VALIDATED (D-013, D-022) |
 | **Raison** de la classification automatique | VALIDATED (plan, D-044) |
-| Métriques de la séance | VALIDATED (principe) ; liste exacte non précisée dans le plan |
-| **Carte du parcours** (MapLibre, chargée à la demande) | VALIDATED (D-022, D-044) |
+| Métriques de la séance | VALIDATED (principe) ; liste exacte non précisée dans le plan ; liste de la maquette (PROPOSED) : distance, durée, allure moyenne, FC moyenne et maximale, D+, cadence |
+| **Carte du parcours** (MapLibre, chargée à la demande) | VALIDATED (D-022, D-044) ; maquette : tracé seul en attendant (O-31) |
+| Profil allure, FC et altitude le long de la distance, lu au doigt | PROPOSED (maquette Séance) |
 | Tours / splits | VALIDATED (D-022) |
 | Répartition par zones FC | VALIDATED (D-022) |
 | Attribution « Garmin Connect » : mention en texte « Source : Garmin Connect » en bas de page, sans logo, absente de la démo | VALIDATED (D-044, D-062) ; obligations exactes OPEN (O-21) |

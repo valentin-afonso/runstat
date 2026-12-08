@@ -69,6 +69,9 @@ suivent une échelle d'intensité partagée avec les zones FC (D-055) : voir
 - **Distinction EF / Récup** sans signal explicite : non définie → OPEN (O-12).
 - Plan (D-044) : la fonction renvoie `{ type, reason }` ; la raison est affichée sur la page séance ; les seuils sont
   centralisés dans un objet de configuration.
+- Ligne 7, « la moyenne des 8 dernières semaines » : comprise comme la **distance moyenne des séances** des 8 semaines
+  précédentes, une moyenne hebdomadaire écartant toute sortie — lecture de Claude dans la maquette Séance (PROPOSED),
+  à confirmer avec le calibrage des seuils (H-16, M3).
 
 ## 4. Semaines
 

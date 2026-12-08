@@ -1,6 +1,6 @@
 # Feuille de route et vérification — runstat
 
-> Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Dernière mise à jour : 2026-12-07.
+> Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Dernière mise à jour : 2026-12-09.
 >
 > **État (2026-12-07) : jalon M1 en cours** (D-053), M0 clos (D-052). Polices (D-054) et couleurs (D-055, D-056)
 > choisies ; page de design system `/design` validée sur l'iPhone (D-057, D-059) ; maquettes en cours sur `/mockups`
@@ -71,9 +71,9 @@ Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/REA
 | Page de design system (graisses, échelle typographique, gris, composants, mouvement) | **Fait** : route `/design` (D-057), accent à 343° (D-058), **validée sur l'iPhone (D-059)** ; choix d'implémentation techniques encore PROPOSED ([overview.md](../architecture/overview.md#choix-dimplémentation-de-m1)) |
 | Maquette Accueil | **Construite** (`/mockups/home`, D-060), restructurée après le premier retour ; **traitement hybride validé (D-061)** |
 | Gestes natifs iOS (H-24) | Retour par glissement natif constaté (Safari et app installée) ; pull-to-refresh : Safari recharge nativement, l'app installée ne fait qu'un rebond ; conséquences en O-30 |
-| Maquette Semaines + sheet | **Construite le 2026-12-08** (`/mockups/weeks`) : liste par mois, sheet maison à deux détentes piloté par l'URL, pull-to-refresh dans l'app installée (D-063) ; **à valider sur l'iPhone** ; semaine à cheval rangée dans le mois de son jeudi (D-064) |
-| Maquette Séance | À faire, débloquée (attribution D-062) ; les lignes de séance du sheet y mèneront |
-| Validation des maquettes sur l'iPhone (D-036) | En cours |
+| Maquette Semaines + sheet | **Construite le 2026-12-08** (`/mockups/weeks`) : liste par mois, sheet maison à deux détentes piloté par l'URL, pull-to-refresh dans l'app installée (D-063) ; semaine à cheval rangée dans le mois de son jeudi (D-064) ; **validée (D-065)** |
+| Maquette Séance | **Construite le 2026-12-09** (`/mockups/activities/$id`) : type en 1 tap avec sa raison, tracé, profil lu au doigt, zones, tours, attribution (D-062) ; ouverte depuis le sheet et l'Accueil ; **à valider sur l'iPhone** ; carte du parcours : O-31 |
+| Validation des maquettes sur l'iPhone (D-036) | En cours : Accueil (D-061) et Semaines + sheet (D-065) validées, Séance à valider |
 
 ### M2 — Backend
 - Schéma Drizzle et migrations (voir [data-model.md](../architecture/data-model.md)).
