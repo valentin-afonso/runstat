@@ -82,7 +82,7 @@ Accueil  Semaines  Stats  Records
 | **Carte du parcours** (MapLibre, chargée à la demande) | VALIDATED (D-022, D-044) |
 | Tours / splits | VALIDATED (D-022) |
 | Répartition par zones FC | VALIDATED (D-022) |
-| Attribution « Garmin Connect » | VALIDATED (plan, D-044) ; obligations exactes OPEN (O-03) |
+| Attribution « Garmin Connect » : mention en texte « Source : Garmin Connect » en bas de page, sans logo, absente de la démo | VALIDATED (D-044, D-062) ; obligations exactes OPEN (O-21) |
 
 ### Stats
 | Élément | Statut |

@@ -38,7 +38,7 @@
 | D-017 | Desktop : vraie mise en page desktop | VALIDATED | Q17 |
 | D-018 | Hors-ligne : lecture complète + file d'écritures | VALIDATED | Q10 |
 | D-019 | Fraîcheur : cron 15 min + sync à l'ouverture | VALIDATED | Q11 |
-| D-020 | Identité visuelle : « instrument de mesure » | VALIDATED | Q12 |
+| D-020 | Identité visuelle : « instrument de mesure » | VALIDATED ; clause « pas par cartes » SUPERSEDED par D-061 | Q12 |
 | D-021 | Conventions (langue, unités, semaine, activités) | VALIDATED | Q13 |
 | D-022 | Périmètre v1 | VALIDATED | Q14 |
 | D-023 | Authentification : Better Auth + passkey | VALIDATED | Q18 |
@@ -79,6 +79,8 @@
 | D-058 | Accent décalé de 340° à 343° (`#ff46c6`) | VALIDATED (remplace la valeur de l'accent de D-056) | O-28 (2026-12-07) |
 | D-059 | Contenu de la page `/design` validé sur l'iPhone | VALIDATED | Session M1 (2026-12-07) |
 | D-060 | Maquettes : routes `/mockups/*` de l'app, sur données fictives figées | VALIDATED | Session M1 (2026-12-07) |
+| D-061 | Traitement hybride : filets pour les lectures, cartes pour ce qui s'ouvre | VALIDATED (remplace en partie D-020) | O-29 (2026-12-08) |
+| D-062 | Attribution Garmin : mention en texte sur la page Séance, hors démo | VALIDATED | O-03 (2026-12-08) |
 
 ---
 
@@ -299,6 +301,9 @@
   zéro AI slop » de D-001 et n'ont pas été contestés. Ils figurent pour l'essentiel dans le plan validé par D-044 et
   sont donc VALIDATED.
 - **Conséquences** : D-035 (sombre uniquement), D-036 (maquettes d'abord), D-042 (composants).
+- **SUPERSEDED (en partie, 2026-12-08)** : la clause « pas par cartes » est remplacée par D-061 (cartes réservées aux
+  blocs qui ouvrent un autre écran). Le reste de D-020 (noir OLED, chiffres tabulaires, un accent, filets fins, ni
+  ombres ni dégradés) reste en vigueur.
 
 ### D-021 — Conventions
 - **Statut** : VALIDATED (Q13, « Oui, tout ça »).
@@ -816,6 +821,39 @@
 - **Conséquences** : index `/mockups`, maquette de l'Accueil, page de test des gestes natifs `/mockups/gestures`
   (H-24) ; Semaines + sheet après les résultats de H-24, Séance après O-03.
 
+### D-061 — Traitement hybride : filets pour les lectures, cartes pour ce qui s'ouvre
+- **Statut** : VALIDATED (2026-12-08, recommandation de Claude choisie, O-29). Réponse exacte du propriétaire : « ok,
+  je valide le style hybride ». **Remplace en partie D-020** (clause « pas par cartes »).
+- **Contexte** : première maquette de l'Accueil jugée « un peu brouillon » par le propriétaire, filets peut-être trop
+  légers, cartes suggérées. Diagnostic de Claude : la structure plus que les filets. Structure corrigée (titres de
+  section, plus d'espace entre les blocs qu'à l'intérieur, grille à 2 colonnes, records en liste, moins de légendes),
+  puis trois traitements comparés sur l'iPhone.
+- **Alternatives étudiées** → REJECTED par le propriétaire : **A**, filets seuls (D-020 telle que validée) ; **B**,
+  cartes partout (look générique des tableaux de bord, contraire à l'esprit de D-001).
+- **Décision** : **C**. Les lectures restent sur le noir, séparées par un filet et de l'espace ; seul un bloc qui
+  **ouvre un autre écran** (course cible, dernière séance) est posé sur une **carte** : fond `oklch(0.2 0 0)`
+  (`#161616`), coins arrondis de 16 px, ni bordure ni ombre. La carte prend un sens : « ceci se touche ».
+- **Interprétation** : « le style » est pris comme une règle pour toute l'app, appliquée d'abord à l'Accueil. Le fond
+  des cartes, proposé avec les variantes et vu sur l'iPhone, est validé avec ce choix.
+- **Conséquences** : jeton `--color-raised` et utilitaire `card` dans `src/styles.css` ; le test des jetons vérifie
+  l'AA sur ce fond (gris tertiaire 4,6) ; sur une carte, le fond des barres prend la couleur des filets ; règle et
+  exemple sur `/design` ; variantes A et B retirées du code ; O-29 résolue.
+
+### D-062 — Attribution Garmin : mention en texte sur la page Séance, hors démo
+- **Statut** : VALIDATED (2026-12-08, recommandation de Claude choisie). Réponse exacte du propriétaire : « ok, pour
+  l'attribution Garmin O-03 fait ta recommendation ».
+- **Contexte** : O-03. Le plan validé (D-044) prévoit une mention « Garmin Connect » sur la page séance. Les API Brand
+  Guidelines de Garmin demandent une attribution sur les écrans, les données exportées et dérivées, mais leur document
+  détaillé n'a pas pu être lu et leur application au palier Personal n'est pas confirmée ; les conditions
+  d'utilisation n'ont pas été lues non plus (O-21).
+- **Alternatives étudiées** : logo officiel (règles d'usage du logo non lues) ; mention sur plus d'écrans (Stats,
+  Records, Réglages) → non retenues à ce stade, à reconsidérer avec O-21.
+- **Décision** : une mention **en texte**, « Source : Garmin Connect », en petit, **en bas de la page Séance** ; **sans
+  logo** ; affichée **seulement pour les séances issues de Garmin**, jamais dans la démo publique, dont les données sont
+  fictives (D-010) et où la mention serait trompeuse.
+- **Conséquences** : la maquette Séance n'attend plus O-03 ; forme à revoir avant la mise en ligne (M6), quand O-21
+  sera tranchée ; O-03 résolue pour la forme, les obligations exactes restant suivies par O-21.
+
 ---
 
 ## Options écartées (récapitulatif)
@@ -841,4 +879,5 @@
 | Palette catégorielle des types | Propriétaire (session M1) | Aucune lecture facile / dur ; zones FC à colorier à part | D-055 |
 | Course en or | Claude (spécimen), entériné par D-055 | Trop proche de Côtes et de Seuil, surtout en daltonisme | D-055 |
 | Accents orange, cyan, vert | Propriétaire (session M1) | Confondus avec un type (Seuil, Sortie longue, Côtes) en vision normale ou en daltonisme | D-056 |
+| Accueil en filets seuls (A) ; cartes partout (B) | Propriétaire (O-29) | A jugée trop légère ; B générique | D-061 |
 | Accent à 340° avec un test arrondi au dixième | Propriétaire (O-28) | Écart de 5,97 avec EF en deutéranopie, sous le seuil de confusion | D-058 |

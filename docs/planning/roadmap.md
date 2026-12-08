@@ -69,9 +69,9 @@ Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/REA
 | Polices (O-08) | **Fait** : famille Barlow seule (D-054), choisie sur un spécimen de cinq candidates |
 | Accent et 7 couleurs de types (contrastes AA) | **Fait** : échelle d'intensité partagée avec les zones FC (D-055), accent magenta et règles d'usage (D-056) |
 | Page de design system (graisses, échelle typographique, gris, composants, mouvement) | **Fait** : route `/design` (D-057), accent à 343° (D-058), **validée sur l'iPhone (D-059)** ; choix d'implémentation techniques encore PROPOSED ([overview.md](../architecture/overview.md#choix-dimplémentation-de-m1)) |
-| Maquette Accueil | **Construite** (`/mockups/home`, D-060), restructurée après le premier retour ; 3 variantes à comparer sur l'iPhone (O-29) |
-| Gestes natifs iOS (H-24) | Page de test `/mockups/gestures` construite ; résultats à rapporter par le propriétaire |
-| Maquettes Semaines + sheet, Séance | À faire : Semaines après H-24, Séance après O-03 |
+| Maquette Accueil | **Construite** (`/mockups/home`, D-060), restructurée après le premier retour ; **traitement hybride validé (D-061)** |
+| Gestes natifs iOS (H-24) | Retour par glissement natif constaté (Safari et app installée) ; pull-to-refresh : Safari recharge nativement, app installée à tester ; conséquences en O-30 |
+| Maquettes Semaines + sheet, Séance | À faire : Semaines après la fin de H-24 et O-30 ; Séance débloquée (attribution, D-062) |
 | Validation des maquettes sur l'iPhone (D-036) | En cours |
 
 ### M2 — Backend

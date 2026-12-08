@@ -328,7 +328,7 @@ validés, le n° 6 avec l'alternative (archiver le ZIP).
 | Jetons | `src/styles.css` : `@font-face` Barlow, `@theme static` (couleurs en OKLCH, polices, échelle de tailles, courbe), utilitaire `figures`, variables de mouvement |
 | Composants | `src/client/ui/` : `Readout` (avec légende), `TypeChip` et `TypeLabel`, `WeekBar` et `WeekRow`, `WeekDays`, `ZoneBar`, `CountdownBadge`, `SegmentedControl`, `Button`, `Field`, `Banner`, `TabBar` (liens optionnels), `icons` |
 | Page `/design` | `src/routes/design.tsx` et `src/client/design/` (sections, lecture des jetons dans le navigateur, `color.ts` : OKLCH, contraste WCAG, simulation des daltonismes, distance OKLab) |
-| Maquettes (D-060) | `src/routes/mockups/` et `src/client/mockups/` : index, Accueil en 3 variantes (paramètre d'URL `variant`, O-29), test des gestes natifs (H-24) ; données fictives figées dans `fixtures.ts` ; `ConfidenceMeter` ; jeton `--color-raised` et utilitaire `card` (proposés, O-29) |
+| Maquettes (D-060) | `src/routes/mockups/` et `src/client/mockups/` : index, Accueil en traitement hybride (D-061), test des gestes natifs (H-24) ; données fictives figées dans `fixtures.ts` ; `ConfidenceMeter` ; jeton `--color-raised` et utilitaire `card` (D-061) |
 | Autres | `src/client/format.ts` (nombres, allure, durées, dates courtes, écart en jours, remplacement de U+202F) ; `src/domain/session-type.ts` (identifiants des 7 types) ; accueil provisoire et bandeau de mise à jour passés aux jetons |
 | Tests | Vitest 46 tests (dont `tokens.test.ts` : gamut, AA sur noir et sur surface, types distincts, accent jamais confondu ; `format.test.ts`) ; Playwright 12 tests (dont `/design` : polices chargées, jetons lus, contrôle segmenté ; maquettes : Accueil, navigation du test des gestes) |
 

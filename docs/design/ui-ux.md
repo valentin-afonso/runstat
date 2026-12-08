@@ -26,7 +26,8 @@ l'app est sur l'écran d'accueil, stockage potentiellement évincé (H-10).
 | **Sombre uniquement**, fond **noir OLED** | VALIDATED (D-020, D-035) |
 | **Chiffres en police tabulaire**, gros chiffres très contrastés | VALIDATED (D-020, D-035) |
 | **Une seule couleur d'accent** + **palette des 7 types de séance** | VALIDATED (D-020) |
-| Hiérarchie par la **typographie** et des **filets fins**, pas par cartes, ombres et dégradés | VALIDATED (D-020) |
+| Hiérarchie par la **typographie** et des **filets fins**, pas par ombres et dégradés | VALIDATED (D-020) |
+| **Cartes réservées aux blocs qui ouvrent un autre écran** (fond `#161616`, coins de 16 px, ni bordure ni ombre) ; les lectures restent sur le noir avec filets et espace | VALIDATED (D-061, remplace la clause « pas par cartes » de D-020) |
 | Inspiration : cadrans de montre GPS, instruments de bord | VALIDATED (D-020) |
 | **Contrastes AA** (y compris les 7 couleurs de types) | VALIDATED (D-035) |
 | Tokens prêts pour un futur thème clair | VALIDATED (D-035) |
@@ -83,7 +84,7 @@ la feuille de style et les mesure dans le navigateur. Proposé par Claude, **val
 |---|---|
 | Graisses | Barlow 400 et 600 ; Barlow Semi Condensed 500 et 600 (4 woff2 latins, ~88 Ko, précachés ; les deux faces du premier écran sont préchargées) |
 | Échelle | `readout-xl` 88 px, `readout-l` 32, `readout-m` 20 (chiffres) ; `title-l` 34, `title` 22, `body` 17, `body-s` 15, `label` 13, `caption` 12 (axes seulement) |
-| Gris (OKLCH, sRGB, contraste sur noir / sur surface) | fond `0 0 0` ; surface du sheet `0.16 0 0` `#0d0d0d` ; texte principal `0.96 0 0` `#f2f2f2` (18,7 / 17,3) ; secondaire `0.74 0 0` `#ababab` (9,1 / 8,4) ; tertiaire `0.6 0 0` `#808080` (5,3 / 4,9) ; filets `0.27 0 0` `#262626` ; fond des barres `0.22 0 0` `#1b1b1b` |
+| Gris (OKLCH, sRGB, contraste sur noir / sur surface) | fond `0 0 0` ; fond des cartes `0.2 0 0` `#161616` (D-061 ; gris tertiaire 4,6 dessus) ; surface du sheet `0.16 0 0` `#0d0d0d` ; texte principal `0.96 0 0` `#f2f2f2` (18,7 / 17,3) ; secondaire `0.74 0 0` `#ababab` (9,1 / 8,4) ; tertiaire `0.6 0 0` `#808080` (5,3 / 4,9) ; filets `0.27 0 0` `#262626` ; fond des barres `0.22 0 0` `#1b1b1b` |
 | Mouvement | 120 ms (retours au toucher), 220 ms (changements d'état), `cubic-bezier(0.2, 0.8, 0.2, 1)` ; durées à 0 en mouvement réduit |
 | Composants | lecture (valeur + unité), chip et pastille de type, barre et ligne de semaine, barre de zones FC, contrôle segmenté (segment choisi en accent), boutons (principal en accent plein, secondaire en contour, lien souligné), champ numérique, bandeau, barre d'onglets, icônes sur mesure (cadran, barres, courbe, podium) |
 
@@ -96,10 +97,10 @@ Routes **`/mockups/*`** de l'app, sur les données fictives figées de `src/clie
 
 | Maquette | État |
 |---|---|
-| Accueil (`/mockups/home`) | Construite le 2026-12-07 ; jugée « un peu brouillon » par le propriétaire, puis restructurée (titres de section, espacement entre sections plus grand qu'à l'intérieur, grille à 2 colonnes, records en liste, confiance en indicateur à 3 barres, source de la VO2max affichée seulement si « estimée ») et déclinée en **3 variantes** à comparer (`?variant=a`, `b`, `c` : filets, cartes, hybride ; O-29). Contenu proposé par Claude : grand titre et icône Réglages ; total de la semaine en grand avec la barre empilée par type et le trait d'objectif, puis la distance de chaque jour (aujourd'hui souligné en accent) ; course cible avec date, objectif, temps prédit et badge J-x ; VO2max avec sa source ; allure max en EF avec tendance chiffrée signée (« −4 s/km en 30 jours », sans flèche) et confiance ; records 5 et 10 km (marqueur « compétition ») et plus longue sortie ; dernière séance (chip de type, date, distance, durée, allure, FC) ; barre d'onglets fixe |
-| Test des gestes natifs (`/mockups/gestures`) | Construit le 2026-12-07 : retour par glissement depuis le bord, tirer vers le bas en haut de page (avec bascule de `overscroll-behavior`), en Safari et en app installée. Résultats à rapporter (H-24) |
+| Accueil (`/mockups/home`) | **Traitement hybride validé (D-061)** le 2026-12-08 ; variantes A et B retirées. Historique : construite le 2026-12-07 ; jugée « un peu brouillon » par le propriétaire, puis restructurée (titres de section, espacement entre sections plus grand qu'à l'intérieur, grille à 2 colonnes, records en liste, confiance en indicateur à 3 barres, source de la VO2max affichée seulement si « estimée ») et déclinée en **3 variantes** à comparer (`?variant=a`, `b`, `c` : filets, cartes, hybride ; O-29). Contenu proposé par Claude : grand titre et icône Réglages ; total de la semaine en grand avec la barre empilée par type et le trait d'objectif, puis la distance de chaque jour (aujourd'hui souligné en accent) ; course cible avec date, objectif, temps prédit et badge J-x ; VO2max avec sa source ; allure max en EF avec tendance chiffrée signée (« −4 s/km en 30 jours », sans flèche) et confiance ; records 5 et 10 km (marqueur « compétition ») et plus longue sortie ; dernière séance (chip de type, date, distance, durée, allure, FC) ; barre d'onglets fixe |
+| Test des gestes natifs (`/mockups/gestures`) | Construit le 2026-12-07 : retour par glissement depuis le bord, tirer vers le bas en haut de page (avec bascule de `overscroll-behavior`), en Safari et en app installée. Résultats du 2026-12-08 : retour par glissement natif dans les deux modes ; rechargement natif de Safari au pull, insensible à `overscroll-behavior` ; app installée à tester (lien ajouté sur l'accueil). Suite : O-30 |
 | Semaines + sheet | À faire, après les résultats de H-24 |
-| Séance | À faire, après O-03 (attribution Garmin) |
+| Séance | À faire ; attribution Garmin tranchée (D-062) |
 
 ## 4. Codes d'interaction iOS
 
