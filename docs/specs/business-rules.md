@@ -76,7 +76,8 @@ suivent une échelle d'intensité partagée avec les zones FC (D-055) : voir
 - Série **continue** de la semaine de la première séance jusqu'à la semaine courante, **semaines vides incluses** (0 km).
 - Regroupement par **mois**, avec **total mensuel**.
 - Libellé « S48 » ; **badge « J-x »** quand une course cible approche ; **trait d'objectif** sur la barre.
-- Rattachement d'une semaine à cheval sur deux mois : non précisé dans le plan → OPEN (O-22).
+- Une semaine à cheval sur deux mois est rangée dans le **mois de son jeudi**, celui qui contient la majorité de ses
+  jours (règle d'ISO 8601 pour l'année) ; le total d'un mois est la somme de ses semaines — VALIDATED (D-064).
 
 ### 4.2 Barre hebdomadaire — VALIDATED (D-014)
 - La barre est découpée par **type de séance**, chaque séance pesant **sa distance totale** dans la couleur de son type.

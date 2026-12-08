@@ -63,7 +63,7 @@ export function weeksBetween(fromMonday: string, toMonday: string): number {
 
 /**
  * Month a week is listed under, as `YYYY-MM`: the month of its Thursday, i.e. the month holding
- * most of its days (ISO's own rule for the year). Proposed for O-22, which is still open.
+ * most of its days (ISO's own rule for the year), as decided in D-064.
  */
 export function monthOfWeek(monday: string): string {
   return addDays(monday, 3).slice(0, 7)

@@ -71,7 +71,7 @@ Mode d'emploi des vérifications restantes : [spikes/README.md](../../spikes/REA
 | Page de design system (graisses, échelle typographique, gris, composants, mouvement) | **Fait** : route `/design` (D-057), accent à 343° (D-058), **validée sur l'iPhone (D-059)** ; choix d'implémentation techniques encore PROPOSED ([overview.md](../architecture/overview.md#choix-dimplémentation-de-m1)) |
 | Maquette Accueil | **Construite** (`/mockups/home`, D-060), restructurée après le premier retour ; **traitement hybride validé (D-061)** |
 | Gestes natifs iOS (H-24) | Retour par glissement natif constaté (Safari et app installée) ; pull-to-refresh : Safari recharge nativement, l'app installée ne fait qu'un rebond ; conséquences en O-30 |
-| Maquette Semaines + sheet | **Construite le 2026-12-08** (`/mockups/weeks`) : liste par mois, sheet maison à deux détentes piloté par l'URL, pull-to-refresh dans l'app installée (D-063) ; **à valider sur l'iPhone**, avec O-22 (mois d'une semaine à cheval) |
+| Maquette Semaines + sheet | **Construite le 2026-12-08** (`/mockups/weeks`) : liste par mois, sheet maison à deux détentes piloté par l'URL, pull-to-refresh dans l'app installée (D-063) ; **à valider sur l'iPhone** ; semaine à cheval rangée dans le mois de son jeudi (D-064) |
 | Maquette Séance | À faire, débloquée (attribution D-062) ; les lignes de séance du sheet y mèneront |
 | Validation des maquettes sur l'iPhone (D-036) | En cours |
 

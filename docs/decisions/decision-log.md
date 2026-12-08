@@ -82,6 +82,7 @@
 | D-061 | Traitement hybride : filets pour les lectures, cartes pour ce qui s'ouvre | VALIDATED (remplace en partie D-020) | O-29 (2026-12-08) |
 | D-062 | Attribution Garmin : mention en texte sur la page Séance, hors démo | VALIDATED | O-03 (2026-12-08) |
 | D-063 | Gestes : natifs là où iOS les fournit, faits maison ailleurs | VALIDATED (précise D-044) | O-30 (2026-12-08) |
+| D-064 | Semaine à cheval sur deux mois : rangée dans le mois de son jeudi | VALIDATED | O-22 (2026-12-08) |
 
 ---
 
@@ -872,6 +873,20 @@
   - `overscroll-behavior: none` gardé.
 - **Conséquences** : la maquette Semaines + sheet est débloquée. Ordre des maquettes suivantes proposé par Claude
   (PROPOSED, non tranché) : Semaines + sheet, puis Séance.
+
+### D-064 — Semaine à cheval sur deux mois : rangée dans le mois de son jeudi
+- **Statut** : VALIDATED (2026-12-08, recommandation de Claude choisie, O-22). Réponse exacte du propriétaire : « pour
+  O-22 je valide le mois du jeudi ».
+- **Contexte** : la page Semaines regroupe les semaines par mois avec un total mensuel (D-032) ; le rattachement d'une
+  semaine à cheval n'était pas précisé. La consolidation avait proposé le mois du lundi (PROPOSED) ; la maquette
+  `/mockups/weeks` a montré le défaut : la semaine courante S49 (30 nov. – 6 déc. 2026) serait rangée en novembre alors
+  qu'elle compte six jours de décembre.
+- **Alternative étudiée** : le mois du lundi → REJECTED par le propriétaire.
+- **Décision** : une semaine est rangée dans le **mois de son jeudi**, c'est-à-dire celui qui contient la majorité de
+  ses jours ; c'est la règle qu'ISO 8601 applique déjà à l'année (la S53 de 2026 appartient à 2026 alors qu'elle finit
+  en 2027). Le **total d'un mois est la somme de ses semaines**, pour que les chiffres affichés s'additionnent.
+- **Conséquences** : règle reportée dans business-rules.md §4.1 ; déjà appliquée par la maquette
+  (`monthOfWeek` dans `src/client/mockups/calendar.ts`) ; à reprendre dans `src/domain/` au jalon M3.
 
 ---
 

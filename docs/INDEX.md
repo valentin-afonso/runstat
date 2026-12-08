@@ -16,7 +16,7 @@
   « Personal »**, pour **le propriétaire seul** + une **démo publique à données synthétiques** ; hébergement **0 €**
   (Cloudflare + Neon) ; vitrine portfolio.
 - **Prochaine étape** : M1, **validation sur l'iPhone de la maquette Semaines + sheet** (construite le 2026-12-08,
-  `/mockups/weeks`) et décision **O-22** (mois d'une semaine à cheval), puis **maquette Séance** — voir
+  `/mockups/weeks` ; mois d'une semaine à cheval tranché, D-064), puis **maquette Séance** — voir
   [planning/roadmap.md](planning/roadmap.md#avancement-de-m1-démarré-le-2026-12-07-d-053). Avant M2 : O-01 (domaine,
   lié aux passkeys).
 
@@ -68,8 +68,8 @@ Règles d'interprétation :
 | [architecture/overview.md](architecture/overview.md) | Stack, principes, schéma, rendu SPA, Worker (crons, queue, ingestion, décodeur FIT, sync, auth), client, sécurité, CI/CD, budgets free tier, **état actuel du code, écarts corrigés et choix d'implémentation PROPOSED de M0** | Toute décision ou tâche technique |
 | [architecture/data-model.md](architecture/data-model.md) | Tables Postgres, stores IndexedDB, clés KV, bucket R2, queue | Schéma, migrations, sync |
 | [research/external-facts.md](research/external-facts.md) | Faits vérifiés au 2026-11-30 avec sources : Garmin Personal (dont les endpoints du client officiel), Strava, Intervals.icu, Neon, Cloudflare, TanStack Start (constats sur le code installé), SDK FIT, pnpm ; réponses aux 6 questions initiales | Vérifier une contrainte externe |
-| [decisions/decision-log.md](decisions/decision-log.md) | 63 décisions (contexte, problème, alternatives, raisons, conséquences, statut) + options écartées | Savoir ce qui est décidé et pourquoi |
-| [open-questions.md](open-questions.md) | 30 questions (13 encore ouvertes), 26 hypothèses (résultats des spikes M0), 12 contradictions (C-06 à clarifier, C-12 à traiter en M2), informations manquantes | Savoir ce qui reste à trancher ou à vérifier |
+| [decisions/decision-log.md](decisions/decision-log.md) | 64 décisions (contexte, problème, alternatives, raisons, conséquences, statut) + options écartées | Savoir ce qui est décidé et pourquoi |
+| [open-questions.md](open-questions.md) | 30 questions (12 encore ouvertes), 26 hypothèses (résultats des spikes M0), 12 contradictions (C-06 à clarifier, C-12 à traiter en M2), informations manquantes | Savoir ce qui reste à trancher ou à vérifier |
 | [planning/roadmap.md](planning/roadmap.md) | Prérequis, jalons M0–M6 (avancement de M0), stratégie de vérification | Planifier ou démarrer un jalon |
 | [history/2026-11-30-grilling-session.md](history/2026-11-30-grilling-session.md) | Demande d'ouverture verbatim, déroulé, réponses exactes aux 37 questions, clôture | Retrouver la formulation exacte d'une demande ou d'une réponse |
 | [history/2026-11-30-m0-implementation.md](history/2026-11-30-m0-implementation.md) | Session d'implémentation du jalon M0 : demande verbatim, réponse à O-23, réalisations, constats, reste à faire | Savoir ce qui a été fait en M0 et pourquoi |
