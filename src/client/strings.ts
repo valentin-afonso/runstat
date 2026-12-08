@@ -25,6 +25,7 @@ export const strings = {
     perKm: '/km',
     bpm: 'bpm',
     meters: 'm',
+    spm: 'pas/min',
   },
   sessionTypes: {
     recovery: 'Récup',
@@ -60,6 +61,70 @@ export const strings = {
       zones: 'Zones FC',
       zonesNote: 'Temps passé dans chaque zone, toutes séances de la semaine.',
     },
+  },
+  activity: {
+    /** Label of the back button: the screen the page was pushed from. */
+    backToWeek: (n: number) => `Semaine ${n}`,
+    backToHome: 'Accueil',
+    notFound: 'Séance introuvable.',
+    road: 'Route',
+    time: 'Durée',
+    avgPace: 'Allure moy.',
+    avgHr: 'FC moy.',
+    maxHr: 'FC max',
+    climb: 'D+',
+    cadence: 'Cadence',
+    type: 'Type',
+    typeLabel: 'Type de la séance',
+    auto: 'Classée automatiquement',
+    corrected: 'Corrigée à la main',
+    autoWas: (type: string) => `Le classement automatique donne ${type} :`,
+    resetType: 'Revenir au type automatique',
+    reasons: {
+      raceEvent: 'Garmin l’a enregistrée comme une course.',
+      intervals: (reps: number, meters: string) =>
+        `séance structurée, ${reps} répétitions de ${meters} m.`,
+      threshold: (blocks: number, km: number) =>
+        blocks > 1
+          ? `séance structurée, ${blocks} blocs de ${km} km à allure seuil.`
+          : `séance structurée, un bloc de ${km} km à allure seuil.`,
+      recovery: 'effet d’entraînement Garmin « récupération ».',
+      climb: (metersPerKm: number) => `${metersPerKm} m de D+ par km, au-delà de 20.`,
+      long: (km: string, averageKm: string) =>
+        `${km} km, plus de 1,5 fois la distance moyenne de tes séances des 8 dernières semaines (${averageKm} km).`,
+      hardZones: (share: string) => `${share} du temps en zone 4 ou 5, au-delà de 20 %.`,
+      default: 'aucune autre règle ne s’applique, EF par défaut.',
+    },
+    route: 'Parcours',
+    routeLabel: (km: string) => `Tracé du parcours, boucle de ${km} km`,
+    routeNote: 'Tracé seul sur un quadrillage de 1 km : le fond de carte viendra avec MapLibre.',
+    start: 'Départ et arrivée',
+    profile: 'Profil',
+    profileHint: 'Glisse le doigt sur le profil pour lire chaque point.',
+    atKm: (km: string) => `au km ${km}`,
+    average: 'moy.',
+    pace: 'Allure',
+    hr: 'FC',
+    altitude: 'Altitude',
+    range: (metric: string, low: string, high: string, unit: string) =>
+      `${metric} de ${low} à ${high} ${unit}`,
+    zones: 'Zones FC',
+    efShare: 'En zone EF',
+    efLimit: (bpm: number) => `FC sous ${bpm} bpm, le haut de la zone 2.`,
+    zoneRangeBelow: (bpm: number) => `< ${bpm}`,
+    // Barlow's latin subset has no ≥ (D-054).
+    zoneRangeAbove: (bpm: number) => `${bpm}+`,
+    laps: 'Tours',
+    lapsView: 'Afficher',
+    lapsOptions: { laps: 'Tours', splits: 'Km' },
+    lapKinds: {
+      warmup: 'Échauffement',
+      rest: 'Récupération',
+      cooldown: 'Retour au calme',
+      active: (n: number) => `Effort ${n}`,
+    },
+    columns: { lap: 'Tour', km: 'km', time: 'Temps', pace: 'Allure', hr: 'FC' },
+    source: 'Source : Garmin Connect',
   },
   sheet: {
     close: 'Fermer',
@@ -117,7 +182,6 @@ export const strings = {
     weeks: 'Semaines et sheet',
     activity: 'Séance',
     gestures: 'Test des gestes natifs (H-24)',
-    pending: 'à venir',
     design: 'Design system',
     gesturesPage: {
       title: 'Gestes natifs',

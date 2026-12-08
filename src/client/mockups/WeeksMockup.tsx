@@ -14,20 +14,23 @@ import {
   formatWeekRange,
 } from '#/client/format'
 import { strings } from '#/client/strings'
-import { BottomSheet } from '#/client/ui/BottomSheet'
+import { BottomSheet, type Detent, unlockPageScroll } from '#/client/ui/BottomSheet'
 import { Button } from '#/client/ui/Button'
 import { CountdownBadge } from '#/client/ui/CountdownBadge'
 import { Field } from '#/client/ui/Field'
 import { ChevronIcon } from '#/client/ui/icons'
 import { PullToRefresh } from '#/client/ui/PullToRefresh'
+import { isPlainClick, navigateWithTransition } from '#/client/ui/page-transition'
 import { Readout } from '#/client/ui/Readout'
 import { TypeLabel } from '#/client/ui/SessionType'
 import { type KmByType, WeekBar, WeekRow } from '#/client/ui/WeekBar'
 import { ZoneBar } from '#/client/ui/ZoneBar'
-import { SESSION_TYPES } from '#/domain/session-type'
+import { SESSION_TYPES, type SessionType } from '#/domain/session-type'
 import { addDays, isoWeekOf, mondayOf, monthOfWeek, weeksBetween } from './calendar'
 import { type MockSession, type MockWeek, TODAY, weeksFixture } from './fixtures'
 import { MockupScreen } from './MockupScreen'
+import { mockupNavigation } from './navigation'
+import { useSessionTypes } from './session-types'
 
 const { defaultGoalKm, race, weeks } = weeksFixture
 const RACE_MONDAY = mondayOf(isoWeekOf(race.date))
@@ -37,9 +40,14 @@ const CURRENT_YEAR = Number(TODAY.slice(0, 4))
 /** Simulated sync of the mockup's pull-to-refresh. */
 const SYNC_MS = 1200
 
-function kmByTypeOf(sessions: readonly MockSession[]): KmByType {
+type TypeOf = (session: MockSession) => SessionType
+
+function kmByTypeOf(sessions: readonly MockSession[], typeOf: TypeOf): KmByType {
   const km: KmByType = {}
-  for (const session of sessions) km[session.type] = (km[session.type] ?? 0) + session.km
+  for (const session of sessions) {
+    const type = typeOf(session)
+    km[type] = (km[type] ?? 0) + session.km
+  }
   return km
 }
 
@@ -93,8 +101,7 @@ export function WeeksMockup() {
   const { week: openId } = useSearch({ from: '/mockups/weeks' })
   const navigate = useNavigate()
   const router = useRouter()
-  /** Week opened by a tap in this list: closing goes back in history rather than adding to it. */
-  const openedFromList = useRef<string | null>(null)
+  const { typeOf } = useSessionTypes()
   const [goals, setGoals] = useState<Record<string, number>>(() =>
     Object.fromEntries(weeks.flatMap((w) => (w.goalKm === undefined ? [] : [[w.id, w.goalKm]]))),
   )
@@ -106,8 +113,9 @@ export function WeeksMockup() {
   const currentBeforeRace = beforeRace(weeks[0].monday)
 
   const close = () => {
-    if (openedFromList.current === openId) {
-      openedFromList.current = null
+    mockupNavigation.sheet = null
+    if (mockupNavigation.weekFromList === openId) {
+      mockupNavigation.weekFromList = null
       router.history.back()
     } else {
       navigate({ to: '/mockups/weeks', search: {}, replace: true })
@@ -159,14 +167,15 @@ export function WeeksMockup() {
                         to="/mockups/weeks"
                         search={{ week: week.id }}
                         onClick={() => {
-                          openedFromList.current = week.id
+                          mockupNavigation.weekFromList = week.id
+                          mockupNavigation.sheet = null
                         }}
                         className="-mx-2 block rounded-md px-2 py-1 transition-colors duration-(--motion-fast) active:bg-raised"
                       >
                         <WeekRow
                           week={t.label(week.number)}
                           note={countdown === null ? undefined : t.beforeRace(countdown)}
-                          km={kmByTypeOf(week.sessions)}
+                          km={kmByTypeOf(week.sessions, typeOf)}
                           goalKm={goalOf(week)}
                           scaleKm={scaleKm}
                           selected={week.id === openId}
@@ -185,6 +194,7 @@ export function WeeksMockup() {
         <WeekSheet
           key={open.id}
           week={open}
+          typeOf={typeOf}
           goalKm={goalOf(open)}
           onGoalChange={(km) => setGoal(open.id, km)}
           onDismissed={close}
@@ -196,6 +206,7 @@ export function WeeksMockup() {
 
 interface WeekSheetProps {
   week: MockWeek
+  typeOf: TypeOf
   goalKm: number
   /** `null` goes back to the default goal (D-022). */
   onGoalChange: (km: number | null) => void
@@ -203,13 +214,31 @@ interface WeekSheetProps {
 }
 
 /** Sheet of a week (D-038): totals and sessions at half height, the rest at full height. */
-function WeekSheet({ week, goalKm, onGoalChange, onDismissed }: WeekSheetProps) {
+function WeekSheet({ week, typeOf, goalKm, onGoalChange, onDismissed }: WeekSheetProps) {
   const t = strings.weeks.detail
   const u = strings.units
   const titleId = useId()
+  const router = useRouter()
+  const navigate = useNavigate()
+  // Coming back from a session page: shown again as it was left (D-063), read once.
+  const [restore] = useState(() =>
+    mockupNavigation.sheet?.weekId === week.id ? mockupNavigation.sheet : null,
+  )
+  const detent = useRef<Detent>(restore?.detent ?? 'half')
   const summary = summarize(week.sessions)
   const km = totalKm(week.sessions)
-  const kmByType = kmByTypeOf(week.sessions)
+  const kmByType = kmByTypeOf(week.sessions, typeOf)
+
+  /** Pushes the session page (D-038), remembering the sheet to show again on the way back. */
+  const openSession = (session: MockSession) => {
+    mockupNavigation.sheet = { weekId: week.id, detent: detent.current }
+    mockupNavigation.pushed = { sessionId: session.id, from: 'week' }
+    // Before the transition: the page leaves, and WebKit must not see its overflow change mid-way.
+    unlockPageScroll()
+    navigateWithTransition(router, 'push', () =>
+      navigate({ to: '/mockups/activities/$id', params: { id: session.id } }),
+    )
+  }
   const countdown = beforeRace(week.monday)
   const range = formatWeekRange(week.monday, addDays(week.monday, 6))
 
@@ -217,6 +246,11 @@ function WeekSheet({ week, goalKm, onGoalChange, onDismissed }: WeekSheetProps) 
     <BottomSheet
       titleId={titleId}
       onDismissed={onDismissed}
+      initialDetent={restore?.detent}
+      instant={restore !== null}
+      onDetentChange={(next) => {
+        detent.current = next
+      }}
       header={
         <>
           <h2 id={titleId} className="text-title font-semibold">
@@ -294,28 +328,39 @@ function WeekSheet({ week, goalKm, onGoalChange, onDismissed }: WeekSheetProps) 
       {week.sessions.length > 0 && (
         <section className="mt-6">
           <h3 className="text-body font-semibold">{t.sessions}</h3>
-          {/* Each row will open the session page (D-038), whose mockup comes next. */}
+          {/* Each row pushes the session page (D-038). */}
           <ul className="mt-1 divide-y divide-rule">
             {week.sessions.map((session) => (
-              <li key={session.id} className="flex items-center gap-3 py-2">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-3 text-body-s">
-                    <TypeLabel type={session.type} />
-                    <span className="figures whitespace-nowrap">
-                      <span className="text-readout-m font-medium">{formatKm(session.km)}</span>
-                      <span className="ml-1 text-label text-ink-2">{u.km}</span>
-                    </span>
+              <li key={session.id}>
+                <Link
+                  to="/mockups/activities/$id"
+                  params={{ id: session.id }}
+                  onClick={(event) => {
+                    if (!isPlainClick(event)) return
+                    event.preventDefault()
+                    openSession(session)
+                  }}
+                  className="-mx-2 flex items-center gap-3 rounded-md px-2 py-2 transition-colors duration-(--motion-fast) active:bg-raised"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-3 text-body-s">
+                      <TypeLabel type={typeOf(session)} />
+                      <span className="figures whitespace-nowrap">
+                        <span className="text-readout-m font-medium">{formatKm(session.km)}</span>
+                        <span className="ml-1 text-label text-ink-2">{u.km}</span>
+                      </span>
+                    </div>
+                    <p className="figures mt-0.5 text-label text-ink-2">
+                      {[
+                        formatWeekdayDay(session.date),
+                        formatDuration(session.seconds),
+                        `${formatPace(session.seconds / session.km)} ${u.perKm}`,
+                        `${session.avgHr} ${u.bpm}`,
+                      ].join(' · ')}
+                    </p>
                   </div>
-                  <p className="figures mt-0.5 text-label text-ink-2">
-                    {[
-                      formatWeekdayDay(session.date),
-                      formatDuration(session.seconds),
-                      `${formatPace(session.seconds / session.km)} ${u.perKm}`,
-                      `${session.avgHr} ${u.bpm}`,
-                    ].join(' · ')}
-                  </p>
-                </div>
-                <ChevronIcon className="size-5 shrink-0 text-ink-3" />
+                  <ChevronIcon className="size-5 shrink-0 text-ink-3" />
+                </Link>
               </li>
             ))}
           </ul>

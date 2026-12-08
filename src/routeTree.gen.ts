@@ -14,6 +14,7 @@ import { Route as DesignRouteImport } from './routes/design'
 import { Route as MockupsIndexRouteImport } from './routes/mockups/index'
 import { Route as MockupsHomeRouteImport } from './routes/mockups/home'
 import { Route as MockupsWeeksRouteImport } from './routes/mockups/weeks'
+import { Route as MockupsActivitiesIdRouteImport } from './routes/mockups/activities/$id'
 import { Route as MockupsGesturesIndexRouteImport } from './routes/mockups/gestures/index'
 import { Route as MockupsGesturesDetailRouteImport } from './routes/mockups/gestures/detail'
 
@@ -42,6 +43,11 @@ const MockupsWeeksRoute = MockupsWeeksRouteImport.update({
   path: '/mockups/weeks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MockupsActivitiesIdRoute = MockupsActivitiesIdRouteImport.update({
+  id: '/mockups/activities/$id',
+  path: '/mockups/activities/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MockupsGesturesIndexRoute = MockupsGesturesIndexRouteImport.update({
   id: '/mockups/gestures/',
   path: '/mockups/gestures/',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/mockups/home': typeof MockupsHomeRoute
   '/mockups/weeks': typeof MockupsWeeksRoute
   '/mockups/': typeof MockupsIndexRoute
+  '/mockups/activities/$id': typeof MockupsActivitiesIdRoute
   '/mockups/gestures/detail': typeof MockupsGesturesDetailRoute
   '/mockups/gestures/': typeof MockupsGesturesIndexRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/mockups/home': typeof MockupsHomeRoute
   '/mockups/weeks': typeof MockupsWeeksRoute
   '/mockups': typeof MockupsIndexRoute
+  '/mockups/activities/$id': typeof MockupsActivitiesIdRoute
   '/mockups/gestures/detail': typeof MockupsGesturesDetailRoute
   '/mockups/gestures': typeof MockupsGesturesIndexRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/mockups/home': typeof MockupsHomeRoute
   '/mockups/weeks': typeof MockupsWeeksRoute
   '/mockups/': typeof MockupsIndexRoute
+  '/mockups/activities/$id': typeof MockupsActivitiesIdRoute
   '/mockups/gestures/detail': typeof MockupsGesturesDetailRoute
   '/mockups/gestures/': typeof MockupsGesturesIndexRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/mockups/home'
     | '/mockups/weeks'
     | '/mockups/'
+    | '/mockups/activities/$id'
     | '/mockups/gestures/detail'
     | '/mockups/gestures/'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/mockups/home'
     | '/mockups/weeks'
     | '/mockups'
+    | '/mockups/activities/$id'
     | '/mockups/gestures/detail'
     | '/mockups/gestures'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/mockups/home'
     | '/mockups/weeks'
     | '/mockups/'
+    | '/mockups/activities/$id'
     | '/mockups/gestures/detail'
     | '/mockups/gestures/'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   MockupsHomeRoute: typeof MockupsHomeRoute
   MockupsWeeksRoute: typeof MockupsWeeksRoute
   MockupsIndexRoute: typeof MockupsIndexRoute
+  MockupsActivitiesIdRoute: typeof MockupsActivitiesIdRoute
   MockupsGesturesDetailRoute: typeof MockupsGesturesDetailRoute
   MockupsGesturesIndexRoute: typeof MockupsGesturesIndexRoute
 }
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MockupsWeeksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mockups/activities/$id': {
+      id: '/mockups/activities/$id'
+      path: '/mockups/activities/$id'
+      fullPath: '/mockups/activities/$id'
+      preLoaderRoute: typeof MockupsActivitiesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mockups/gestures/': {
       id: '/mockups/gestures/'
       path: '/mockups/gestures'
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   MockupsHomeRoute: MockupsHomeRoute,
   MockupsWeeksRoute: MockupsWeeksRoute,
   MockupsIndexRoute: MockupsIndexRoute,
+  MockupsActivitiesIdRoute: MockupsActivitiesIdRoute,
   MockupsGesturesDetailRoute: MockupsGesturesDetailRoute,
   MockupsGesturesIndexRoute: MockupsGesturesIndexRoute,
 }

@@ -1,10 +1,14 @@
 import { Link } from '@tanstack/react-router'
 import { strings } from '#/client/strings'
 import { ChevronIcon } from '#/client/ui/icons'
+import { homeFixture } from './fixtures'
 
 const rowClass = 'flex min-h-12 items-center justify-between gap-3 py-2'
 
-/** List of the M1 mockups (D-060); screens not built yet are listed as pending. */
+/** The session page shown from this list: the last session of the current week. */
+const SESSION_ID = homeFixture.week.sessions[homeFixture.week.sessions.length - 1].id
+
+/** List of the M1 mockups (D-060). */
 export function MockupsIndex() {
   const t = strings.mockups
   return (
@@ -20,10 +24,10 @@ export function MockupsIndex() {
           {t.weeks}
           <ChevronIcon className="size-5 text-ink-3" />
         </Link>
-        <span className={`${rowClass} text-ink-3`}>
+        <Link to="/mockups/activities/$id" params={{ id: SESSION_ID }} className={rowClass}>
           {t.activity}
-          <span className="text-label">{t.pending}</span>
-        </span>
+          <ChevronIcon className="size-5 text-ink-3" />
+        </Link>
         <Link to="/mockups/gestures" className={rowClass}>
           {t.gestures}
           <ChevronIcon className="size-5 text-ink-3" />

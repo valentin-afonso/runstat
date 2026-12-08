@@ -1,3 +1,4 @@
+import { useNavigate, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import {
   daysBetween,
@@ -12,13 +13,17 @@ import { strings } from '#/client/strings'
 import { ConfidenceMeter } from '#/client/ui/ConfidenceMeter'
 import { CountdownBadge } from '#/client/ui/CountdownBadge'
 import { ChevronIcon, SettingsIcon } from '#/client/ui/icons'
+import { isPlainClick, navigateWithTransition } from '#/client/ui/page-transition'
 import { Readout } from '#/client/ui/Readout'
 import { TypeChip } from '#/client/ui/SessionType'
 import type { KmByType } from '#/client/ui/WeekBar'
 import { WeekBar } from '#/client/ui/WeekBar'
 import { WeekDays } from '#/client/ui/WeekDays'
-import { homeFixture, TODAY } from './fixtures'
+import { addDays } from './calendar'
+import { homeFixture, TODAY, weeksFixture } from './fixtures'
 import { MockupScreen } from './MockupScreen'
+import { mockupNavigation } from './navigation'
+import { useSessionTypes } from './session-types'
 
 /** U+2212, present in Barlow (D-054). */
 const MINUS = String.fromCharCode(0x2212)
@@ -27,6 +32,8 @@ interface BlockProps {
   title: ReactNode
   /** Whether the block opens another screen (last session, target race). */
   opens?: boolean
+  /** Opens the screen, when it exists in the mockups; the block is then a link. */
+  link?: { href: string; onOpen: () => void }
   first?: boolean
   aside?: ReactNode
   children: ReactNode
@@ -36,10 +43,10 @@ interface BlockProps {
  * A titled block of the home screen (D-061): readouts are separated by a rule and space, and only a
  * block that opens another screen sits on a card, which tells that it can be touched.
  */
-function Block({ title, opens = false, first = false, aside, children }: BlockProps) {
+function Block({ title, opens = false, link, first = false, aside, children }: BlockProps) {
   const frame = opens ? 'mt-8 card p-4' : first ? 'mt-5' : 'mt-8 border-t border-rule pt-5'
-  return (
-    <section className={frame}>
+  const content = (
+    <>
       <div className="flex items-center justify-between gap-3">
         <h2 className="min-w-0 text-body font-semibold">{title}</h2>
         <div className="flex shrink-0 items-center gap-2">
@@ -48,7 +55,22 @@ function Block({ title, opens = false, first = false, aside, children }: BlockPr
         </div>
       </div>
       <div className="mt-3">{children}</div>
-    </section>
+    </>
+  )
+  return link ? (
+    <a
+      href={link.href}
+      className={`${frame} block transition-opacity duration-(--motion-fast) active:opacity-70`}
+      onClick={(event) => {
+        if (!isPlainClick(event)) return
+        event.preventDefault()
+        link.onOpen()
+      }}
+    >
+      {content}
+    </a>
+  ) : (
+    <section className={frame}>{content}</section>
   )
 }
 
@@ -56,11 +78,31 @@ function Block({ title, opens = false, first = false, aside, children }: BlockPr
 export function HomeMockup() {
   const t = strings.dashboard
   const u = strings.units
-  const { week, race, vo2max, efPace, records, longestRun, lastSession } = homeFixture
+  const { week, todayIndex, race, vo2max, efPace, records, longestRun } = homeFixture
+  const { typeOf } = useSessionTypes()
+  const router = useRouter()
+  const navigate = useNavigate()
+  const goalKm = week.goalKm ?? weeksFixture.defaultGoalKm
+  const lastSession = week.sessions[week.sessions.length - 1]
+  const lastHref = router.buildLocation({
+    to: '/mockups/activities/$id',
+    params: { id: lastSession.id },
+  }).href
+
+  // Distance of each day, Monday to Sunday (D-021), in the type of its session.
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = addDays(week.monday, index)
+    const runs = week.sessions.filter((session) => session.date === date)
+    if (runs.length === 0) return null
+    const km = runs.reduce((sum, run) => sum + run.km, 0)
+    const longest = runs.reduce((a, b) => (b.km > a.km ? b : a))
+    return { type: typeOf(longest), km }
+  })
 
   const kmByType: KmByType = {}
-  for (const day of week.days) {
-    if (day) kmByType[day.type] = (kmByType[day.type] ?? 0) + day.km
+  for (const session of week.sessions) {
+    const type = typeOf(session)
+    kmByType[type] = (kmByType[type] ?? 0) + session.km
   }
   const weekKm = Object.values(kmByType).reduce((sum, km) => sum + (km ?? 0), 0)
   const trend = efPace.trendSecondsPerKm
@@ -93,20 +135,12 @@ export function HomeMockup() {
       </header>
 
       <Block first title={t.week(week.number)}>
-        <Readout
-          size="xl"
-          value={formatKm(weekKm)}
-          unit={`/ ${formatNumber(week.goalKm)} ${u.km}`}
-        />
+        <Readout size="xl" value={formatKm(weekKm)} unit={`/ ${formatNumber(goalKm)} ${u.km}`} />
         <div className="mt-3">
-          <WeekBar
-            km={kmByType}
-            goalKm={week.goalKm}
-            scaleKm={Math.max(week.goalKm, weekKm) * 1.1}
-          />
+          <WeekBar km={kmByType} goalKm={goalKm} scaleKm={Math.max(goalKm, weekKm) * 1.1} />
         </div>
         <div className="mt-5">
-          <WeekDays days={week.days} todayIndex={week.todayIndex} />
+          <WeekDays days={days} todayIndex={todayIndex} />
         </div>
       </Block>
 
@@ -163,9 +197,21 @@ export function HomeMockup() {
         </dl>
       </Block>
 
-      <Block opens title={t.lastSession}>
+      <Block
+        opens
+        title={t.lastSession}
+        link={{
+          href: lastHref,
+          onOpen: () => {
+            mockupNavigation.pushed = { sessionId: lastSession.id, from: 'home' }
+            navigateWithTransition(router, 'push', () =>
+              navigate({ to: '/mockups/activities/$id', params: { id: lastSession.id } }),
+            )
+          },
+        }}
+      >
         <div className="flex items-center gap-2">
-          <TypeChip type={lastSession.type} />
+          <TypeChip type={typeOf(lastSession)} />
           <span className="figures text-body-s text-ink-2">
             {formatShortDate(lastSession.date)} · {lastSession.startTime}
           </span>

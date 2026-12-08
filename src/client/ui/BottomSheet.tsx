@@ -11,7 +11,7 @@ import { strings } from '#/client/strings'
 import { animateSpring, nearest, PROJECTION_S, rubberBand, VelocityTracker } from './gesture'
 import { CloseIcon } from './icons'
 
-type Detent = 'half' | 'full'
+export type Detent = 'half' | 'full'
 type Position = Detent | 'closed'
 
 /** Sheet kept below the screen edge, so that an upward overdrag never uncovers a gap. */
@@ -26,6 +26,26 @@ const HALF_GAP_PX = 16
 const DIM_OPACITY = 0.6
 /** Below this, a move is still a tap. */
 const SLOP_PX = 3
+
+/** Page overflow saved while a sheet locks the page's scroll; `null` when unlocked. */
+let lockedOverflow: string | null = null
+
+function lockPageScroll() {
+  if (lockedOverflow !== null) return
+  lockedOverflow = document.documentElement.style.overflow
+  document.documentElement.style.overflow = 'hidden'
+}
+
+/**
+ * Gives the page its scroll back. The sheet does it when it goes; call it before leaving the page
+ * from inside a sheet with a view transition: WebKit was seen to crash when the root's overflow
+ * changes while the transition swaps the pages (Playwright WebKit, 2026-12-08).
+ */
+export function unlockPageScroll() {
+  if (lockedOverflow === null) return
+  document.documentElement.style.overflow = lockedOverflow
+  lockedOverflow = null
+}
 
 interface BottomSheetProps {
   /** Id of the element that names the sheet (its title, inside `header`). */
@@ -42,6 +62,15 @@ interface BottomSheetProps {
    * iOS back swipe, D-063) unmounts it directly, without animation: iOS has already animated.
    */
   onDismissed: () => void
+  /** Detent to open at; `half` unless the sheet is shown again as it was left. */
+  initialDetent?: Detent
+  /**
+   * Shows the sheet in place, without the opening animation: when coming back to a page that had
+   * it open, which iOS has already animated (D-063).
+   */
+  instant?: boolean
+  /** Told when the sheet settles on a detent. */
+  onDetentChange?: (detent: Detent) => void
 }
 
 /**
@@ -49,7 +78,16 @@ interface BottomSheetProps {
  * any time and by the content when it cannot scroll further, released with momentum on a spring,
  * dismissed by dragging down, the close button, the backdrop or Escape.
  */
-export function BottomSheet({ titleId, header, children, more, onDismissed }: BottomSheetProps) {
+export function BottomSheet({
+  titleId,
+  header,
+  children,
+  more,
+  onDismissed,
+  initialDetent = 'half',
+  instant = false,
+  onDetentChange,
+}: BottomSheetProps) {
   const t = strings.sheet
   const sheetRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
@@ -58,8 +96,9 @@ export function BottomSheet({ titleId, header, children, more, onDismissed }: Bo
   const moreRef = useRef<HTMLDivElement>(null)
   const safeBottomRef = useRef<HTMLDivElement>(null)
 
-  const [detent, setDetent] = useState<Detent>('half')
-  const detentRef = useRef<Detent>('half')
+  const [detent, setDetent] = useState<Detent>(initialDetent)
+  const detentRef = useRef<Detent>(initialDetent)
+  const opening = useRef({ detent: initialDetent, instant })
   /** Visible height at full detent, and translation of the half detent. */
   const geometry = useRef({ height: 0, halfY: 0 })
   const y = useRef(0)
@@ -69,6 +108,8 @@ export function BottomSheet({ titleId, header, children, more, onDismissed }: Bo
   const closing = useRef(false)
   const dismissed = useRef(onDismissed)
   dismissed.current = onDismissed
+  const detentChanged = useRef(onDetentChange)
+  detentChanged.current = onDetentChange
 
   const yOf = useCallback((position: Position) => {
     const { height, halfY } = geometry.current
@@ -109,6 +150,7 @@ export function BottomSheet({ titleId, header, children, more, onDismissed }: Bo
       else {
         detentRef.current = position
         setDetent(position)
+        detentChanged.current?.(position)
         if (position === 'half') scrollerRef.current?.scrollTo({ top: 0 })
       }
       animating.current = true
@@ -151,11 +193,16 @@ export function BottomSheet({ titleId, header, children, more, onDismissed }: Bo
     [apply],
   )
 
-  // Opening: measured while hidden below the screen, then sprung to the half detent.
+  // Opening: measured while hidden below the screen, then sprung to its detent, or put there
+  // before the first paint when the sheet is shown again as it was left.
   useLayoutEffect(() => {
     measure()
-    apply(yOf('closed'))
-    settle('half')
+    const { detent: first, instant: inPlace } = opening.current
+    if (inPlace) apply(yOf(first))
+    else {
+      apply(yOf('closed'))
+      settle(first)
+    }
     return () => stop.current?.()
   }, [measure, apply, yOf, settle])
 
@@ -174,9 +221,7 @@ export function BottomSheet({ titleId, header, children, more, onDismissed }: Bo
 
   // Modal behaviour: page scroll locked, focus moved in and given back, Escape closes.
   useEffect(() => {
-    const root = document.documentElement
-    const overflow = root.style.overflow
-    root.style.overflow = 'hidden'
+    lockPageScroll()
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
     sheetRef.current?.focus({ preventScroll: true })
     const onKey = (event: KeyboardEvent) => {
@@ -191,7 +236,7 @@ export function BottomSheet({ titleId, header, children, more, onDismissed }: Bo
     document.addEventListener('keydown', onKey)
     document.addEventListener('focusin', onFocusIn)
     return () => {
-      root.style.overflow = overflow
+      unlockPageScroll()
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('focusin', onFocusIn)
       previous?.focus({ preventScroll: true })

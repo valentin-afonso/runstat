@@ -85,3 +85,81 @@ test('a deep link opens an empty week, and Escape closes it', async ({ page }) =
   await expect(page).toHaveURL(/\/mockups\/weeks$/)
   expect(errors).toEqual([])
 })
+
+test('a session of the week sheet pushes its page, and back shows the sheet again (D-038)', async ({
+  page,
+}) => {
+  const errors = trackErrors(page)
+  await page.goto('/mockups/weeks')
+  await page.getByRole('link', { name: /S49/ }).click()
+  await page
+    .getByRole('dialog', { name: 'Semaine 49' })
+    .getByRole('link', { name: /Sortie longue/ })
+    .click()
+  await expect(page).toHaveURL(/\/mockups\/activities\/2026-W49-6$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Dimanche 6 décembre' })).toBeVisible()
+  await expect(page.getByText('18,3', { exact: true })).toBeVisible()
+  // A steady run: one lap per kilometre, the last one shorter, under a header row.
+  await expect(page.getByRole('region', { name: 'Tours' }).getByRole('row')).toHaveCount(20)
+  // Garmin attribution (D-062).
+  await expect(page.getByText('Source : Garmin Connect')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Semaine 49' }).click()
+  await expect(page).toHaveURL(/week=2026-W49/)
+  await expect(page.getByRole('dialog', { name: 'Semaine 49' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('the type of a session changes in one tap and shows in the week sheet (D-013)', async ({
+  page,
+}) => {
+  const errors = trackErrors(page)
+  await page.goto('/mockups/weeks?week=2026-W49')
+  const sheet = page.getByRole('dialog', { name: 'Semaine 49' })
+  await sheet.getByRole('link', { name: /Sortie longue/ }).click()
+
+  const picker = page.getByRole('radiogroup', { name: 'Type de la séance' })
+  await expect(picker.getByRole('radio', { name: 'Sortie longue' })).toBeChecked()
+  await expect(page.getByText(/^Classée automatiquement/)).toBeVisible()
+  await picker.getByText('EF', { exact: true }).click()
+  await expect(picker.getByRole('radio', { name: 'EF' })).toBeChecked()
+  await expect(page.getByText(/^Corrigée à la main/)).toBeVisible()
+
+  await page.getByRole('button', { name: 'Semaine 49' }).click()
+  await expect(sheet).toBeVisible()
+  await expect(sheet.getByRole('link', { name: /Sortie longue/ })).toHaveCount(0)
+
+  await sheet.getByRole('link', { name: /18,3/ }).click()
+  await page.getByRole('button', { name: 'Revenir au type automatique' }).click()
+  await expect(picker.getByRole('radio', { name: 'Sortie longue' })).toBeChecked()
+  expect(errors).toEqual([])
+})
+
+test('a structured session lists its steps, and a deep link goes back to its week', async ({
+  page,
+}) => {
+  const errors = trackErrors(page)
+  await page.goto('/mockups/activities/2026-W49-2')
+  const laps = page.getByRole('region', { name: 'Tours' })
+  await expect(laps.getByText('Échauffement')).toBeVisible()
+  await expect(laps.getByText('Effort 1', { exact: true })).toBeVisible()
+  await laps.getByText('Km', { exact: true }).click()
+  // 10.2 km: ten kilometres and a last 200 m, under a header row.
+  await expect(laps.getByRole('row')).toHaveCount(12)
+
+  await page.getByRole('button', { name: 'Semaine 49' }).click()
+  await expect(page.getByRole('dialog', { name: 'Semaine 49' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('the last session of the home screen opens its page and back returns home', async ({
+  page,
+}) => {
+  const errors = trackErrors(page)
+  await page.goto('/mockups/home')
+  await page.getByRole('link', { name: /Dernière séance/ }).click()
+  await expect(page).toHaveURL(/\/mockups\/activities\/2026-W49-6$/)
+  await page.getByRole('button', { name: 'Accueil' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Accueil' })).toBeVisible()
+  expect(errors).toEqual([])
+})

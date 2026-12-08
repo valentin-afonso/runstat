@@ -129,12 +129,15 @@
     /* Motion (proposed): short, decelerating; cancelled when the user asks for reduced motion. */
     --motion-fast: 120ms;
     --motion-base: 220ms;
+    /* A pushed page (D-038), close to the duration of an iOS push. */
+    --motion-page: 350ms;
   }
 
   @media (prefers-reduced-motion: reduce) {
     :root {
       --motion-fast: 0ms;
       --motion-base: 0ms;
+      --motion-page: 0ms;
     }
   }
 
@@ -161,4 +164,61 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
+}
+
+/*
+ * Page push and pop (D-038), run by src/client/ui/page-transition.ts: the new page slides in from
+ * the right over the old one, which moves a third of the way and dims, as on iOS; pop plays it
+ * backwards. Never for the iOS back swipe, which animates by itself (D-063).
+ */
+@keyframes page-enter {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes page-cover {
+  to {
+    transform: translateX(-30%);
+    opacity: 0.5;
+  }
+}
+
+@keyframes page-leave {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes page-uncover {
+  from {
+    transform: translateX(-30%);
+    opacity: 0.5;
+  }
+}
+
+html[data-page-transition]::view-transition-old(root),
+html[data-page-transition]::view-transition-new(root) {
+  animation-duration: var(--motion-page);
+  animation-timing-function: var(--ease-instrument);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+
+html[data-page-transition="push"]::view-transition-old(root) {
+  animation-name: page-cover;
+}
+
+html[data-page-transition="push"]::view-transition-new(root) {
+  animation-name: page-enter;
+}
+
+/* Pop: the leaving page slides out on top, the page underneath comes back. */
+html[data-page-transition="pop"]::view-transition-old(root) {
+  z-index: 1;
+  animation-name: page-leave;
+}
+
+html[data-page-transition="pop"]::view-transition-new(root) {
+  animation-name: page-uncover;
 }

@@ -3,7 +3,8 @@ import { strings } from '#/client/strings'
 import { type Tab, TabBar } from '#/client/ui/TabBar'
 
 interface MockupScreenProps {
-  tab: Tab
+  /** Current tab; a pushed page (the session page, D-038) has no tab bar. */
+  tab?: Tab
   /** Set while a sheet is open: the screen behind it is out of reach (focus, screen readers). */
   inert?: boolean
   children: ReactNode
@@ -18,15 +19,17 @@ export function MockupScreen({ tab, inert = false, children }: MockupScreenProps
     <div className="mx-auto max-w-md" inert={inert}>
       {/* The status bar is translucent (ui-ux.md §8): content scrolling under the clock is hidden. */}
       <div className="fixed inset-x-0 top-0 z-10 h-[env(safe-area-inset-top)] bg-bg" />
-      <main className="px-5 pt-2 pb-28">
+      <main className={`px-5 pt-2 ${tab ? 'pb-28' : 'pb-10'}`}>
         {children}
         <p className="mt-10 text-center text-label text-ink-3">{strings.mockups.notice}</p>
       </main>
-      <div className="fixed inset-x-0 bottom-0 z-10">
-        <div className="mx-auto max-w-md">
-          <TabBar current={tab} links={{ home: '/mockups/home', weeks: '/mockups/weeks' }} />
+      {tab && (
+        <div className="fixed inset-x-0 bottom-0 z-10">
+          <div className="mx-auto max-w-md">
+            <TabBar current={tab} links={{ home: '/mockups/home', weeks: '/mockups/weeks' }} />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

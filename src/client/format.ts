@@ -115,12 +115,25 @@ export function formatWeekRange(monday: string, sunday: string): string {
   return `${formatDayMonth(monday)} – ${formatDayMonth(sunday)}`
 }
 
+const longDateFormat = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+})
+
+const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** Local calendar date in full, as a page title: `2026-12-06` → `Dimanche 6 décembre` */
+export function formatLongDate(isoDate: string): string {
+  return capitalise(withNbsp(longDateFormat.format(calendarDate(isoDate))))
+}
+
 const monthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: 'UTC' })
 
 /** Title of a month `YYYY-MM`, the year only when it differs: `Décembre`, `Juillet 2025`. */
 export function formatMonthTitle(yearMonth: string, currentYear: number): string {
   const [y, m] = yearMonth.split('-').map(Number)
-  const name = monthFormat.format(new Date(Date.UTC(y, m - 1, 1)))
-  const title = name.charAt(0).toUpperCase() + name.slice(1)
+  const title = capitalise(monthFormat.format(new Date(Date.UTC(y, m - 1, 1))))
   return y === currentYear ? title : `${title} ${y}`
 }

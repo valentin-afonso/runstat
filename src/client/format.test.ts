@@ -5,6 +5,7 @@ import {
   formatDuration,
   formatHoursMinutes,
   formatKm,
+  formatLongDate,
   formatMonthTitle,
   formatNumber,
   formatPace,
@@ -64,6 +65,11 @@ describe('calendar dates', () => {
   it('formats a local date with and without its weekday', () => {
     expect(formatShortDate('2026-12-06')).toBe('dim. 6 déc.')
     expect(formatDayMonth('2027-01-17')).toBe('17 janv.')
+  })
+
+  it('writes a date in full, capitalised, as a page title', () => {
+    expect(formatLongDate('2026-12-06')).toBe('Dimanche 6 décembre')
+    expect(formatLongDate('2026-11-08')).toBe('Dimanche 8 novembre')
   })
 
   it('counts whole days across a year end and a DST change', () => {
