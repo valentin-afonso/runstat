@@ -1,6 +1,6 @@
 # Design, interactions et expérience mobile — runstat
 
-> Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Dernière mise à jour : 2026-12-07 (polices D-054, couleurs D-055 et D-056, page `/design` D-057).
+> Statuts : voir [INDEX.md](../INDEX.md#légende-des-statuts). Dernière mise à jour : 2026-12-08 (gestes D-063, maquette Semaines + sheet) ; avant : 2026-12-07 (polices D-054, couleurs D-055 et D-056, page `/design` D-057).
 > **Aucune maquette n'existe encore.** Le design doit être validé sur maquettes, sur l'iPhone du propriétaire, avant
 > d'écrire les écrans (D-036, jalon M1).
 
@@ -88,7 +88,7 @@ la feuille de style et les mesure dans le navigateur. Proposé par Claude, **val
 | Mouvement | 120 ms (retours au toucher), 220 ms (changements d'état), `cubic-bezier(0.2, 0.8, 0.2, 1)` ; durées à 0 en mouvement réduit |
 | Composants | lecture (valeur + unité), chip et pastille de type, barre et ligne de semaine, barre de zones FC, contrôle segmenté (segment choisi en accent), boutons (principal en accent plein, secondaire en contour, lien souligné), champ numérique, bandeau, barre d'onglets, icônes sur mesure (cadran, barres, courbe, podium) |
 
-Les gestes (sheet à détentes, retour par glissement, pull-to-refresh) viendront avec les maquettes (H-24).
+Les gestes (sheet à détentes, retour par glissement, pull-to-refresh) viennent avec les maquettes (H-24, D-063) : sheet et pull-to-refresh construits sur `/mockups/weeks` le 2026-12-08.
 
 ### Maquettes — VALIDATED (D-060) ; contenu à valider sur l'iPhone
 
@@ -98,8 +98,8 @@ Routes **`/mockups/*`** de l'app, sur les données fictives figées de `src/clie
 | Maquette | État |
 |---|---|
 | Accueil (`/mockups/home`) | **Traitement hybride validé (D-061)** le 2026-12-08 ; variantes A et B retirées. Historique : construite le 2026-12-07 ; jugée « un peu brouillon » par le propriétaire, puis restructurée (titres de section, espacement entre sections plus grand qu'à l'intérieur, grille à 2 colonnes, records en liste, confiance en indicateur à 3 barres, source de la VO2max affichée seulement si « estimée ») et déclinée en **3 variantes** à comparer (`?variant=a`, `b`, `c` : filets, cartes, hybride ; O-29). Contenu proposé par Claude : grand titre et icône Réglages ; total de la semaine en grand avec la barre empilée par type et le trait d'objectif, puis la distance de chaque jour (aujourd'hui souligné en accent) ; course cible avec date, objectif, temps prédit et badge J-x ; VO2max avec sa source ; allure max en EF avec tendance chiffrée signée (« −4 s/km en 30 jours », sans flèche) et confiance ; records 5 et 10 km (marqueur « compétition ») et plus longue sortie ; dernière séance (chip de type, date, distance, durée, allure, FC) ; barre d'onglets fixe |
-| Test des gestes natifs (`/mockups/gestures`) | Construit le 2026-12-07 : retour par glissement depuis le bord, tirer vers le bas en haut de page (avec bascule de `overscroll-behavior`), en Safari et en app installée. Résultats du 2026-12-08 : retour par glissement natif dans les deux modes ; rechargement natif de Safari au pull, insensible à `overscroll-behavior` ; app installée à tester (lien ajouté sur l'accueil). Suite : O-30 |
-| Semaines + sheet | À faire, après les résultats de H-24 |
+| Test des gestes natifs (`/mockups/gestures`) | Construit le 2026-12-07 : retour par glissement depuis le bord, tirer vers le bas en haut de page (avec bascule de `overscroll-behavior`), en Safari et en app installée. Résultats du 2026-12-08 : retour par glissement natif dans les deux modes ; rechargement natif de Safari au pull ; dans l'app installée, rebond seul, sans rafraîchissement ; `overscroll-behavior` sans effet visible dans les deux modes. Suite : O-30 |
+| Semaines + sheet (`/mockups/weeks`) | **Construite le 2026-12-08**, à valider sur l'iPhone. Contenu proposé par Claude (PROPOSED) : grand titre ; carte de la course cible (badge J-42, nom, date) en tête quand la semaine courante est dans les 8 semaines de préparation ; semaines de la plus récente à la plus ancienne, **groupées par mois** (titre collant, total du mois), semaines vides comprises ; chaque ligne : « S48 », barre empilée par type, trait d'objectif, total, et « S-7 » sous le numéro pendant la préparation ; semaine ouverte marquée d'un filet accent. **Sheet** ouvert par `?week=2026-W48` : poignée, titre « Semaine 48 », dates (et S-x), bouton Fermer ; **à mi-hauteur** : total / objectif et barre, temps, allure moy., FC moy., D+, % en zone EF, puis les séances (type, km, jour, durée, allure, FC) ; **en pleine hauteur** : objectif de la semaine modifiable (« par défaut 45 km », retour au défaut), répartition par type (km, %), zones FC de la semaine. **Pull-to-refresh** dans l'app installée (D-063), synchronisation simulée. Détails techniques : [overview.md](../architecture/overview.md#choix-dimplémentation-de-m1), n° 14 à 22 |
 | Séance | À faire ; attribution Garmin tranchée (D-062) |
 
 ## 4. Codes d'interaction iOS
@@ -167,7 +167,9 @@ Aucune app de référence n'a été fournie (Q31 en laissait la possibilité) : 
 - CSS : `env(safe-area-inset-*)`, `100dvh`, `overscroll-behavior: none`, pas de surbrillance au tap, hover uniquement sous
   `@media (hover: hover)`, champs de saisie ≥ 16 px (évite le zoom iOS).
 - Pull-to-refresh, détentes du sheet et retour par glissement **faits maison** (pointer events + ressorts), **après avoir
-  vérifié le geste natif sur l'appareil** (H-24).
+  vérifié le geste natif sur l'appareil** (H-24). **Précisé par D-063** (2026-12-08) : retour par glissement **natif**
+  (pas de code maison) ; dans Safari, rechargement natif au pull ; pull-to-refresh fait maison dans l'app installée
+  seulement ; sheet fait maison.
 - View Transitions (Safari 18+) ; retour haptique facultatif via `<input type="checkbox" switch>` (iOS 18).
 - Fiche « Ajouter à l'écran d'accueil » ; `navigator.storage.persist()`.
 - Service worker : précache du shell, des assets hachés et des polices ; repli de navigation sur le shell ;

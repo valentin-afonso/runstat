@@ -62,7 +62,7 @@
 | D-041 | Import de l'historique complet en tâche de fond | VALIDATED | Q36 |
 | D-042 | Composants : primitives headless + composants maison | VALIDATED (précisée par D-044 : Base UI, sheet maison) | Q37 |
 | D-043 | Plan d'implémentation : « oui », mais aucune implémentation pour le moment | VALIDATED (aucune implémentation) ; clause « plan PROPOSED » SUPERSEDED par D-044 ; levée pour M0 par D-045 | Fin de session |
-| D-044 | Plan détaillé et choix par défaut validés | VALIDATED | Session de consolidation |
+| D-044 | Plan détaillé et choix par défaut validés | VALIDATED ; gestes précisés par D-063 (retour par glissement natif) | Session de consolidation |
 | D-045 | Démarrage de l'implémentation : jalon M0 | VALIDATED | Session d'implémentation M0 |
 | D-046 | Mises à jour de dépendances : Dependabot | VALIDATED | Session d'implémentation M0 |
 | D-047 | Décodage FIT : optimiser le décodeur puis remesurer | VALIDATED | O-26 (2026-12-01) |
@@ -81,6 +81,7 @@
 | D-060 | Maquettes : routes `/mockups/*` de l'app, sur données fictives figées | VALIDATED | Session M1 (2026-12-07) |
 | D-061 | Traitement hybride : filets pour les lectures, cartes pour ce qui s'ouvre | VALIDATED (remplace en partie D-020) | O-29 (2026-12-08) |
 | D-062 | Attribution Garmin : mention en texte sur la page Séance, hors démo | VALIDATED | O-03 (2026-12-08) |
+| D-063 | Gestes : natifs là où iOS les fournit, faits maison ailleurs | VALIDATED (précise D-044) | O-30 (2026-12-08) |
 
 ---
 
@@ -853,6 +854,24 @@
   fictives (D-010) et où la mention serait trompeuse.
 - **Conséquences** : la maquette Séance n'attend plus O-03 ; forme à revoir avant la mise en ligne (M6), quand O-21
   sera tranchée ; O-03 résolue pour la forme, les obligations exactes restant suivies par O-21.
+
+### D-063 — Gestes : natifs là où iOS les fournit, faits maison ailleurs
+- **Statut** : VALIDATED (2026-12-08, recommandation de Claude choisie, O-30). Réponse exacte du propriétaire : « ok je
+  valide ». **Précise le plan validé** (D-044, ui-ux.md §8), qui prévoyait les trois gestes « faits maison » après
+  vérification du geste natif.
+- **Contexte** : constats de H-24 sur l'iPhone du propriétaire (2026-12-08) : retour par glissement natif dans Safari
+  et dans l'app installée ; dans Safari, tirer vers le bas recharge la page ; dans l'app installée, seulement un rebond ;
+  `overscroll-behavior` sans effet visible dans les deux modes.
+- **Décision** :
+  - **retour par glissement** : celui d'iOS, sans code maison ; l'état du sheet reste dans l'URL pour que ce geste le
+    ferme (D-038) ;
+  - **tirer vers le bas dans Safari** : rechargement natif, l'app synchronisant à l'ouverture (D-019) ;
+  - **tirer vers le bas dans l'app installée** : pull-to-refresh fait maison (indicateur, puis synchronisation), posé
+    sur le rebond natif sans le bloquer ;
+  - **sheet** (deux détentes, fermeture vers le bas) : fait maison, comme prévu ;
+  - `overscroll-behavior: none` gardé.
+- **Conséquences** : la maquette Semaines + sheet est débloquée. Ordre des maquettes suivantes proposé par Claude
+  (PROPOSED, non tranché) : Semaines + sheet, puis Séance.
 
 ---
 
