@@ -13,7 +13,6 @@ import { ConfidenceMeter } from '#/client/ui/ConfidenceMeter'
 import { CountdownBadge } from '#/client/ui/CountdownBadge'
 import { ChevronIcon, SettingsIcon } from '#/client/ui/icons'
 import { Readout } from '#/client/ui/Readout'
-import { SegmentedControl } from '#/client/ui/SegmentedControl'
 import { TypeChip } from '#/client/ui/SessionType'
 import type { KmByType } from '#/client/ui/WeekBar'
 import { WeekBar } from '#/client/ui/WeekBar'
@@ -21,24 +20,10 @@ import { WeekDays } from '#/client/ui/WeekDays'
 import { homeFixture, TODAY } from './fixtures'
 import { MockupScreen } from './MockupScreen'
 
-/**
- * Three treatments of the same home screen, to compare on the iPhone before deciding:
- * A, rules only (D-020 as validated); B, every block on a card; C, rules, with cards only for the
- * blocks that open another screen. The structure is the same in all three.
- */
-export type HomeVariant = 'a' | 'b' | 'c'
-export const HOME_VARIANTS = ['a', 'b', 'c'] as const
-
-const VARIANT_OPTIONS = HOME_VARIANTS.map((value) => ({
-  value,
-  label: strings.mockups.homeVariants[value],
-}))
-
 /** U+2212, present in Barlow (D-054). */
 const MINUS = String.fromCharCode(0x2212)
 
 interface BlockProps {
-  variant: HomeVariant
   title: ReactNode
   /** Whether the block opens another screen (last session, target race). */
   opens?: boolean
@@ -47,12 +32,14 @@ interface BlockProps {
   children: ReactNode
 }
 
-function Block({ variant, title, opens = false, first = false, aside, children }: BlockProps) {
-  const card = variant === 'b' || (variant === 'c' && opens)
-  const spacing = variant === 'b' ? (first ? 'mt-5' : 'mt-3') : first ? 'mt-5' : 'mt-8'
-  const frame = card ? 'card p-4' : first ? '' : 'border-t border-rule pt-5'
+/**
+ * A titled block of the home screen (D-061): readouts are separated by a rule and space, and only a
+ * block that opens another screen sits on a card, which tells that it can be touched.
+ */
+function Block({ title, opens = false, first = false, aside, children }: BlockProps) {
+  const frame = opens ? 'mt-8 card p-4' : first ? 'mt-5' : 'mt-8 border-t border-rule pt-5'
   return (
-    <section className={`${spacing} ${frame}`}>
+    <section className={frame}>
       <div className="flex items-center justify-between gap-3">
         <h2 className="min-w-0 text-body font-semibold">{title}</h2>
         <div className="flex shrink-0 items-center gap-2">
@@ -65,13 +52,8 @@ function Block({ variant, title, opens = false, first = false, aside, children }
   )
 }
 
-interface HomeMockupProps {
-  variant: HomeVariant
-  onVariantChange: (variant: HomeVariant) => void
-}
-
 /** Accueil (features.md, D-001, D-011, D-015, D-022, D-030, D-037), on frozen fictitious data. */
-export function HomeMockup({ variant, onVariantChange }: HomeMockupProps) {
+export function HomeMockup() {
   const t = strings.dashboard
   const u = strings.units
   const { week, race, vo2max, efPace, records, longestRun, lastSession } = homeFixture
@@ -103,16 +85,6 @@ export function HomeMockup({ variant, onVariantChange }: HomeMockupProps) {
 
   return (
     <MockupScreen tab="home">
-      <div className="mb-4">
-        <p className="mb-1 text-label text-ink-3">{strings.mockups.variant}</p>
-        <SegmentedControl
-          label={strings.mockups.variant}
-          options={VARIANT_OPTIONS}
-          value={variant}
-          onChange={onVariantChange}
-        />
-      </div>
-
       <header className="flex items-center justify-between">
         <h1 className="text-title-l font-semibold">{t.title}</h1>
         <button type="button" aria-label={t.settings} className="-mr-2 p-2 text-ink-2">
@@ -120,7 +92,7 @@ export function HomeMockup({ variant, onVariantChange }: HomeMockupProps) {
         </button>
       </header>
 
-      <Block variant={variant} first title={t.week(week.number)}>
+      <Block first title={t.week(week.number)}>
         <Readout
           size="xl"
           value={formatKm(weekKm)}
@@ -139,7 +111,6 @@ export function HomeMockup({ variant, onVariantChange }: HomeMockupProps) {
       </Block>
 
       <Block
-        variant={variant}
         opens
         title={race.name}
         aside={<CountdownBadge days={daysBetween(TODAY, race.date)} />}
@@ -151,7 +122,7 @@ export function HomeMockup({ variant, onVariantChange }: HomeMockupProps) {
         </div>
       </Block>
 
-      <Block variant={variant} title={t.fitness}>
+      <Block title={t.fitness}>
         <div className="grid grid-cols-2 gap-4">
           <Readout
             label={t.vo2max}
@@ -174,7 +145,7 @@ export function HomeMockup({ variant, onVariantChange }: HomeMockupProps) {
         </div>
       </Block>
 
-      <Block variant={variant} title={t.records}>
+      <Block title={t.records}>
         <dl className="divide-y divide-rule">
           {recordRows.map((row) => (
             <div
@@ -192,7 +163,7 @@ export function HomeMockup({ variant, onVariantChange }: HomeMockupProps) {
         </dl>
       </Block>
 
-      <Block variant={variant} opens title={t.lastSession}>
+      <Block opens title={t.lastSession}>
         <div className="flex items-center gap-2">
           <TypeChip type={lastSession.type} />
           <span className="figures text-body-s text-ink-2">

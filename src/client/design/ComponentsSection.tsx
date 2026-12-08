@@ -65,7 +65,11 @@ export function ComponentsSection() {
   const [period, setPeriod] = useState<Period>('weeks12')
 
   return (
-    <Section id="components" title={t.title} status={[{ kind: 'proposed', detail: 'M1' }]}>
+    <Section
+      id="components"
+      title={t.title}
+      status={[{ kind: 'validated', detail: 'D-059, D-061' }]}
+    >
       <SubTitle>{t.readouts}</SubTitle>
       <Readout
         size="xl"
@@ -132,6 +136,25 @@ export function ComponentsSection() {
         <Button variant="secondary">{t.secondary}</Button>
         <Button variant="link">{t.link}</Button>
       </div>
+
+      <SubTitle>{t.card}</SubTitle>
+      <div className="card max-w-sm p-4">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-body font-semibold">{t.cardTitle}</span>
+          <ChevronIcon className="size-5 text-ink-3" />
+        </div>
+        <div className="mt-3 flex items-center gap-2">
+          <TypeChip type="long" />
+          <span className="figures text-body-s text-ink-2">dim. 6 déc. · 08:12</span>
+        </div>
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          <Readout size="m" value="18,3" unit={strings.units.km} />
+          <Readout size="m" value="1:44:37" />
+          <Readout size="m" value="5:43" unit={strings.units.perKm} />
+          <Readout size="m" value="142" unit={strings.units.bpm} />
+        </div>
+      </div>
+      <Note>{t.cardNote}</Note>
 
       <SubTitle>{t.field}</SubTitle>
       <div className="max-w-56">

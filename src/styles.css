@@ -3,8 +3,8 @@
 /*
  * Design tokens of the "measuring instrument" identity (D-020), shown on /design.
  * Validated: dark only on OLED black (D-035), Barlow family (D-054), session-type colours on an
- * intensity scale shared with the HR zones (D-055), magenta accent and its usage rules (D-056).
- * Proposed in M1, to be validated on /design: greys, type scale, weights, motion.
+ * intensity scale shared with the HR zones (D-055), magenta accent and its usage rules (D-056,
+ * D-058), greys, type scale, weights and motion (D-059), cards for openable blocks (D-061).
  * Colours are written in OKLCH and checked by src/client/design/tokens.test.ts (gamut, AA contrast,
  * colour-vision distances): change a value here and the test tells you what it breaks.
  */
@@ -50,7 +50,7 @@
   --color-*: initial;
   --color-bg: oklch(0 0 0);
   --color-surface: oklch(0.16 0 0);
-  /* Card ground, proposed for the home variants B and C (to decide against D-020). */
+  /* Card ground (D-061): cards only for blocks that open another screen. */
   --color-raised: oklch(0.2 0 0);
   --color-ink: oklch(0.96 0 0);
   --color-ink-2: oklch(0.74 0 0);
@@ -110,7 +110,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Card (proposed): raised ground, no border, no shadow. Bar tracks take the rule colour on it. */
+/*
+ * Card (D-061): raised ground, no border, no shadow, used only for a block that opens another
+ * screen. Bar tracks take the rule colour on it, the track colour being too close to the ground.
+ */
 @utility card {
   background: var(--color-raised);
   border-radius: 1rem;

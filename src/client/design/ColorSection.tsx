@@ -25,6 +25,7 @@ function useTokens() {
     return {
       bg: read('bg'),
       surface: read('surface'),
+      raised: read('raised'),
       accent: read('accent'),
       neutrals: NEUTRALS.map((name) => ({ name, token: read(name) })),
       types: SESSION_TYPES.map((type) => ({ type, token: read(`type-${type}`) })),
@@ -51,14 +52,15 @@ function Contrasts({
 }) {
   const t = strings.design.color
   if (!token || grounds.some((g) => !g)) return null
-  const [bg, surface] = grounds as ColorToken[]
+  const labels = [t.onBlack, t.onSurface, t.onCard]
   return (
     <span className="figures text-right text-body-s whitespace-nowrap">
-      {formatNumber(contrastRatio(token.rgb, bg.rgb), 1)}{' '}
-      <span className="text-ink-2">{t.onBlack}</span>
-      <br />
-      {formatNumber(contrastRatio(token.rgb, surface.rgb), 1)}{' '}
-      <span className="text-ink-2">{t.onSurface}</span>
+      {(grounds as ColorToken[]).map((ground, index) => (
+        <span key={ground.name} className="block">
+          {formatNumber(contrastRatio(token.rgb, ground.rgb), 1)}{' '}
+          <span className="text-ink-2">{labels[index]}</span>
+        </span>
+      ))}
     </span>
   )
 }
@@ -74,17 +76,14 @@ function Values({ token }: { token: ColorToken | null }) {
 
 export function ColorSection() {
   const t = strings.design.color
-  const { bg, surface, accent, neutrals, types } = useTokens()
-  const grounds = [bg, surface]
+  const { bg, surface, raised, accent, neutrals, types } = useTokens()
+  const grounds = [bg, surface, raised]
 
   return (
     <Section
       id="color"
       title={t.title}
-      status={[
-        { kind: 'validated', detail: 'D-055, D-056' },
-        { kind: 'proposed', detail: t.neutrals.toLowerCase() },
-      ]}
+      status={[{ kind: 'validated', detail: 'D-055, D-056, D-058, D-059, D-061' }]}
     >
       <SubTitle>{t.types}</SubTitle>
       <div className="grid grid-cols-7 gap-0.5" aria-hidden="true">

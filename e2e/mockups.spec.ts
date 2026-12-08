@@ -18,14 +18,8 @@ test('the home mockup renders its blocks on fictitious data (D-060)', async ({ p
   await expect(page.getByText('J-42')).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible()
   await expect(page.getByText('Maquette · données fictives')).toBeVisible()
-
-  // The three treatments are switched in place and kept in the URL.
-  const variants = page.getByRole('radiogroup', { name: 'Variante de la maquette' })
-  await variants.getByText('B · cartes').click()
-  await expect(page).toHaveURL(/variant=b/)
-  await expect(variants.getByRole('radio', { name: 'B · cartes' })).toBeChecked()
-  await page.goto('/mockups/home?variant=c')
-  await expect(variants.getByRole('radio', { name: 'C · hybride' })).toBeChecked()
+  // Hybrid treatment (D-061): only the two blocks that open another screen are cards.
+  await expect(page.locator('main .card')).toHaveCount(2)
   expect(errors).toEqual([])
 })
 

@@ -18,6 +18,7 @@ export const strings = {
     milestone: 'Identité visuelle en cours de validation (jalon M1)',
     body: 'Les écrans arriveront après la validation des maquettes sur iPhone.',
     designLink: 'Voir le design system',
+    mockupsLink: 'Voir les maquettes',
   },
   units: {
     km: 'km',
@@ -78,8 +79,6 @@ export const strings = {
     intro:
       'Écrans de runstat construits avec les composants de /design et des données fictives figées, à valider sur l’iPhone avant le code des écrans (D-036).',
     notice: 'Maquette · données fictives',
-    variant: 'Variante de la maquette',
-    homeVariants: { a: 'A · filets', b: 'B · cartes', c: 'C · hybride' },
     home: 'Accueil',
     weeks: 'Semaines et sheet',
     activity: 'Séance',
@@ -171,7 +170,7 @@ export const strings = {
       title: 'Couleurs',
       neutrals: 'Fonds, encres et filets',
       neutralsNote:
-        'Contraste mesuré sur le noir et sur la surface du sheet. AA demande 4,5 pour un texte ; les filets et les fonds n’en portent pas.',
+        'Contraste mesuré sur le noir, sur la surface du sheet et sur les cartes. AA demande 4,5 pour un texte ; les filets et les fonds n’en portent pas.',
       types: 'Types de séance et zones FC',
       typesNote:
         'Une échelle d’intensité : froid pour les séances faciles, chaud pour les dures, blanc pour la course. Les zones FC reprennent les mêmes couleurs.',
@@ -185,11 +184,12 @@ export const strings = {
       ],
       onBlack: 'sur noir',
       onSurface: 'sur surface',
+      onCard: 'sur carte',
       measured: 'Valeurs lues dans la feuille de style et mesurées dans le navigateur.',
       roles: {
         bg: 'Fond',
         surface: 'Surface du sheet',
-        raised: 'Fond des cartes (proposé)',
+        raised: 'Fond des cartes',
         ink: 'Texte principal',
         'ink-2': 'Texte secondaire',
         'ink-3': 'Texte tertiaire',
@@ -215,6 +215,10 @@ export const strings = {
       primary: 'Synchroniser',
       secondary: 'Annuler',
       link: 'Changer le type',
+      card: 'Carte',
+      cardNote:
+        'Seulement pour un bloc qui ouvre un autre écran : la carte dit « ceci se touche ». Les lectures restent sur le noir, séparées par un filet et de l’espace (D-061).',
+      cardTitle: 'Dernière séance',
       field: 'Champ',
       goalLabel: 'Objectif de la semaine',
       banners: 'Bandeaux',

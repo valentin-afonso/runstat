@@ -27,7 +27,7 @@ export function MotionSection() {
   const t = strings.design.motion
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
-    <Section id="motion" title={t.title} status={[{ kind: 'proposed', detail: 'M1' }]}>
+    <Section id="motion" title={t.title} status={[{ kind: 'validated', detail: 'D-059' }]}>
       <Note>{t.note}</Note>
       <Rows
         rows={[
@@ -64,7 +64,7 @@ export function FormatsSection() {
 export function NextSection() {
   const t = strings.design.next
   return (
-    <Section id="next" title={t.title} status={[{ kind: 'proposed', detail: 'M1' }]}>
+    <Section id="next" title={t.title} status={[]}>
       <ul className="mt-4 list-disc space-y-2 pl-5 text-body-s text-ink-2">
         {t.items.map((item) => (
           <li key={item}>{item}</li>

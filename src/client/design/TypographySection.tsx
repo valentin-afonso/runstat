@@ -30,10 +30,7 @@ export function TypographySection() {
     <Section
       id="typography"
       title={t.title}
-      status={[
-        { kind: 'validated', detail: 'D-054' },
-        { kind: 'proposed', detail: `${t.scale}, ${t.weights.toLowerCase()}` },
-      ]}
+      status={[{ kind: 'validated', detail: 'D-054, D-059' }]}
     >
       <SubTitle>{t.families}</SubTitle>
       <div className="grid gap-5 sm:grid-cols-2">
